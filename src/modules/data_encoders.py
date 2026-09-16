@@ -44,8 +44,21 @@ class GraphArtifactInfo(NamedTuple):
     format: str
 
 
+class IdentityGraphData(Data):
+    """PyG data with explicit batching for predicate-node edge references."""
+
+    def __inc__(self, key, value, *args, **kwargs):
+        if key == "edge_attr_non_flattened":
+            return self.num_nodes
+        return super().__inc__(key, value, *args, **kwargs)
+
+
 def _torch_load_trusted(path: Path) -> Any:
     """Load trusted local torch artifacts with PyTorch 2.6+ compatibility."""
+    if path.name.endswith(".pt.gz"):
+        import gzip
+        import io
+        return torch.load(io.BytesIO(gzip.decompress(path.read_bytes())), map_location="cpu", weights_only=False)
     return torch.load(path, map_location="cpu", weights_only=False)
 
 
@@ -293,9 +306,10 @@ class GlobalToLocalNodeMap:
 
             if not force_create:
                 return self.global_to_local[global_node_id]
-        return self.store_with_new_id(global_node_id, node_attributes, name)
+        return self.store_with_new_id(global_node_id, node_attributes, name, register_global=not force_create)
 
-    def store_with_new_id(self, global_node_id: int, node_attributes: Any, name: str | None = None) -> int:
+    def store_with_new_id(self, global_node_id: int, node_attributes: Any, name: str | None = None,
+                          *, register_global: bool = True) -> int:
         """Store a new global node ID and return a new local node ID."""
         assert global_node_id != 0, "Global node ID must not be zero."
         if name is None:
@@ -305,7 +319,7 @@ class GlobalToLocalNodeMap:
         self.local_names.append(name)
 
         self.local_to_global[local_node_id] = global_node_id
-        if global_node_id not in self.global_to_local:
+        if register_global and global_node_id not in self.global_to_local:
             self.global_to_local[global_node_id] = local_node_id
         return local_node_id
 
@@ -590,7 +604,7 @@ class ShardedGraphStreamDataset(GraphStreamDataset):
     def _iterate_stream(self, worker_id: int, num_workers: int):
         index = 0
         for shard_path in self.shard_paths:
-            if shard_path.suffix == ".pt":
+            if shard_path.suffix == ".pt" or shard_path.name.endswith(".pt.gz"):
                 shard_objects = _torch_load_trusted(shard_path)
             else:
                 with shard_path.open("rb") as f:
@@ -615,6 +629,20 @@ def discover_graph_artifacts(path: Path) -> list[GraphArtifactInfo]:
     """
     path = Path(path)
     artifacts: list[GraphArtifactInfo] = []
+    manifest_path = path.with_suffix(path.suffix + ".manifest.json")
+    if manifest_path.exists():
+        import json
+        manifest = json.loads(manifest_path.read_text())
+        if manifest.get("identity_representation_version") == 1:
+            root = Path(__file__).resolve().parents[2]
+            for item in manifest["ordered_shards"]:
+                shard = (root / item["path"]).resolve()
+                if not shard.is_relative_to(root) or not shard.is_file():
+                    raise ValueError(f"Invalid identity graph shard path: {shard}")
+                if shard.stat().st_size != item["size_bytes"]:
+                    raise ValueError(f"Identity graph shard size mismatch: {shard}")
+                artifacts.append(GraphArtifactInfo(path=shard, format="shard_torch"))
+            return artifacts
     if path.exists():
         artifacts.append(GraphArtifactInfo(path=path, format="stream"))
         return artifacts
@@ -622,6 +650,7 @@ def discover_graph_artifacts(path: Path) -> list[GraphArtifactInfo]:
     shard_candidates: list[Path] = []
     shard_candidates.extend(sorted(path.parent.glob(f"{path.stem}-shard*.pkl")))
     shard_candidates.extend(sorted(path.parent.glob(f"{path.stem}-shard*.pt")))
+    shard_candidates.extend(sorted(path.parent.glob(f"{path.stem}-shard*.pt.gz")))
 
     deduped: list[Path] = []
     seen: set[Path] = set()
@@ -633,7 +662,7 @@ def discover_graph_artifacts(path: Path) -> list[GraphArtifactInfo]:
         deduped.append(candidate)
 
     for shard_path in sorted(deduped):
-        fmt = "shard_torch" if shard_path.suffix == ".pt" else "shard_pickle"
+        fmt = "shard_torch" if shard_path.suffix == ".pt" or shard_path.name.endswith(".pt.gz") else "shard_pickle"
         artifacts.append(GraphArtifactInfo(path=shard_path, format=fmt))
     return artifacts
 

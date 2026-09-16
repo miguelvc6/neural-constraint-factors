@@ -215,6 +215,8 @@ def load_global_eval_rows(base_path: Path, split: str) -> list:
         "factor_types",
     ]
     dataframe = pd.read_parquet(path)
+    from modules.identity_encoding import IDENTITY_ROW_COLUMNS
+    columns.extend(IDENTITY_ROW_COLUMNS)
     existing = [col for col in columns if col in dataframe.columns]
     if existing:
         dataframe = dataframe[existing]
@@ -310,6 +312,10 @@ class ConstraintRepairHeuristics:
         self.encoder = encoder
         self.placeholder_ids = placeholder_ids
         self.none_class = none_class
+        self.output_vocabulary = None
+        if getattr(encoder, "representation_version", None) is not None:
+            from modules.identity_encoding import OutputVocabulary
+            self.output_vocabulary = OutputVocabulary(encoder.output_vocab_payload, encoder)
 
         # Frequently used parameter/predicate ids from constraint templates.
         self._instance_of = self._maybe_id("<http://www.wikidata.org/entity/P31>")
@@ -877,7 +883,7 @@ def evaluate_paper_metric_instance(
     del_count = int(all(value != none_class for value in slots[3:]))
     pre_base_present = int(details.get("pre_focus_present", 0))
     post_base_present = int(details.get("post_focus_present", 0))
-    base_deleted = int(bool(pre_base_present) and not bool(post_base_present))
+    base_deleted = int(details.get("focus_deleted", int(bool(pre_base_present) and not bool(post_base_present))))
     deletes_base_action = int(details.get("candidate_deletes_focus", 0))
 
     pfr_eligible = int(
@@ -905,14 +911,20 @@ def evaluate_paper_metric_instance(
     # Small programmatic callers may supply row-like fixtures that do not carry
     # the historical edit.  Such rows have no defensible stratum; importantly,
     # they must not trigger a second, semantically unrelated evaluator call.
-    if pfr_eligible and all(hasattr(row, field) for field in gold_fields):
-        gold_slots = tuple(int(getattr(row, field, 0) or 0) for field in gold_fields)
-        gold_details = evaluator.evaluate_full(
-            row,
-            candidate_slots=gold_slots,
-            primary_factor_index=primary_index,
-            factor_constraint_ids=local_constraint_ids,
-        )
+    historical_fields = tuple("historical_" + field for field in gold_fields) if getattr(evaluator, "output_vocabulary", None) is not None else gold_fields
+    if pfr_eligible and all(hasattr(row, field) for field in historical_fields):
+        if getattr(evaluator, "output_vocabulary", None) is not None:
+            gold_details = evaluator.evaluate_historical(
+                row, primary_factor_index=primary_index, factor_constraint_ids=local_constraint_ids,
+            )
+        else:
+            gold_slots = tuple(int(getattr(row, field, 0) or 0) for field in gold_fields)
+            gold_details = evaluator.evaluate_full(
+                row,
+                candidate_slots=gold_slots,
+                primary_factor_index=primary_index,
+                factor_constraint_ids=local_constraint_ids,
+            )
         gold_post_checkable = gold_details["post_checkable"]
         gold_post_satisfied = gold_details["post_satisfied"]
         if not bool(gold_post_checkable[primary_index]):
@@ -948,6 +960,11 @@ def evaluate_paper_metric_instance(
         "resolved_add": details.get("resolved_add"),
         "resolved_del": details.get("resolved_del"),
         "historical_stratum": historical_stratum,
+        "grounding_statuses": details.get("grounding_statuses"),
+        "grounded_candidate_slots": details.get("grounded_candidate_slots"),
+        "edit_applicable": details.get("edit_applicable"),
+        "unresolved_edits": details.get("unresolved_edits", []),
+        "base_preservation_outcome": details.get("focus_preservation_outcome"),
     }
 
 
@@ -973,6 +990,10 @@ def evaluate_global_repair_samples(
     overall = PaperMetricsAccumulator()
     per_constraint: dict[str, PaperMetricsAccumulator] = {}
     per_instance: list[dict[str, object]] = []
+    identity_analysis = None
+    if getattr(evaluator, "output_vocabulary", None) is not None:
+        from modules.identity_metrics import IdentityReportAccumulator
+        identity_analysis = IdentityReportAccumulator(evaluator.output_vocabulary)
 
     for idx, (sample, row) in enumerate(zip(samples, rows)):
         instance = evaluate_paper_metric_instance(
@@ -987,6 +1008,8 @@ def evaluate_global_repair_samples(
         overall.update(events)
         per_constraint.setdefault(sample.constraint_type, PaperMetricsAccumulator()).update(events)
         per_instance.append(instance)
+        if identity_analysis is not None:
+            identity_analysis.update(row, _candidate_slots_from_sample(sample, none_class), instance)
 
     return {
         "paper_metrics": overall.as_dict(),
@@ -995,6 +1018,7 @@ def evaluate_global_repair_samples(
             for key, accumulator in sorted(per_constraint.items())
         },
         "per_instance": per_instance,
+        "identity_analysis": identity_analysis.report() if identity_analysis is not None else None,
     }
 
 

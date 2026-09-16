@@ -41,6 +41,7 @@ def validate_graph_semantics(
 ) -> dict[str, object]:
     _payload, identity = load_hierarchy_artifact(hierarchy_path, expected_cutoff=HIERARCHY_CUTOFF)
     manifests: list[dict[str, object]] = []
+    dataset_identities = []
     for graph_path in graph_paths:
         manifest_path = graph_manifest_path(Path(graph_path))
         if not manifest_path.exists():
@@ -49,6 +50,13 @@ def validate_graph_semantics(
         if int(manifest.get("validator_semantics_version", -1)) != VALIDATOR_SEMANTICS_VERSION:
             raise ValueError(f"Graph suite has incompatible validator semantics: {manifest_path}")
         provenance = manifest.get("validator_provenance") or {}
+        semantic_identity = provenance.get("identity")
+        if manifest.get("identity_representation_version") is not None:
+            if not semantic_identity or semantic_identity.get("representation_version") != 1:
+                raise ValueError(f"Graph suite lacks semantic identity provenance: {manifest_path}")
+            if not semantic_identity.get("semantic_interner_sha256") or not semantic_identity.get("output_vocabulary_sha256"):
+                raise ValueError(f"Graph suite lacks interner/output vocabulary fingerprints: {manifest_path}")
+        dataset_identities.append(semantic_identity)
         if provenance.get("semantic_contracts") != expected_semantic_contracts():
             raise ValueError(f"Graph suite has incompatible semantic contracts: {manifest_path}")
         graph_hierarchy = provenance.get("hierarchy") or {}
@@ -78,9 +86,34 @@ def validate_graph_semantics(
                 "constraint_representation": manifest.get("constraint_representation"),
             }
         )
+    if dataset_identities and any(value != dataset_identities[0] for value in dataset_identities):
+        raise ValueError("Graph suite mixes semantic identity generations")
     return {
         "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION,
         "hierarchy": dict(identity.__dict__),
         "semantic_contracts": expected_semantic_contracts(),
         "graph_manifests": manifests,
+        "identity": dataset_identities[0] if dataset_identities else None,
     }
+
+
+def validate_checkpoint_identity(checkpoint, dataset_path: Path) -> None:
+    """Reject old topology/output contracts even when neural shapes still fit."""
+    contract_path = Path(dataset_path) / "identity_contract.json"
+    if not contract_path.exists():
+        return  # Explicit legacy datasets retain their separate compatibility path.
+    expected = json.loads(contract_path.read_text())
+    if not isinstance(checkpoint, dict):
+        raise ValueError("Identity datasets require checkpoint provenance, not a legacy model object")
+    provenance = checkpoint.get("training_provenance") or {}
+    if provenance.get("identity") != expected or provenance.get("semantic_contracts") != expected_semantic_contracts():
+        raise ValueError("Checkpoint was not trained on this semantic identity and frozen V1 generation")
+    if provenance.get("validator_semantics_version") != VALIDATOR_SEMANTICS_VERSION:
+        raise ValueError("Checkpoint validator semantics do not match this generation")
+    if checkpoint.get("num_graph_nodes") != expected["input_features"]:
+        raise ValueError("Checkpoint embedding table does not match the frozen input vocabulary")
+    vocabulary = json.loads((Path(dataset_path) / "target_vocabs.json").read_text())
+    config = checkpoint.get("model_cfg") or {}
+    for key in ("entity_class_ids", "predicate_class_ids"):
+        if sorted(config.get(key, [])) != sorted(vocabulary[key]):
+            raise ValueError(f"Checkpoint {key} differs from frozen V1")

@@ -1,5 +1,11 @@
 # Technical Documentation
 
+The current generation is documented in
+[Identity-preserving bounded generation](14_identity_generation.md). See the
+[completion report](../reports/identity_generation_summary.md) for verified
+counts and the [implementation log](../reports/implementation_and_validation_log.md)
+for execution history.
+
 These documents cover repository structure, implementation, artifacts, and
 operating procedures:
 

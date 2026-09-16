@@ -1,5 +1,10 @@
 # Data Artifact Specification
 
+The current lossless semantic IDs, fixed feature mapping, V1 output references,
+cohort views, and compressed graph manifests are specified in
+[Identity-preserving bounded generation](14_identity_generation.md). That
+versioned format supersedes the older shared-ID artifact descriptions below.
+
 This document specifies the data artifacts produced by the constraint-factors
 pipeline. It follows the executable pipeline in `src/` and the conceptual model
 in [the conceptual framing](../docs-conceptual/00-constraint_factors.md).

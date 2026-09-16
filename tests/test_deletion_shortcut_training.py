@@ -152,7 +152,10 @@ def test_strict_initialization_loads_matching_state_and_records_identity(tmp_pat
         checkpoint_reference="../source/checkpoint.pth",
     )
 
-    assert identity["path"] == str(checkpoint_path.resolve())
+    recorded_path = Path(identity["path"])
+    if not recorded_path.is_absolute():
+        recorded_path = ROOT / recorded_path
+    assert recorded_path.resolve() == checkpoint_path.resolve()
     assert len(identity["sha256"]) == 64
     for key, value in model.state_dict().items():
         assert torch.equal(value, expected[key])

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from pathlib import Path
 import json
 
 import pandas as pd
@@ -270,7 +271,10 @@ def test_manifest_records_legacy_prediction_source_checksum(tmp_path) -> None:
         source_predictions_path=source,
     )
 
-    assert manifest["source_predictions"]["path"] == str(source.resolve())
+    recorded_path = Path(manifest["source_predictions"]["path"])
+    if not recorded_path.is_absolute():
+        recorded_path = REPOSITORY_ROOT / recorded_path
+    assert recorded_path.resolve() == source.resolve()
     assert manifest["source_predictions"]["sha256"]
 
 

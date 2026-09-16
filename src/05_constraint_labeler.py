@@ -27,6 +27,7 @@ from modules.constraint_checkers import (
 )
 from modules.class_hierarchy import ClassHierarchy, HIERARCHY_CUTOFF, sha256_file
 from modules.constraint_identity import resolve_primary_index
+from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import GlobalIntEncoder
 from modules.evidence_state import (
     apply_evidence_edits as _shared_apply_evidence_edits,
@@ -241,16 +242,16 @@ def _apply_edit(
         pre_state,
         p_local=p_local,
         delete=(
-            getattr(row, "del_subject", 0),
-            getattr(row, "del_predicate", 0),
-            getattr(row, "del_object", 0),
+            getattr(row, "historical_del_subject", getattr(row, "del_subject", 0)),
+            getattr(row, "historical_del_predicate", getattr(row, "del_predicate", 0)),
+            getattr(row, "historical_del_object", getattr(row, "del_object", 0)),
         ),
         add=(
-            getattr(row, "add_subject", 0),
-            getattr(row, "add_predicate", 0),
-            getattr(row, "add_object", 0),
+            getattr(row, "historical_add_subject", getattr(row, "add_subject", 0)),
+            getattr(row, "historical_add_predicate", getattr(row, "add_predicate", 0)),
+            getattr(row, "historical_add_object", getattr(row, "add_object", 0)),
         ),
-        resolver=resolver,
+        resolver=None if hasattr(row, "historical_add_subject") else resolver,
     )
     return post_state
 
@@ -298,8 +299,7 @@ def _lookup_registry_entry(
 def _load_encoder(path: Path | None) -> GlobalIntEncoder | None:
     if path is None:
         return None
-    encoder = GlobalIntEncoder()
-    encoder.load(path)
+    encoder = load_pipeline_encoder(path)
     return encoder
 
 

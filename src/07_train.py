@@ -19,6 +19,7 @@ from torch_geometric.loader import DataLoader
 
 from modules.candidates import CandidateConfig, build_candidates, score_candidates_from_logits
 from modules.config import ModelConfig, TrainingConfig
+from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import (
     GlobalIntEncoder,
     GraphStreamDataset,
@@ -190,6 +191,9 @@ def _strict_initialize_model(
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Initialization checkpoint not found at {checkpoint_path}")
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
+    from modules.semantics_provenance import validate_checkpoint_identity
+    validate_checkpoint_identity(checkpoint, Path("data/interim") /
+        dataset_variant_name(model_cfg.dataset_variant, model_cfg.min_occurrence))
     checkpoint_cfg = checkpoint.get("model_cfg")
     if not isinstance(checkpoint_cfg, dict):
         raise ValueError("Initialization checkpoint is missing model_cfg provenance")
@@ -418,8 +422,7 @@ def _resolve_constraint_registry_path(dataset_variant: str) -> Path:
 
 
 def _load_encoder(interim_path: Path) -> GlobalIntEncoder:
-    encoder = GlobalIntEncoder()
-    encoder.load(interim_path / "globalintencoder.txt")
+    encoder = load_pipeline_encoder(interim_path / "globalintencoder.txt")
     encoder.freeze()
     return encoder
 
@@ -453,6 +456,7 @@ def _load_parquet_rows(interim_path: Path, split: str) -> list:
         "primary_factor_index",
     ]
     df = pd.read_parquet(path)
+    columns.extend(IDENTITY_ROW_COLUMNS)
     existing = [col for col in columns if col in df.columns]
     if existing:
         df = df[existing]
@@ -3317,9 +3321,8 @@ def main():
     logger.info("Updated resolved experiment config at %s", config_path)
 
     # Load and freeze int encoder
-    encoder = GlobalIntEncoder()
     interim_path = Path("data/interim/") / dataset_variant
-    encoder.load(interim_path / "globalintencoder.txt")
+    encoder = load_pipeline_encoder(interim_path / "globalintencoder.txt")
     encoder.freeze()
 
     # Optional - Constraint-is-fixed loss components (heuristics + contexts).
@@ -3587,7 +3590,9 @@ def main():
     logger.info("Selected compute device: %s", device)
 
     vocab_from_filtered = len(encoder._global_id_to_unfiltered_global_id)
-    if vocab_from_filtered > 0:
+    if getattr(encoder, "input_feature_count", None) is not None:
+        num_input_graph_nodes = encoder.input_feature_count
+    elif vocab_from_filtered > 0:
         num_input_graph_nodes = vocab_from_filtered + 1
     else:
         num_input_graph_nodes = len(encoder._encoding) + 1

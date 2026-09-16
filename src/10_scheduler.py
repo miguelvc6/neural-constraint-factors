@@ -13,7 +13,7 @@ from typing import Any, Iterable, List, Optional
 from modules.model_store import sanitize_fragment
 from modules.class_hierarchy import load_hierarchy_artifact
 from modules.constraint_checkers import VALIDATOR_SEMANTICS_VERSION
-from modules.data_encoders import graph_dataset_filename
+from modules.data_encoders import graph_dataset_filename, dataset_variant_name
 from modules.semantics_provenance import (
     DEFAULT_HIERARCHY_PATH,
     expected_semantic_contracts,
@@ -61,6 +61,16 @@ def _validate_checkpoint_semantics(
     expected_config: dict[str, Any] | None = None,
 ) -> None:
     import torch
+
+    if expected_config is not None:
+        from modules.config import ModelConfig
+        from modules.semantics_provenance import validate_checkpoint_identity
+        config = ModelConfig.from_mapping(expected_config.get("model_config") or {})
+        dataset_path = Path("data/interim") / dataset_variant_name(config.dataset_variant, config.min_occurrence)
+        if (dataset_path / "identity_contract.json").exists():
+            payload = torch.load(checkpoint_path, map_location="cpu", weights_only=False, mmap=True)
+            validate_checkpoint_identity(payload, dataset_path)
+            return
 
     if allow_archived_passive:
         archive_manifest = Path("deprecated/pre-validator-rewrite-2026-09-04/ARCHIVE_MANIFEST.json")

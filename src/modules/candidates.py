@@ -231,6 +231,26 @@ def build_candidates(
         max_values=cfg.heuristic_max_values,
         max_candidates=cfg.heuristic_max_candidates,
     )
+    vocabulary = getattr(heuristics, "output_vocabulary", None)
+    if vocabulary is not None:
+        # Heuristic patterns describe semantic triples; decoder logits describe
+        # frozen role/constant references. Project only pre-state candidates,
+        # using the existing budgets and without adding historical edits.
+        from modules.semantic_identity import ROLE_NAMES
+        roles = [vocabulary.encoder.decode(getattr(context, name)) for name in ROLE_NAMES]
+
+        def output_triples(triples, offset):
+            projected = []
+            for triple in triples:
+                terms = [""] * 6
+                terms[offset:offset + 3] = [vocabulary.encoder.decode(value) for value in triple]
+                refs = vocabulary.encode_historical(terms, roles)
+                if all(value is not None for value in refs):
+                    projected.append(tuple(refs[offset:offset + 3]))
+            return projected
+
+        add_triples = output_triples(add_triples, 0)
+        del_triples = output_triples(del_triples, 3)
     candidates.extend(candidate_from_triple(triple, action="add") for triple in add_triples)
     candidates.extend(candidate_from_triple(triple, action="delete") for triple in del_triples)
 
@@ -270,6 +290,8 @@ def build_candidates(
     for cand in candidates:
         if any(v < 0 or v >= num_target_ids for v in cand):
             continue
+        if vocabulary is not None and any(value not in vocabulary.allowed[slot] for slot, value in enumerate(cand)):
+            continue
         if cand in seen:
             continue
         seen.add(cand)
@@ -282,6 +304,8 @@ def build_candidates(
 
     if any(v < 0 or v >= num_target_ids for v in gold):
         raise ValueError("Gold candidate contains out-of-range ids for target vocabulary.")
+    if vocabulary is not None and any(value not in vocabulary.allowed[slot] for slot, value in enumerate(gold)):
+        raise ValueError("Gold candidate is outside the frozen V1 output vocabulary")
     if gold not in seen:
         deduped.insert(0, gold)
     return deduped, deduped.index(gold)

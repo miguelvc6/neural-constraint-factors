@@ -56,6 +56,7 @@ from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 from tqdm.auto import tqdm
 
+from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import (
     ArtifactWriteResult,
     ROLE_NONE,
@@ -64,6 +65,7 @@ from modules.data_encoders import (
     ROLE_SUBJECT,
     GlobalIntEncoder,
     GlobalToLocalNodeMap,
+    IdentityGraphData,
     PrecomputedWikidataCache,
     base_dataset_name,
     dataset_variant_name,
@@ -356,6 +358,10 @@ def create_graph(
         object_text: str | None = None,
         assign_focus: bool = False,
     ):
+        if getattr(global_int_encoder, "representation_version", None) is not None and not all(
+            (subject_global_id, predicate_global_id, object_global_id)
+        ):
+            raise ValueError("Identity graph fact contains an absent semantic term; UNK is only a feature")
         if subject_global_id == 0:
             if not subject_text:
                 subject_global_id = unknown_global_id
@@ -498,6 +504,10 @@ def create_graph(
         predicate_global_id: int,
         object_global_id: int,
     ) -> None:
+        if getattr(global_int_encoder, "representation_version", None) is not None and not all(
+            (predicate_global_id, object_global_id)
+        ):
+            raise ValueError("Identity graph parameter contains an absent semantic term")
         if predicate_global_id == 0:
             predicate_global_id = unknown_global_id
         if object_global_id == 0:
@@ -541,23 +551,32 @@ def create_graph(
     add_edge(graph, "subject", "predicate", "object", assign_focus=True)
     add_edge(graph, "other_subject", "other_predicate", "other_object")
 
-    # add subject neighbours
-    add_edge(graph, "subject", "subject_predicates", "subject_objects")
-    add_edge(graph, "object", "object_predicates", "object_objects")
-    # Neighbour statements use the same observed
-    # subject -> predicate occurrence -> object direction as the focus statement.
-
     # pick the "other_entity"
-    if graph["other_subject"] == graph["subject"]:
+    if graph["other_subject"] and graph["other_subject"] == graph["subject"]:
         other_entity_name = "other_object"
-    elif graph["other_object"] == graph["object"]:
+    elif graph["other_object"] and graph["other_object"] == graph["object"]:
         other_entity_name = "other_subject"
     else:
-        assert graph["other_subject"] == graph["other_predicate"] == graph["other_object"] == 0
-        other_entity_name = None
+        other_entity_name = "other_subject" if graph["other_subject"] else "other_object" if graph["other_object"] else None
 
+    # Raw-owner projections can appear through several true role aliases. They
+    # carry the same merged description; do not duplicate that description just
+    # because an owner occupies two roles. Predicate occurrences within each
+    # supplied description still retain their original construction.
+    descriptions = [("subject", "subject"), ("object", "object")]
     if other_entity_name is not None:
-        add_edge(graph, other_entity_name, "other_entity_predicates", "other_entity_objects")
+        descriptions.append((other_entity_name, "other_entity"))
+    seen_descriptions = {}
+    for owner_key, prefix in descriptions:
+        owner = graph[owner_key]
+        values = (_normalize_id_sequence(graph[f"{prefix}_predicates"]),
+                  _normalize_id_sequence(graph[f"{prefix}_objects"]))
+        if getattr(global_int_encoder, "representation_version", None) is not None and owner in seen_descriptions:
+            if seen_descriptions[owner] != values:
+                raise ValueError("Aliased owner projections disagree in the identity row")
+            continue
+        seen_descriptions[owner] = values
+        add_edge(graph, owner_key, f"{prefix}_predicates", f"{prefix}_objects")
 
     param_property_gid = _maybe_encode_registry_token("<http://www.wikidata.org/entity/P2306>")
     param_relation_gid = _maybe_encode_registry_token("<http://www.wikidata.org/entity/P2309>")
@@ -922,7 +941,8 @@ def create_graph(
         # integer node ids case
         x_tensor = torch.tensor(global_to_local_id_encoder.local_attributes, dtype=torch.long)
 
-    data_graph = Data(
+    graph_class = IdentityGraphData if getattr(global_int_encoder, "representation_version", None) is not None else Data
+    data_graph = graph_class(
         x=x_tensor,
         edge_index=torch.tensor(edges, dtype=torch.long).t().contiguous(),
         edge_type=torch.tensor(edge_types, dtype=torch.long),
@@ -953,6 +973,15 @@ def create_graph(
     # Standardize on `constraint_type` across the pipeline
     data_graph.constraint_type = str(graph["constraint_type"])
     data_graph.constraint_representation = constraint_representation
+    if getattr(global_int_encoder, "representation_version", None) is not None:
+        data_graph.representation_version = int(global_int_encoder.representation_version)
+        data_graph.source_index = int(graph["source_index"])
+        data_graph.source_key = str(graph["source_key"])
+        data_graph.target_expressible = bool(graph["target_expressible"])
+        # An unexpressible historical component is never replaced by neural UNK
+        # or NONE. Such rows are held-out inference rows, not supervised targets.
+        data_graph.y = torch.tensor([[graph[f"{action}_{slot}"] for action in ("add", "del")
+                                       for slot in ("subject", "predicate", "object")]], dtype=torch.long)
     data_graph.factor_constraint_ids = torch.tensor(factor_constraint_ids, dtype=torch.long)
     data_graph.factor_node_index = torch.tensor(factor_local_ids, dtype=torch.long)
     data_graph.primary_factor_index = int(primary_factor_index)
@@ -2027,8 +2056,10 @@ if __name__ == "__main__":
         )
 
     # Load and freeze int encoder
-    encoder = GlobalIntEncoder()
-    encoder.load(base_interim_path / "globalintencoder.txt")
+    encoder = load_pipeline_encoder(base_interim_path / "globalintencoder.txt")
+    if getattr(encoder, "representation_version", None) is not None:
+        raise ValueError("Identity generations use scripts/build_identity_dataset.py --stage graphs, "
+                         "which preserves their cohort, frozen vocabulary, independent graph audit, and manifests")
     encoder.freeze()
     if not args.hierarchy.exists():
         raise FileNotFoundError(

@@ -24,14 +24,15 @@ from typing import Any, Iterable
 import torch
 import pandas as pd
 
-from modules.data_encoders import base_dataset_name, graph_dataset_filename
+from modules.data_encoders import base_dataset_name, graph_dataset_filename, discover_graph_artifacts
+from modules.training_utils import load_graph_dataset
 from modules.factor_types import dataset_factor_type_ids
 
 VARIANT_MINOCC_RE = re.compile(r"minocc(\d+)", re.IGNORECASE)
 FACTORIZED_RE = re.compile(r"^train_graph-(?P<encoding>.+)\.pkl$")
-FACTORIZED_SHARD_RE = re.compile(r"^train_graph-(?P<encoding>.+)-shard\d+\.(?:pkl|pt)$")
+FACTORIZED_SHARD_RE = re.compile(r"^train_graph-(?P<encoding>.+)-shard\d+\.(?:pkl|pt|pt\.gz)$")
 PASSIVE_RE = re.compile(r"^train_graph_repr-eswc_passive-(?P<encoding>.+)\.pkl$")
-PASSIVE_SHARD_RE = re.compile(r"^train_graph_repr-eswc_passive-(?P<encoding>.+)-shard\d+\.(?:pkl|pt)$")
+PASSIVE_SHARD_RE = re.compile(r"^train_graph_repr-eswc_passive-(?P<encoding>.+)-shard\d+\.(?:pkl|pt|pt\.gz)$")
 SAFE_STREAMING_NUM_WORKERS = 2
 SAFE_STREAMING_PIN_MEMORY = False
 VALIDATION_SUBSET_SIZE = 25_000
@@ -79,12 +80,7 @@ def _torch_load_trusted(path: Path) -> Any:
 
 
 def _discover_artifacts(path: Path) -> list[Path]:
-    if path.exists():
-        return [path]
-    artifacts: list[Path] = []
-    artifacts.extend(sorted(path.parent.glob(f"{path.stem}-shard*.pkl")))
-    artifacts.extend(sorted(path.parent.glob(f"{path.stem}-shard*.pt")))
-    return artifacts
+    return [item.path for item in discover_graph_artifacts(path)]
 
 
 def _load_first_data_obj(path: Path) -> Any | None:
@@ -93,6 +89,8 @@ def _load_first_data_obj(path: Path) -> Any | None:
         if not artifacts:
             return None
         first_path = artifacts[0]
+        if first_path.name.endswith(".pt.gz"):
+            return next(iter(load_graph_dataset(path)), None)
         if first_path.suffix == ".pt":
             payload = _torch_load_trusted(first_path)
         else:
@@ -237,10 +235,8 @@ def _proposal_config_payload(
         "model": exp.model_name,
         "constraint_representation": exp.constraint_representation,
         "factor_executor_impl": exp.factor_executor_impl,
-        # Keep the node-embedding architecture explicit in every generated
-        # config.  This is part of the checkpoint shape, and in particular
-        # must remain identical for the archived Direct--Passive checkpoint
-        # that the corrected paper suite intentionally reuses.
+        # Keep the established node-embedding architecture explicit. Identity
+        # generations retrain every system, including Direct--Passive.
         "num_embedding_size": 128,
         "use_node_embeddings": True,
         "use_edge_attributes": True,
@@ -709,6 +705,17 @@ def main() -> None:
             )
             if exp.name == "x2_factor_loss_only_appendix":
                 payload["training_config"]["factor_loss"]["enabled"] = True
+            if (labeled_interim / "identity_contract.json").exists():
+                payload["identity_contract"] = json.loads((labeled_interim / "identity_contract.json").read_text())
+                vocabulary = json.loads((labeled_interim / "target_vocabs.json").read_text())
+                for key in ("entity_class_ids", "predicate_class_ids"):
+                    payload["model_config"][key] = vocabulary[key]
+                # Historical counts assumed a different output vocabulary.
+                # Training records the resolved model's actual parameter count.
+                payload.pop("expected_trainable_parameters", None)
+                # Source-ordered graph shards must not make checkpoint
+                # validation an accidental first-family prefix sample.
+                payload["training_config"]["validation_subset_size"] = None
             overwrite = args.study == "canonical" and not args.include_h2_ablations
             if _write_json(cfg_path, payload, overwrite=overwrite):
                 created += 1
@@ -725,6 +732,12 @@ def main() -> None:
                 num_factor_types=num_factor_types,
                 proposal_config_tag=proposal_config_tag,
             )
+            if (labeled_interim / "identity_contract.json").exists():
+                payload["identity_contract"] = json.loads((labeled_interim / "identity_contract.json").read_text())
+                vocabulary = json.loads((labeled_interim / "target_vocabs.json").read_text())
+                for key in ("entity_class_ids", "predicate_class_ids"):
+                    payload["model_config"][key] = vocabulary[key]
+                payload["training_config"]["validation_subset_size"] = None
             overwrite = args.study == "canonical" and not args.include_h2_ablations
             if _write_json(cfg_path, payload, overwrite=overwrite):
                 created += 1

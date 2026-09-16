@@ -139,11 +139,24 @@ def build_facts_state(
     obj = coerce_value(getattr(row, "object", None), cast_int=cast_int)
     other_entity = _other_entity_id(row, cast_int=cast_int)
 
+    # Identity generations preserve whether an outgoing fact map was actually
+    # supplied. Merely occurring as a value does not make a term a represented
+    # subject, even under the bounded closed-world assumption. Explicit witness
+    # subjects remain represented. Legacy rows lack this provenance field.
+    represented_subjects = None
+    if hasattr(row, "described_owners"):
+        represented_subjects = set(coerce_sequence(row.described_owners, cast_int=cast_int))
+        represented_subjects.update((subject, coerce_value(getattr(row, "other_subject", 0), cast_int=cast_int)))
+
     for entity_id, predicate_column, object_column in (
         (subject, "subject_predicates", "subject_objects"),
         (obj, "object_predicates", "object_objects"),
         (other_entity, "other_entity_predicates", "other_entity_objects"),
     ):
+        if represented_subjects is not None and entity_id not in represented_subjects:
+            if coerce_sequence(getattr(row, predicate_column, None), cast_int=cast_int):
+                raise ValueError("Outgoing facts have no represented source owner")
+            continue
         _merge_role_facts(
             facts_by_entity,
             predicates_present,
@@ -254,6 +267,7 @@ def apply_evidence_edits(
     delete: Sequence[Any] | None,
     add: Sequence[Any] | None,
     resolver: Callable[[Any], Any] | None = None,
+    requested_operations: set[str] | None = None,
 ) -> tuple[EvidenceState, dict[str, tuple[Any, Any, Any] | None]]:
     """Apply a repair in canonical delete-then-add order.
 
@@ -277,7 +291,7 @@ def apply_evidence_edits(
         return raw is not None and any(value not in EMPTY_VALUES for value in raw[:3])
 
     def _partial_unresolved(kind: str, raw: Sequence[Any] | None) -> None:
-        if not _requested(raw):
+        if not _requested(raw) and kind not in (requested_operations or set()):
             return
         resolve = resolver or (lambda value: value)
         padded = list(raw[:3]) if raw is not None else []

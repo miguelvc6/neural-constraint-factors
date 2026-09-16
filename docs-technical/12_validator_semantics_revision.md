@@ -1,5 +1,11 @@
 # Validator Semantics v3 and Regeneration
 
+The semantic profile in this document remains the bounded reference. Its older
+data-generation and checkpoint-reuse procedure is superseded by
+[Identity-preserving bounded generation](14_identity_generation.md): both graph
+representations must be rebuilt and every neural comparison, including the
+passive model, requires fresh training. No corrected model experiments have run.
+
 Validator semantics v3 corrects five defects found in the v2 audit and changes
 the Candidate--C and Candidate--DP primary objective. One parser, evidence-state
 builder, three-valued evaluator, and primary-identity contract are shared by

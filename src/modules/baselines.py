@@ -415,6 +415,26 @@ class BaselineAdapter(BaseGraphModel):
 
         idx = self.baseline.predict_batch(dlist)  # (B, 6)
         assert idx.ndim == 2 and idx.shape[1] == 6, f"Baseline must return (B,6) indices, got {idx.shape}"
+        vocabulary = getattr(self, "output_vocabulary", None)
+        if vocabulary is not None:
+            for i, graph in enumerate(dlist):
+                roles = graph.raw_role_ids.tolist()
+                for offset in (0, 3):
+                    representable = True
+                    for slot in range(offset, offset + 3):
+                        value = int(idx[i, slot])
+                        if value in vocabulary.allowed[slot]:
+                            continue
+                        # Rule baselines can name a raw inverse property. It
+                        # must still be expressible by the same no-copy decoder.
+                        aliases = [r for r in sorted(vocabulary.permitted_roles[slot]) if roles[r] and roles[r] == value]
+                        reference = vocabulary.role_classes[aliases[0]] if aliases else None
+                        if reference is None:
+                            representable = False
+                        else:
+                            idx[i, slot] = reference
+                    if not representable:
+                        idx[i, offset:offset + 3] = 0
 
         B = idx.shape[0]
         device = next(self.parameters()).device

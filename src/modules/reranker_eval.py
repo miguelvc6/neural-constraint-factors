@@ -306,9 +306,20 @@ def _evidence_preservation_details(
     post_global_satisfied_fraction: float,
 ) -> Dict[str, Any]:
     pre_focus_present = bool(pre_state.focus_statement_present())
-    post_focus_present = bool(post_state.focus_statement_present())
+    presence_worlds = {pre_focus_present}
+    base = (pre_state.focus_subject, pre_state.focus_predicate, pre_state.focus_object)
+    for event in post_state.edit_events:
+        components = (event.subject, event.predicate, event.object)
+        if event.applied:
+            if components == base:
+                presence_worlds = {event.kind == "add"}
+        elif all(value in (0, None, "") or value == target for value, target in zip(components, base)):
+            presence_worlds.add(event.kind == "add")
+    if not post_state.edit_events:
+        presence_worlds = {bool(post_state.focus_statement_present())}
+    post_focus_present = presence_worlds == {True}
     focus_preserved = pre_focus_present and post_focus_present
-    focus_deleted = pre_focus_present and not post_focus_present
+    focus_deleted = pre_focus_present and presence_worlds == {False}
     resolved = _resolved_candidate_triples(candidate_slots, placeholder_map)
     candidate_deletes_focus = resolved.get("del") == (
         pre_state.focus_subject,
@@ -322,6 +333,7 @@ def _evidence_preservation_details(
         "post_focus_present": int(post_focus_present),
         "focus_preserved": int(focus_preserved),
         "focus_deleted": int(focus_deleted),
+        "focus_preservation_outcome": "preserved" if presence_worlds == {True} else "removed" if presence_worlds == {False} else "unknown",
         "candidate_deletes_focus": int(candidate_deletes_focus),
         "resolved_add": resolved.get("add"),
         "resolved_del": resolved.get("del"),
@@ -374,6 +386,8 @@ def _build_constraint_instance(
 
 
 class CandidateConstraintEvaluator:
+    output_vocabulary = None
+
     def __init__(
         self,
         registry_path: str,
@@ -396,6 +410,13 @@ class CandidateConstraintEvaluator:
         self._default_relations = _resolve_default_relations(encoder)
         self._placeholder_token_ids = _resolve_placeholder_token_ids(encoder)
         self._constraint_cache: Dict[str, ConstraintInstance] = {}
+        self.output_vocabulary = None
+        if getattr(encoder, "representation_version", None) is not None:
+            from modules.identity_encoding import OutputVocabulary
+            payload = getattr(encoder, "output_vocab_payload", None)
+            if payload is None:
+                raise ValueError("Identity evaluator requires the frozen V1 output vocabulary")
+            self.output_vocabulary = OutputVocabulary(payload, encoder)
         self.validator_semantics_version = VALIDATOR_SEMANTICS_VERSION
         self._hierarchy: ClassHierarchy | None = None
         if hierarchy_path is not None and Path(hierarchy_path).exists():
@@ -518,7 +539,16 @@ class CandidateConstraintEvaluator:
         candidate_slots: Sequence[int],
         primary_factor_index: int | None = None,
         factor_constraint_ids: Sequence[int] | None = None,
+        candidate_space: str = "output",
     ) -> Dict[str, Any]:
+        if candidate_space not in {"output", "semantic"}:
+            raise ValueError(f"Unknown candidate reference space: {candidate_space}")
+        raw_slots = tuple(int(value) for value in candidate_slots)
+        grounding_statuses = None
+        if self.output_vocabulary is not None and candidate_space == "output":
+            grounded = self.output_vocabulary.ground(raw_slots, [getattr(row, role, 0) for role in PLACEHOLDER_LABELS])
+            candidate_slots = grounded.semantic_slots
+            grounding_statuses = list(grounded.statuses)
         p_local = _compute_p_local(row, cast_int=self._use_encoded_ids)
         p_local_set = p_local
         facts_by_entity, predicates_present = _build_facts_state(
@@ -549,14 +579,22 @@ class CandidateConstraintEvaluator:
         if not pre_state.focus_statement_present():
             raise AssertionError("Corrected evaluation pre-state is missing its base statement")
 
-        placeholder_map = _build_placeholder_map(self._encoder, row, self._placeholder_token_ids)
-        post_state = _build_post_state_for_candidate(
-            pre_state,
-            p_local,
-            candidate_slots=candidate_slots,
-            placeholder_map=placeholder_map,
-            assume_complete=self._assume_complete,
-        )
+        if self.output_vocabulary is not None:
+            placeholder_map = {}
+            requested = {kind for kind, offset in (("add", 0), ("del", 3)) if any(raw_slots[offset:offset + 3])}
+            post_state, _ = _shared_apply_evidence_edits(
+                pre_state, p_local=p_local, delete=candidate_slots[3:6], add=candidate_slots[:3],
+                requested_operations=requested,
+            )
+        else:
+            placeholder_map = _build_placeholder_map(self._encoder, row, self._placeholder_token_ids)
+            post_state = _build_post_state_for_candidate(
+                pre_state,
+                p_local,
+                candidate_slots=candidate_slots,
+                placeholder_map=placeholder_map,
+                assume_complete=self._assume_complete,
+            )
 
         coerce_id = lambda value: _coerce_value(value, cast_int=self._use_encoded_ids)
         local_constraint_ids = select_constraint_ids(
@@ -666,6 +704,9 @@ class CandidateConstraintEvaluator:
         )
 
         return {
+            "raw_candidate_slots": list(raw_slots),
+            "grounded_candidate_slots": list(candidate_slots),
+            "grounding_statuses": grounding_statuses,
             "local_constraint_ids": local_constraint_ids,
             "primary_factor_index": resolved_primary_index,
             "pre_checkable": pre_checkable,
@@ -695,6 +736,15 @@ class CandidateConstraintEvaluator:
             "del_count": del_count,
             **evidence_details,
         }
+
+    def evaluate_historical(self, row: Any, **kwargs: Any) -> Dict[str, Any]:
+        """Evaluate raw historical actions independently of decoder coverage."""
+        from modules.identity_encoding import SLOT_NAMES
+        if self.output_vocabulary is not None:
+            slots = tuple(int(getattr(row, f"historical_{name}")) for name in SLOT_NAMES)
+            return self.evaluate_full(row, candidate_slots=slots, candidate_space="semantic", **kwargs)
+        slots = tuple(int(getattr(row, name, 0) or 0) for name in SLOT_NAMES)
+        return self.evaluate_full(row, candidate_slots=slots, **kwargs)
 
     def evaluate_candidates(
         self,

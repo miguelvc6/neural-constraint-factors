@@ -1,0 +1,85 @@
+{
+  "counts": [
+    {
+      "family": "conflictWith",
+      "kind": "object_without_outgoing_evidence",
+      "count": 55070
+    },
+    {
+      "family": "conflictWith",
+      "kind": "rows",
+      "count": 201225
+    },
+    {
+      "family": "distinct",
+      "kind": "object_without_outgoing_evidence",
+      "count": 20585
+    },
+    {
+      "family": "distinct",
+      "kind": "rows",
+      "count": 456409
+    },
+    {
+      "family": "inverse",
+      "kind": "rows",
+      "count": 140349
+    },
+    {
+      "family": "itemRequiresStatement",
+      "kind": "object_without_outgoing_evidence",
+      "count": 65069
+    },
+    {
+      "family": "itemRequiresStatement",
+      "kind": "rows",
+      "count": 200000
+    },
+    {
+      "family": "oneOf",
+      "kind": "object_without_outgoing_evidence",
+      "count": 230
+    },
+    {
+      "family": "oneOf",
+      "kind": "rows",
+      "count": 13709
+    },
+    {
+      "family": "single",
+      "kind": "object_without_outgoing_evidence",
+      "count": 54473
+    },
+    {
+      "family": "single",
+      "kind": "rows",
+      "count": 239446
+    },
+    {
+      "family": "symmetric",
+      "kind": "rows",
+      "count": 59652
+    },
+    {
+      "family": "type",
+      "kind": "object_without_outgoing_evidence",
+      "count": 46701
+    },
+    {
+      "family": "type",
+      "kind": "rows",
+      "count": 200002
+    },
+    {
+      "family": "valueRequiresStatement",
+      "kind": "rows",
+      "count": 200001
+    },
+    {
+      "family": "valueType",
+      "kind": "rows",
+      "count": 200001
+    }
+  ],
+  "examples": []
+}

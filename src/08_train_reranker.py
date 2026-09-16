@@ -16,6 +16,7 @@ from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
 from modules.config import ModelConfig
+from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import (
     GlobalIntEncoder,
     GraphStreamDataset,
@@ -281,8 +282,7 @@ def _write_effective_experiment_config(
 
 
 def _load_encoder(interim_path: Path) -> GlobalIntEncoder:
-    encoder = GlobalIntEncoder()
-    encoder.load(interim_path / "globalintencoder.txt")
+    encoder = load_pipeline_encoder(interim_path / "globalintencoder.txt")
     encoder.freeze()
     return encoder
 
@@ -316,6 +316,7 @@ def _load_parquet_rows(interim_path: Path, split: str) -> list:
         "primary_factor_index",
     ]
     df = pd.read_parquet(path)
+    columns.extend(IDENTITY_ROW_COLUMNS)
     existing = [col for col in columns if col in df.columns]
     if existing:
         df = df[existing]
@@ -378,6 +379,9 @@ def _load_proposal_model(
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Proposal checkpoint not found at {checkpoint_path}")
     checkpoint = torch.load(checkpoint_path, map_location=device)
+    from modules.semantics_provenance import validate_checkpoint_identity
+    validate_checkpoint_identity(checkpoint, Path("data/interim") /
+        dataset_variant_name(fallback_model_cfg.dataset_variant, fallback_model_cfg.min_occurrence))
     model_name = checkpoint.get("model_name", fallback_model_cfg.model)
     model_cfg_payload = checkpoint.get("model_cfg", None)
     model_cfg = ModelConfig.from_mapping(model_cfg_payload) if model_cfg_payload else fallback_model_cfg
@@ -596,6 +600,23 @@ def _candidate_slots_to_actions(candidate: Sequence[int]) -> dict[str, list[int]
     add = list(candidate[:3])
     delete = list(candidate[3:6])
     return {"add": add, "del": delete}
+
+
+def _persist_identity_predictions(predictions, rows, evaluator, *, output_dir, dataset_path,
+                                  graph_path, config_path, checkpoint_path, dataset_variant):
+    from modules.evaluation_artifacts import build_predictions_frame, write_prediction_artifacts
+    from modules.repair_eval import RepairSample, evaluate_global_repair_samples
+    slots = torch.tensor([prediction["add"] + prediction["del"] for prediction in predictions], dtype=torch.long)
+    samples = [RepairSample(constraint_type=row.constraint_type, predicted={}, gold={},
+                            predicted_slots=tuple(values)) for row, values in zip(rows, slots.tolist())]
+    report = evaluate_global_repair_samples(samples=samples, rows=rows, evaluator=evaluator, none_class=0)
+    frame = build_predictions_frame(slots, rows=rows, kinds=[row.constraint_type for row in rows],
+                                    metric_instances=report["per_instance"])
+    paths = write_prediction_artifacts(output_dir, frame, config_path=config_path,
+        checkpoint_path=checkpoint_path, dataset_path=dataset_path,
+        graph_paths=[item.path for item in discover_graph_artifacts(graph_path)],
+        dataset_variant=dataset_variant, hierarchy_identity=evaluator.hierarchy_identity)
+    return paths[0]
 
 
 def _proposal_outputs_for_prediction(proposal_model: nn.Module, batch: Data) -> dict:
@@ -840,8 +861,11 @@ def main() -> None:
     parser.add_argument(
         "--predict-only",
         action="store_true",
-        help="Skip training and only generate reranker_predictions.json from the latest checkpoint.",
+        help="Skip training and generate predictions with source provenance from the latest checkpoint.",
     )
+    parser.add_argument("--prediction-split", default="test",
+        choices=("val", "test", "val_verified", "test_verified", "val_unexpressible", "test_unexpressible"),
+        help="Held-out population for inference; training/model-selection splits stay train/val.")
     parser.add_argument(
         "--prediction-batch-size",
         type=int,
@@ -886,6 +910,10 @@ def main() -> None:
     val_graph_count = _dataset_graph_count(val_data, val_path)
 
     encoder = _load_encoder(interim_path)
+    if getattr(encoder, "representation_version", None) is not None:
+        model_cfg = model_cfg.updated(
+            entity_class_ids=tuple(encoder.output_vocab_payload["entity_class_ids"]),
+            predicate_class_ids=tuple(encoder.output_vocab_payload["predicate_class_ids"]))
     placeholder_ids = placeholder_ids_from_encoder(encoder)
     heuristics = ConstraintRepairHeuristics(
         encoder=encoder,
@@ -940,7 +968,9 @@ def main() -> None:
     use_node_embeddings, feature_dim, _, role_spec = infer_node_feature_spec(train_data)
 
     vocab_from_filtered = len(encoder._global_id_to_unfiltered_global_id)
-    if vocab_from_filtered > 0:
+    if getattr(encoder, "input_feature_count", None) is not None:
+        num_input_graph_nodes = encoder.input_feature_count
+    elif vocab_from_filtered > 0:
         num_input_graph_nodes = vocab_from_filtered + 1
     else:
         num_input_graph_nodes = len(encoder._encoding) + 1
@@ -1159,21 +1189,23 @@ def main() -> None:
 
     # Generate reranker predictions for evaluation.
     test_path = processed_root / graph_dataset_filename(
-        "test",
+        args.prediction_split,
         model_cfg.encoding,
         constraint_representation=model_cfg.constraint_representation,
     )
     if discover_graph_artifacts(test_path):
         test_data = load_graph_dataset(test_path)
         test_graph_count = _dataset_graph_count(test_data, test_path)
-        test_contexts = load_violation_contexts(interim_path, "test", none_class=NONE_CLASS_INDEX)
+        test_contexts = load_violation_contexts(interim_path, args.prediction_split, none_class=NONE_CLASS_INDEX)
         if test_graph_count is None or len(test_contexts) == test_graph_count:
             if isinstance(test_data, list):
                 for idx, graph in enumerate(test_data):
                     setattr(graph, "context_index", idx)
-            test_rows = _load_parquet_rows(interim_path, "test")
+            test_rows = _load_parquet_rows(interim_path, args.prediction_split)
             if test_graph_count is None or len(test_rows) == test_graph_count:
                 checkpoint = torch.load(get_checkpoint_path(run_dir), map_location=device)
+                from modules.semantics_provenance import validate_checkpoint_identity
+                validate_checkpoint_identity(checkpoint, interim_path)
                 state_dict = checkpoint.get("model_state")
                 if state_dict is not None:
                     try:
@@ -1206,8 +1238,15 @@ def main() -> None:
                     cfg=training_cfg,
                     batch_size=args.prediction_batch_size,
                 )
-                pred_path = run_dir / "reranker_predictions.json"
-                if training_cfg.save_last_checkpoint:
+                pred_path = run_dir / ("reranker_predictions.json" if args.prediction_split == "test" else
+                                       f"reranker_predictions_{args.prediction_split}.json")
+                if getattr(encoder, "representation_version", None) is not None:
+                    pred_path = _persist_identity_predictions(predictions, test_rows, evaluator,
+                        output_dir=run_dir / "reranker_predictions" / args.prediction_split,
+                        dataset_path=interim_path / f"df_{args.prediction_split}.parquet",
+                        graph_path=test_path, config_path=args.experiment_config,
+                        checkpoint_path=get_checkpoint_path(run_dir), dataset_variant=dataset_variant)
+                elif training_cfg.save_last_checkpoint:
                     atomic_write_json(pred_path, predictions)
                 else:
                     with pred_path.open("w", encoding="utf-8") as fh:

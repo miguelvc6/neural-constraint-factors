@@ -75,6 +75,9 @@ def expected_row_identity(rows: Sequence[object], kinds: Sequence[str] | None = 
                 "object": int(_scalar(getattr(row, "object", 0), 0)),
             }
         )
+        if getattr(row, "representation_version", None) is not None:
+            identity[-1].update(source_index=int(row.source_index), source_key=str(row.source_key),
+                                representation_version=int(row.representation_version))
     return identity
 
 
@@ -100,6 +103,14 @@ def build_predictions_frame(
         values = tensor[index].tolist()
         record.update({column: int(value) for column, value in zip(PREDICTION_COLUMNS, values)})
         instance = metric_instances[index]
+        if record.get("representation_version") is not None:
+            if instance.get("grounding_statuses") is None:
+                raise ValueError("Identity predictions require per-slot grounding status")
+            record["grounding_statuses"] = list(instance["grounding_statuses"])
+            record["base_preservation_outcome"] = instance["base_preservation_outcome"]
+            record["grounded_candidate_slots"] = list(instance["grounded_candidate_slots"])
+            record["edit_applicable"] = bool(instance["edit_applicable"])
+            record["unresolved_edits_json"] = json.dumps(instance.get("unresolved_edits", []), sort_keys=True)
         record["historical_stratum"] = str(instance.get("historical_stratum", "uncheckable"))
         for operation in ("add", "del"):
             resolved = instance.get(f"resolved_{operation}")
@@ -195,6 +206,17 @@ def _file_identity(path: Path | None) -> dict[str, Any] | None:
     }
 
 
+def _identity_contract(dataset_path: Path) -> dict | None:
+    path = dataset_path.parent / "identity_contract.json"
+    if not path.exists():
+        return None
+    contract = json.loads(path.read_text())
+    encoder_path = dataset_path.parent / "globalintencoder.txt"
+    if contract.get("semantic_interner_sha256") != sha256_file(encoder_path):
+        raise ValueError("Dataset semantic interner differs from its identity contract")
+    return contract
+
+
 def write_prediction_artifacts(
     output_dir: Path,
     frame: pd.DataFrame,
@@ -214,12 +236,16 @@ def write_prediction_artifacts(
     manifest_path = output_dir / "predictions.manifest.json"
     atomic_write_parquet(predictions_path, frame)
 
-    identity_rows = frame.loc[:, list(IDENTITY_COLUMNS)].to_dict(orient="records")
+    identity_columns = list(IDENTITY_COLUMNS)
+    if "representation_version" in frame.columns:
+        identity_columns += ["source_index", "source_key", "representation_version"]
+    identity_rows = frame.loc[:, identity_columns].to_dict(orient="records")
     graph_files = [_file_identity(Path(path)) for path in graph_paths]
     manifest = {
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "validator_semantics_version": int(validator_semantics_version),
         "semantic_contracts": expected_semantic_contracts(),
+        "identity_contract": _identity_contract(dataset_path),
         "hierarchy": hierarchy_identity or {"content_sha256": "fixture-no-hierarchy"},
         "row_count": len(frame),
         "split": split,
@@ -237,6 +263,8 @@ def write_prediction_artifacts(
         "predictions": _file_identity(predictions_path),
     }
     source_predictions = _file_identity(source_predictions_path)
+    if "representation_version" in frame.columns and manifest["identity_contract"] is None:
+        raise ValueError("Identity predictions lack the dataset identity contract")
     if source_predictions is not None:
         manifest["source_predictions"] = source_predictions
     atomic_write_json(manifest_path, manifest)
@@ -270,6 +298,8 @@ def load_and_validate_predictions(
         raise ValueError("Prediction replay crosses validator semantics versions.")
     if manifest.get("semantic_contracts") != expected_semantic_contracts():
         raise ValueError("Prediction replay crosses semantic contract versions.")
+    if manifest.get("identity_contract") != _identity_contract(dataset_path):
+        raise ValueError("Prediction replay crosses semantic identity or vocabulary contracts.")
     recorded_hierarchy = manifest.get("hierarchy") or {}
     recorded_hierarchy_checksum = recorded_hierarchy.get("content_sha256")
     if not recorded_hierarchy_checksum:
@@ -291,7 +321,10 @@ def load_and_validate_predictions(
         raise ValueError(f"Prediction artifact is missing required columns: {sorted(missing)}")
 
     expected_identity = expected_row_identity(rows)
-    actual_identity = frame.loc[:, list(IDENTITY_COLUMNS)].to_dict(orient="records")
+    identity_columns = list(expected_identity[0]) if expected_identity else list(IDENTITY_COLUMNS)
+    if not set(identity_columns).issubset(frame.columns):
+        raise ValueError("Prediction artifact lacks semantic source identity")
+    actual_identity = frame.loc[:, identity_columns].to_dict(orient="records")
     if actual_identity != expected_identity:
         raise ValueError("Prediction row ordering or row identity does not match the evaluation dataset.")
     dataset_manifest = manifest.get("dataset") or {}

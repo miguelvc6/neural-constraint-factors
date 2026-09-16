@@ -337,9 +337,17 @@ def _repair_samples(
     return samples
 
 
-def _fidelity_metrics(predictions: torch.Tensor, targets: torch.Tensor) -> dict[str, float | int]:
+def _fidelity_metrics(predictions: torch.Tensor, targets: torch.Tensor, *, rows=None, vocabulary=None) -> dict[str, float | int]:
     tp = fp = fn = 0
-    for pred, gold in zip(predictions, targets):
+    for index, (pred, gold) in enumerate(zip(predictions, targets)):
+        if vocabulary is not None:
+            from modules.identity_metrics import semantic_fidelity
+            result = semantic_fidelity(rows[index], pred.tolist(), vocabulary)
+            for counts in result["actions"].values():
+                tp += counts["tp"]
+                fp += counts["fp"]
+                fn += counts["fn"]
+            continue
         pred_triples = {
             (action, triple)
             for action, triple in _triples_from_slots(pred).items()
@@ -682,7 +690,9 @@ def _bucket_eval_rows(
             bucket_field: bucket,
             "support": len(indices),
         }
-        fidelity = _fidelity_metrics(pred_subset, target_subset)
+        fidelity = _fidelity_metrics(pred_subset, target_subset,
+            rows=[support.global_support.rows[idx] for idx in indices] if support.global_support else None,
+            vocabulary=getattr(support.global_support.evaluator, "output_vocabulary", None) if support.global_support else None)
         row.update({f"fidelity_{key}": value for key, value in fidelity.items()})
         samples = _repair_samples(pred_subset, target_subset, kind_subset)
         if support.global_support is not None:
@@ -706,7 +716,9 @@ def _overall_eval_row(variant_output: Mapping[str, Any], support: H2RunSupport) 
         "variant": variant_output["variant"],
         "support": int(predictions.size(0)),
     }
-    fidelity = _fidelity_metrics(predictions, targets)
+    fidelity = _fidelity_metrics(predictions, targets,
+        rows=support.global_support.rows if support.global_support else None,
+        vocabulary=getattr(support.global_support.evaluator, "output_vocabulary", None) if support.global_support else None)
     row.update({f"fidelity_{key}": value for key, value in fidelity.items()})
     samples = _repair_samples(predictions, targets, kinds)
     if support.global_support is not None:
@@ -893,14 +905,14 @@ def write_h2_report(
     normal_output = next(item for item in variant_outputs if item["variant"] == "normal")
     factor_records = list(normal_output.get("factor_records", []))
     post_gold_supported = any(record.get("state") == "post_gold" for record in factor_records)
-    semantic_rows = aggregate_semantic_records(factor_records, ("state", "factor_family", "factor_type"))
+    semantic_rows = aggregate_semantic_records(factor_records, ("state", "primary_or_secondary", "factor_family", "factor_type"))
     transfer_rows = aggregate_semantic_records(
         factor_records,
         ("state", "exposure_bucket", "primary_or_secondary", "factor_family"),
     )
     density_semantic_rows = aggregate_semantic_records(
         factor_records,
-        ("state", "density_bucket", "factor_family", "factor_type"),
+        ("state", "primary_or_secondary", "density_bucket", "factor_family", "factor_type"),
     )
 
     density_rows: list[dict[str, Any]] = []

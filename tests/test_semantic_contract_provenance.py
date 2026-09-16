@@ -123,3 +123,20 @@ def test_checkpoint_rejects_cross_objective_contract(tmp_path: Path, monkeypatch
     )
     with pytest.raises(scheduler.ExperimentError, match="semantic contracts"):
         scheduler._validate_checkpoint_semantics(checkpoint, allow_archived_passive=False)
+
+
+def test_identity_checkpoint_requires_same_semantic_table_and_frozen_vocabulary(tmp_path):
+    from modules.semantics_provenance import validate_checkpoint_identity
+    identity = {"representation_version": 1, "semantic_interner_sha256": "lossless-a", "input_features": 21}
+    vocab = {"entity_class_ids": [0, 10, 12], "predicate_class_ids": [0, 11]}
+    (tmp_path / "identity_contract.json").write_text(json.dumps(identity))
+    (tmp_path / "target_vocabs.json").write_text(json.dumps(vocab))
+    with pytest.raises(ValueError, match="not trained"):
+        validate_checkpoint_identity({"num_graph_nodes": 21, "model_cfg": vocab}, tmp_path)
+    checkpoint = {"num_graph_nodes": 21, "model_cfg": vocab, "training_provenance": {
+        "identity": identity, "semantic_contracts": expected_semantic_contracts(),
+        "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION}}
+    validate_checkpoint_identity(checkpoint, tmp_path)
+    checkpoint["model_cfg"] = {**vocab, "entity_class_ids": [0, 10, 12, 20]}
+    with pytest.raises(ValueError, match="frozen V1"):
+        validate_checkpoint_identity(checkpoint, tmp_path)

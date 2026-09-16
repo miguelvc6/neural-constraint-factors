@@ -1,5 +1,11 @@
 # Symbolic Evaluation and Prediction Artifacts
 
+For identity generations, the additional contracts and split commands in
+[Identity-preserving bounded generation](14_identity_generation.md) apply.
+Fidelity uses resolved semantic actions; raw six-slot predictions and grounding
+statuses survive persistence. Legacy index-only predictions cannot migrate into
+the identity generation.
+
 Validator version 3 uses the same constraint parser, evidence-state builder,
 and three-valued evaluator in label generation, candidate training, reranking,
 diagnostics, and evaluation. The full semantics and hierarchy construction are

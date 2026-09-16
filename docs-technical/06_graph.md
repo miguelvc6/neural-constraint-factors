@@ -1,5 +1,10 @@
 # 06_graph.py
 
+Identity generations use the shared `create_graph` function through
+[`scripts/build_identity_dataset.py`](14_identity_generation.md), with an
+independent graph audit and separate semantic/input/output contracts. The legacy
+CLI described below rejects identity datasets; use the new generation commands.
+
 ## Objective
 - Convert the parquet splits plus the Wikidata text cache into PyTorch Geometric `Data` objects that encode every violation as a graph with rich node features.
 - Persist split-specific graph collections under `data/processed/<variant>/` so training and evaluation never have to touch the original TSVs again.

@@ -29,6 +29,7 @@ def _run_generator(
     *,
     test_types=(0, 2),
     include_experimental: bool = False,
+    identity: bool = False,
 ) -> Path:
     processed = tmp_path / "processed" / "toy_minocc100"
     processed.mkdir(parents=True)
@@ -41,6 +42,14 @@ def _run_generator(
     pd.DataFrame({"factor_types": [[0], [2]]}).to_parquet(interim / "df_train.parquet", index=False)
     pd.DataFrame({"factor_types": [[2]]}).to_parquet(interim / "df_val.parquet", index=False)
     pd.DataFrame({"factor_types": [list(test_types)]}).to_parquet(interim / "df_test.parquet", index=False)
+    if identity:
+        import gzip
+        (interim / "identity_contract.json").write_text(json.dumps({"representation_version": 1}))
+        (interim / "target_vocabs.json").write_text(json.dumps({"entity_class_ids": [0, 10, 12],
+                                                               "predicate_class_ids": [0, 11]}))
+        for artifact in processed.glob("*.pt"):
+            artifact.with_suffix(".pt.gz").write_bytes(gzip.compress(artifact.read_bytes(), mtime=0))
+            artifact.unlink()
 
     models = tmp_path / "models"
     generator = _load_generator()
@@ -144,6 +153,19 @@ def test_parameter_matched_b0_is_opt_in_and_within_tolerance(tmp_path) -> None:
         matched["expected_trainable_parameters"] - a1["expected_trainable_parameters"]
     ) / a1["expected_trainable_parameters"]
     assert relative_difference <= 0.001
+
+
+def test_identity_configs_use_frozen_v1_and_entire_core_validation(tmp_path):
+    models = _run_generator(tmp_path, identity=True)
+    for name in ("b0_eswc_reproduction", "a1_factorized_imitation_compact_grouped",
+                 "m1c_safe_factor_chooser_compact_grouped", "m1d_safe_factor_direct_compact_grouped",
+                 "g0_globalfix_reference_v2"):
+        payload = _config(models, name)
+        assert payload["identity_contract"]["representation_version"] == 1
+        assert payload["model_config"]["entity_class_ids"] == [0, 10, 12]
+        assert payload["model_config"]["predicate_class_ids"] == [0, 11]
+        assert payload["training_config"]["validation_subset_size"] is None
+        assert "expected_trainable_parameters" not in payload
 
 
 def test_bundle_rejects_factor_type_seen_only_in_test(tmp_path) -> None:

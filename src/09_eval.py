@@ -42,6 +42,7 @@ from modules.candidates import (
 )
 from modules.config import ModelConfig, TrainingConfig
 from modules.constraint_checkers import VALIDATOR_SEMANTICS_VERSION
+from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import (
     GlobalIntEncoder,
     GraphStreamDataset,
@@ -158,6 +159,8 @@ class GlobalMetricsSupport:
             state["paper_metrics"] = report["paper_metrics"]
             state["paper_metrics_per_constraint_type"] = report["per_constraint_type"]
             state["paper_metric_instances"] = report["per_instance"]
+            if report.get("identity_analysis") is not None:
+                state["identity_analysis"] = report["identity_analysis"]
 
         return _postprocess, state
 
@@ -335,8 +338,9 @@ def _validate_legacy_prediction_import(
         )
     if not encoder_path.exists():
         raise FileNotFoundError(f"Global encoder not found at {encoder_path}")
-    encoder = GlobalIntEncoder()
-    encoder.load(encoder_path)
+    encoder = load_pipeline_encoder(encoder_path)
+    if getattr(encoder, "representation_version", None) is not None:
+        raise ValueError("Legacy predictions cannot be imported into an identity-preserving generation")
     maximum_class = max(encoder._decoding, default=NONE_CLASS_INDEX)
     if normalized.numel() and int(normalized.max().item()) > maximum_class:
         raise ValueError(
@@ -364,8 +368,7 @@ def _maybe_prepare_repair_support(
     contexts = load_violation_contexts(interim_base, split, none_class=none_class)
     placeholder_ids = load_placeholder_ids(encoder_path)
 
-    encoder = GlobalIntEncoder()
-    encoder.load(encoder_path)
+    encoder = load_pipeline_encoder(encoder_path)
     encoder.freeze()
 
     heuristics = ConstraintRepairHeuristics(
@@ -438,8 +441,7 @@ def _maybe_prepare_global_support(
         logging.warning("Global eval rows unavailable: %s", exc)
         return None
 
-    encoder = GlobalIntEncoder()
-    encoder.load(encoder_path)
+    encoder = load_pipeline_encoder(encoder_path)
     encoder.freeze()
 
     try:
@@ -473,6 +475,7 @@ def _aggregate_counts(
     targets: torch.Tensor,
     kinds: Iterable[str],
     none_class: int,
+    fidelity_support: GlobalMetricsSupport | None = None,
 ) -> tuple[TripleCounts, dict[str, dict[str, TripleCounts]]]:
     """Aggregate true/false positive/negative counts globally and per constraint type."""
     global_counts = TripleCounts()
@@ -487,6 +490,19 @@ def _aggregate_counts(
     per_type_counts: dict[str, dict[str, TripleCounts]] = defaultdict(_make_entry)
 
     for idx, kind in enumerate(kinds):
+        if fidelity_support is not None and fidelity_support.evaluator.output_vocabulary is not None:
+            from modules.identity_metrics import semantic_fidelity
+            result = semantic_fidelity(fidelity_support.rows[idx], predictions[idx].tolist(),
+                                       fidelity_support.evaluator.output_vocabulary)
+            totals = [0, 0, 0]
+            for action in ACTIONS:
+                counts = result["actions"][action]
+                values = [counts[name] for name in ("tp", "fp", "fn")]
+                per_type_counts[kind][action].update(*values)
+                totals = [a + b for a, b in zip(totals, values)]
+            per_type_counts[kind]["micro"].update(*totals)
+            global_counts.update(*totals)
+            continue
         pred_triples = _triples_from_indices(predictions[idx], none_class)
         gold_triples = _triples_from_indices(targets[idx], none_class)
 
@@ -541,6 +557,7 @@ def eval(
     direct_safety_support: DirectSafetySupport | None = None,
     policy_support: PolicySupport | None = None,
     prediction_state: dict[str, object] | None = None,
+    fidelity_support: GlobalMetricsSupport | None = None,
 ) -> dict[str, object]:
     """Evaluate a model and return Bass-style precision/recall/F1 metrics."""
     if isinstance(device, str):
@@ -566,6 +583,9 @@ def eval(
     output_logged = False
     for data in tqdm(test_loader, desc="Test Batches"):
         batch_graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
+        if any(getattr(graph, "representation_version", None) is not None for graph in batch_graphs):
+            if fidelity_support is None or fidelity_support.evaluator.output_vocabulary is None:
+                raise ValueError("Identity graph evaluation requires semantic fidelity rows and the frozen output vocabulary")
         kinds.extend((getattr(graph, "constraint_type", None) or "UNKNOWN") for graph in batch_graphs)
         if precomputed_predictions is None:
             data = data.to(device)
@@ -760,7 +780,7 @@ def eval(
             }
         )
 
-    global_counts, per_type_counts = _aggregate_counts(predictions, targets, kinds, none_class)
+    global_counts, per_type_counts = _aggregate_counts(predictions, targets, kinds, none_class, fidelity_support)
 
     global_micro_metrics = _metrics_from_counts(global_counts)
 
@@ -890,6 +910,7 @@ def _run_and_save(
     batch_size: int = 16,
     prediction_rows: Sequence[object] | None = None,
     artifact_context: dict[str, object] | None = None,
+    fidelity_support: GlobalMetricsSupport | None = None,
 ) -> dict[str, object]:
     normalized_predictions = None
     if precomputed_predictions is not None:
@@ -906,6 +927,7 @@ def _run_and_save(
         policy_support=policy_support,
         batch_size=batch_size,
         prediction_state=prediction_state,
+        fidelity_support=fidelity_support,
     )
     metrics["paper_metrics_computed"] = bool(
         postprocess_state and isinstance(postprocess_state, dict) and "paper_metrics" in postprocess_state
@@ -918,6 +940,8 @@ def _run_and_save(
         metrics["paper_metrics_per_constraint_type"] = postprocess_state[
             "paper_metrics_per_constraint_type"
         ]
+    if postprocess_state and "identity_analysis" in postprocess_state:
+        metrics["identity_analysis"] = postprocess_state["identity_analysis"]
     output_dir.mkdir(parents=True, exist_ok=True)
     results_path = output_dir / "model.json"
     weights = selection_weights or {}
@@ -1306,6 +1330,10 @@ def load_baseline_split_from_parquet(base_path: Path, split: str) -> tuple[list[
         if shape_id_value is not None:
             graph.shape_id = shape_id_value
         graph.constraint_type = _safe_constraint_type(row.constraint_type)
+        if getattr(row, "representation_version", None) is not None:
+            graph.representation_version = int(row.representation_version)
+            graph.raw_role_ids = torch.tensor([getattr(row, name) for name in
+                ("subject", "predicate", "object", "other_subject", "other_predicate", "other_object")], dtype=torch.long)
 
         factor_constraint_ids = getattr(row, "factor_constraint_ids", None)
         if factor_constraint_ids is not None:
@@ -1363,8 +1391,7 @@ def load_placeholder_ids(encoder_path: Path) -> dict[str, int]:
         logging.warning("Placeholder encoder not found at %s", encoder_path)
         return {}
 
-    encoder = GlobalIntEncoder()
-    encoder.load(encoder_path)
+    encoder = load_pipeline_encoder(encoder_path)
     encoder.freeze()
 
     placeholders: dict[str, int] = {}
@@ -1399,6 +1426,9 @@ def load_trained_model_for_eval(
     logging.info("Using model artifacts in %s", run_directory)
     logging.info("Loading checkpoint from %s", checkpoint_path)
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    from modules.semantics_provenance import validate_checkpoint_identity
+    validate_checkpoint_identity(checkpoint, Path("data/interim") /
+        dataset_variant_name(model_cfg.dataset_variant, model_cfg.min_occurrence))
 
     if isinstance(checkpoint, BaseGraphModel):
         model = checkpoint.to(device)
@@ -1459,6 +1489,8 @@ def evaluate_trained_model(
     batch_size: int = 16,
     prediction_rows: Sequence[object] | None = None,
     artifact_context: dict[str, object] | None = None,
+    fidelity_support: GlobalMetricsSupport | None = None,
+    evaluation_output_dir: Path | None = None,
 ) -> None:
     checkpoint_path = get_checkpoint_path(run_directory)
 
@@ -1478,7 +1510,7 @@ def evaluate_trained_model(
         model=model,
         test_data=test_data,
         device=device,
-        output_dir=evaluations_dir(run_directory, create=True),
+        output_dir=evaluation_output_dir or evaluations_dir(run_directory, create=True),
         postprocess=postprocess,
         postprocess_state=postprocess_state,
         precomputed_predictions=precomputed_predictions,
@@ -1491,6 +1523,7 @@ def evaluate_trained_model(
         batch_size=batch_size,
         prediction_rows=prediction_rows,
         artifact_context=artifact_context,
+        fidelity_support=fidelity_support,
     )
 
 
@@ -1510,6 +1543,9 @@ def parse_args():
         "--dataset",
         help="Dataset variant (baselines mode), e.g. full or full_strat1m.",
     )
+    parser.add_argument("--split", default="test",
+        choices=("val", "test", "val_verified", "test_verified", "val_unexpressible", "test_unexpressible"),
+        help="Held-out population; non-test reports go under evaluations/splits/<split>.")
     parser.add_argument(
         "--registry-dataset",
         default=None,
@@ -1681,6 +1717,9 @@ def main():
 
     if not args.run_baselines:
         run_directory = args.run_directory
+        evaluation_output = evaluations_dir(run_directory, create=True)
+        if args.split != "test":
+            evaluation_output = evaluation_output / "splits" / args.split
         config_path = config_copy_path(run_directory)
         if not config_path.exists():
             raise FileNotFoundError(f"Stored configuration file not found at {config_path}")
@@ -1721,14 +1760,14 @@ def main():
         variant = dataset_variant_name(model_cfg.dataset_variant, model_cfg.min_occurrence)
         base_path = Path("data/processed") / variant
         test_graph_path = base_path / graph_dataset_filename(
-            "test",
+            args.split,
             model_cfg.encoding,
             constraint_representation=model_cfg.constraint_representation,
         )
         test_data = load_split(
             base_path,
             model_cfg.encoding,
-            "test",
+            args.split,
             constraint_representation=model_cfg.constraint_representation,
         )
         test_graph_count = _dataset_graph_count(test_data, test_graph_path)
@@ -1742,7 +1781,7 @@ def main():
         repair_support = _maybe_prepare_repair_support(
             model_cfg.dataset_variant,
             model_cfg.min_occurrence,
-            split="test",
+            split=args.split,
             none_class=NONE_CLASS_INDEX,
         )
         if repair_support:
@@ -1759,8 +1798,7 @@ def main():
             encoder_path = interim_base / "globalintencoder.txt"
             if not encoder_path.exists():
                 raise FileNotFoundError(f"Global encoder not found at {encoder_path}")
-            encoder = GlobalIntEncoder()
-            encoder.load(encoder_path)
+            encoder = load_pipeline_encoder(encoder_path)
             encoder.freeze()
             placeholder_ids = load_placeholder_ids(encoder_path)
             heuristics = ConstraintRepairHeuristics(
@@ -1768,7 +1806,7 @@ def main():
                 placeholder_ids=placeholder_ids,
                 none_class=NONE_CLASS_INDEX,
             )
-            contexts = load_violation_contexts(interim_base, "test", none_class=NONE_CLASS_INDEX)
+            contexts = load_violation_contexts(interim_base, args.split, none_class=NONE_CLASS_INDEX)
             if test_graph_count is not None and len(contexts) != test_graph_count:
                 raise RuntimeError("Mismatch between test graphs and violation contexts for chooser evaluation.")
             if isinstance(test_data, list):
@@ -1798,8 +1836,7 @@ def main():
             encoder_path = interim_base / "globalintencoder.txt"
             if not encoder_path.exists():
                 raise FileNotFoundError(f"Global encoder not found at {encoder_path}")
-            encoder = GlobalIntEncoder()
-            encoder.load(encoder_path)
+            encoder = load_pipeline_encoder(encoder_path)
             encoder.freeze()
             placeholder_ids = load_placeholder_ids(encoder_path)
             heuristics = ConstraintRepairHeuristics(
@@ -1807,7 +1844,7 @@ def main():
                 placeholder_ids=placeholder_ids,
                 none_class=NONE_CLASS_INDEX,
             )
-            contexts = load_violation_contexts(interim_base, "test", none_class=NONE_CLASS_INDEX)
+            contexts = load_violation_contexts(interim_base, args.split, none_class=NONE_CLASS_INDEX)
             if test_graph_count is not None and len(contexts) != test_graph_count:
                 raise RuntimeError("Mismatch between test graphs and violation contexts for direct safety evaluation.")
             if isinstance(test_data, list):
@@ -1836,8 +1873,7 @@ def main():
             encoder_path = interim_base / "globalintencoder.txt"
             if not encoder_path.exists():
                 raise FileNotFoundError(f"Global encoder not found at {encoder_path}")
-            encoder = GlobalIntEncoder()
-            encoder.load(encoder_path)
+            encoder = load_pipeline_encoder(encoder_path)
             encoder.freeze()
             placeholder_ids = load_placeholder_ids(encoder_path)
             heuristics = ConstraintRepairHeuristics(
@@ -1845,7 +1881,7 @@ def main():
                 placeholder_ids=placeholder_ids,
                 none_class=NONE_CLASS_INDEX,
             )
-            contexts = load_violation_contexts(interim_base, "test", none_class=NONE_CLASS_INDEX)
+            contexts = load_violation_contexts(interim_base, args.split, none_class=NONE_CLASS_INDEX)
             if test_graph_count is not None and len(contexts) != test_graph_count:
                 raise RuntimeError("Mismatch between test graphs and violation contexts for policy choice.")
             if isinstance(test_data, list):
@@ -1870,7 +1906,7 @@ def main():
             global_support = _maybe_prepare_global_support(
                 model_cfg.dataset_variant,
                 model_cfg.min_occurrence,
-                split="test",
+                split=args.split,
                 none_class=NONE_CLASS_INDEX,
                 strict=strict_global,
                 registry_dataset=args.registry_dataset,
@@ -1913,9 +1949,9 @@ def main():
                 device=device,
                 chooser_support=chooser_support,
             )
-            h2_dir = evaluations_dir(run_directory, create=True) / "h2"
+            h2_dir = evaluation_output / "h2"
             normal_predictions = None
-            predictions_path = evaluations_dir(run_directory) / "predictions.parquet"
+            predictions_path = evaluation_output / "predictions.parquet"
             if predictions_path.exists():
                 if global_support is None or global_support.dataset_path is None:
                     raise RuntimeError("H2 prediction replay requires corrected symbolic evaluation rows.")
@@ -2013,6 +2049,8 @@ def main():
             selection_disruption_field=args.score_disruption_field,
             batch_size=args.batch_size,
             prediction_rows=global_support.rows if global_support is not None else None,
+            fidelity_support=global_support,
+            evaluation_output_dir=evaluation_output,
             artifact_context=(
                 {
                     "config_path": config_path,
@@ -2045,15 +2083,19 @@ def main():
         logging.info("Baseline parquet source: %s", base_path)
 
         train_data, train_max = load_baseline_split_from_parquet(base_path, "train")
-        test_data, test_max = load_baseline_split_from_parquet(base_path, "test")
+        test_data, test_max = load_baseline_split_from_parquet(base_path, args.split)
         num_graph_nodes = max(train_max, test_max, NONE_CLASS_INDEX) + 1
+        identity_encoder = None
+        if (base_path / "identity_contract.json").exists():
+            identity_encoder = load_pipeline_encoder(encoder_path)
+            num_graph_nodes = identity_encoder.input_feature_count
 
         placeholder_ids = load_placeholder_ids(encoder_path)
 
         repair_support = _maybe_prepare_repair_support(
             args.dataset,
             args.min_occurrence,
-            split="test",
+            split=args.split,
             none_class=NONE_CLASS_INDEX,
         )
 
@@ -2069,7 +2111,7 @@ def main():
             global_support = _maybe_prepare_global_support(
                 args.dataset,
                 args.min_occurrence,
-                split="test",
+                split=args.split,
                 none_class=NONE_CLASS_INDEX,
                 strict=strict_global,
                 registry_dataset=args.registry_dataset,
@@ -2121,6 +2163,10 @@ def main():
                 return postprocess, combined_state
 
         def save_run(name: str, model: BaseGraphModel) -> dict[str, object]:
+            if identity_encoder is not None:
+                if global_support is None:
+                    raise RuntimeError("Identity baseline evaluation requires semantic grounding support")
+                model.output_vocabulary = global_support.evaluator.output_vocabulary
             postprocess = None
             state: dict[str, object] | None = None
             if repair_builder:
@@ -2133,6 +2179,7 @@ def main():
                 postprocess=postprocess,
                 prediction_state=prediction_state,
                 batch_size=args.batch_size,
+                fidelity_support=global_support,
             )
             if state and "repair_metrics" in state:
                 metrics["repair_metrics"] = state["repair_metrics"]
@@ -2142,7 +2189,11 @@ def main():
                 metrics["paper_metrics_per_constraint_type"] = state[
                     "paper_metrics_per_constraint_type"
                 ]
+            if state and "identity_analysis" in state:
+                metrics["identity_analysis"] = state["identity_analysis"]
             output_root = baseline_dir(args.dataset, "parquet", create=True)
+            if args.split != "test":
+                output_root = output_root / "splits" / args.split
             output_root.mkdir(parents=True, exist_ok=True)
             output_path = output_root / f"{name}.json"
             selection_block = compute_model_selection_block(

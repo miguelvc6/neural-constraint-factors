@@ -1,5 +1,11 @@
 # Training and Evaluation Execution Plan
 
+This is the **historical pre-identity plan**. For the current generation, use
+[Identity-preserving bounded generation](14_identity_generation.md). Its full
+verified/expressible cohort, frozen V1, regenerated passive topology, checkpoint
+requirements, and held-out split commands supersede the dataset and reuse
+instructions below. Corrected model training has not been authorized or run.
+
 This is the operational sequence for the validator-v3, single-seed paper
 suite. The implementation and artifact contract are detailed in
 [Validator semantics v3 and regeneration](12_validator_semantics_revision.md).
