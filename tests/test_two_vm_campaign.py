@@ -75,3 +75,30 @@ def test_collection_is_verified_refuses_conflicts_and_resumes(tmp_path, monkeypa
     assert campaign.collect(state)
     assert campaign.collect(state)
     original_verify(files, tmp_path)
+
+
+def test_source_edit_during_successful_command_blocks_completion(tmp_path, monkeypatch):
+    monkeypatch.setattr(campaign, 'ROOT', tmp_path)
+    monkeypatch.setattr(campaign, 'commit', lambda: 'source')
+    monkeypatch.setattr(campaign.subprocess, 'check_output', lambda *args, **kwargs: '')
+    original_verify = campaign.verify
+    monkeypatch.setattr(campaign, 'verify', lambda files: original_verify(files, tmp_path))
+    source = tmp_path / 'source.py'
+    source.write_text('frozen source')
+    job = {'id': 'fixture:first', 'host': 'a30', 'action': 'fixture', 'depends_on': [],
+           'argv': ['fixture'], 'outputs': ['result.json']}
+    state = tmp_path / '.runtime/campaigns/source-change'
+    campaign.write(state / 'manifest.json', {'source_commit': 'source',
+        'source_files': campaign.inventory(['source.py'], tmp_path),
+        'input_files': {}, 'initial_configs': {}, 'plan': {'config_paths': [], 'jobs': [job]}})
+    def execute(*args):
+        source.write_text('edited while the process ran')
+        (tmp_path / 'result.json').write_text('{}')
+        return 0
+    monkeypatch.setattr(campaign, 'execute', execute)
+    with pytest.raises(ValueError, match='verification failed'):
+        campaign.run(state, 'a30')
+    result = campaign.read(state / 'a30.json')
+    assert result['status'] == 'failed'
+    assert result['jobs']['fixture:first']['return_code'] == 0
+    assert result['jobs']['fixture:first']['status'] == 'failed'

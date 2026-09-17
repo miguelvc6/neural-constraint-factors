@@ -293,8 +293,12 @@ def run(campaign, host):
         raise ValueError(f'Uncommitted execution source: {dirty}')
     state_path = campaign / f'{host}.json'
     state = read(state_path) if state_path.exists() else {'host': host, 'jobs': {}, 'status': 'prepared'}
-    with lock(ROOT / '.runtime/locks' / f'gpu-{host}.lock'):
+    def verify_source():
+        if frozen['source_commit'] != commit():
+            raise ValueError('Execution commit changed during the campaign')
         verify(frozen['source_files'])
+    with lock(ROOT / '.runtime/locks' / f'gpu-{host}.lock'):
+        verify_source()
         verify(frozen['input_files'])
         for config, identity in frozen['initial_configs'].items():
             directory = (ROOT / config).parent
@@ -305,6 +309,7 @@ def run(campaign, host):
         state['updated_at'] = now()
         write(state_path, state)
         for job in jobs:
+            verify_source()
             if job['id'] in state['jobs'] and state['jobs'][job['id']]['status'] == 'complete':
                 verify(state['jobs'][job['id']]['files'])
                 continue
@@ -353,6 +358,7 @@ def run(campaign, host):
             try:
                 if code:
                     raise RuntimeError(f'Process exit {code}: {job["id"]}; see {logfile}')
+                verify_source()
                 record['files'] = validate_outputs(job)
                 record['status'] = 'complete'
             except Exception as exc:
@@ -363,6 +369,7 @@ def run(campaign, host):
                     synchronize(campaign)
                 raise
             write(state_path, state)
+        verify(frozen['input_files'])
         state.update(status='complete', updated_at=now())
         state.pop('waiting_for', None)
         write(state_path, state)
