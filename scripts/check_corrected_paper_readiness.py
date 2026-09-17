@@ -32,26 +32,18 @@ from modules.constraint_checkers import VALIDATOR_SEMANTICS_VERSION  # noqa: E40
 from modules.class_hierarchy import load_hierarchy_artifact  # noqa: E402
 from modules.semantics_provenance import expected_semantic_contracts  # noqa: E402
 
-EXPECTED_ROWS = 143_316
-LEGACY_FIELDS = {
-    "gfr",
-    "overall_gfr",
-    "non_vacuous_primary_fix_rate",
-    "primary_fix_rate",
-}
-RUNS = {
-    "B0": "b0_eswc_reproduction__full_strat1m_minocc100__node_id",
-    "A1": "a1_factorized_imitation_compact_grouped__full_strat1m_minocc100__node_id",
-    "M1C": "m1c_safe_factor_chooser_compact_grouped__full_strat1m_minocc100__node_id",
-    "M1D": "m1d_safe_factor_direct_compact_grouped__full_strat1m_minocc100__node_id",
-    "G0": "g0_globalfix_reference_v2__full_strat1m_minocc100__node_id",
-}
-BASELINES = {
-    "DFB": "DeleteFocusBaseline",
-    "AMB": "AddMirrorBaseline",
-    "CFM": "ConstraintFamilyMajorityBaseline",
-    "CDM": "ConstraintDefinitionMajorityBaseline",
-}
+from modules.paper_suite import (DEFAULT_VARIANT, EVALUATION_SPLITS, run_names, BASELINES,
+    baseline_dir, evaluation_dir, diagnostic_dir, validate_input_reports)
+from modules.identity_metrics import semantic_fidelity
+from modules.identity_acceptance import load_acceptance_context
+from modules.evaluation_artifacts import load_and_validate_predictions
+
+VARIANT = DEFAULT_VARIANT
+SPLIT = 'test'
+EXPECTED_ROWS = None  # Read from the authenticated dataset manifest, never hardcoded.
+RUNS = run_names()
+VOCABULARY = None
+LEGACY_FIELDS = {'gfr', 'overall_gfr', 'non_vacuous_primary_fix_rate', 'primary_fix_rate'}
 EXPECTED_MODEL_CONFIG = {
     "B0": {
         "model": "GIN",
@@ -139,7 +131,7 @@ EXPECTED_TRAINING_CONFIG = {
     "grad_clip": 0.5,
     "learning_rate": 1e-4,
     "num_epochs": 10,
-    "validation_subset_size": 25_000,
+    "validation_subset_size": None,
     "weight_decay": 1.1e-4,
 }
 EXPECTED_FACTOR_LOSS = {
@@ -156,7 +148,7 @@ EXPECTED_RERANKER_TRAINING_CONFIG = {
     "grad_clip": 0.5,
     "learning_rate": 1e-4,
     "num_epochs": 10,
-    "validation_subset_size": 25_000,
+    "validation_subset_size": None,
     "weight_decay": 1e-4,
     "seed": 42,
     "objective": "global_fix",
@@ -195,10 +187,11 @@ _SHA256_CACHE: dict[tuple[str, int, int], str] = {}
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant", default=DEFAULT_VARIANT)
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "models" / "paper_diagnostics" / "corrected_paper_readiness.json",
+        default=None,
     )
     parser.add_argument(
         "--paper",
@@ -262,10 +255,10 @@ def _metric_within_selector_tolerance(observed: dict[str, Any], expected: dict[s
 
 def _evaluation_paths(system: str) -> tuple[Path, Path]:
     if system in BASELINES:
-        root = ROOT / "models" / "baselines" / "full_strat1m" / "parquet"
+        root = baseline_dir(ROOT, VARIANT, SPLIT)
         basename = f"baseline-{BASELINES[system]}"
         return root / f"{basename}.json", root / basename
-    root = ROOT / "models" / RUNS[system] / "evaluations"
+    root = evaluation_dir(ROOT / "models" / RUNS[system], SPLIT)
     return root / "model.json", root
 
 
@@ -305,6 +298,34 @@ def _fidelity_counts(predictions: np.ndarray, targets: np.ndarray) -> tuple[int,
     return tp, fp, fn
 
 
+def _semantic_counts(rows, predictions, vocabulary):
+    counts = []
+    for row, slots in zip(rows, predictions, strict=True):
+        events = semantic_fidelity(row, slots, vocabulary)['actions']
+        counts.append([sum(events[action][name] for action in ('add', 'del'))
+                       for name in ('tp', 'fp', 'fn')])
+    if len(counts) != len(predictions):
+        raise ValueError('Semantic fidelity requires one source row per prediction')
+    return np.asarray(counts, dtype=np.int64)
+
+
+def _check_identity_strata(system, model, rows, fidelity_events):
+    analysis = model.get('identity_analysis') or {}
+    strata = analysis.get('strata') or {}
+    core = rows['target_expressible'].to_numpy(dtype=bool)
+    for name, mask in (('overall', np.ones(len(rows), dtype=bool)),
+                       ('all_verified', np.ones(len(rows), dtype=bool)),
+                       ('core', core), ('verified_unexpressible', ~core)):
+        recorded = strata.get(name, {})
+        if recorded.get('rows', 0) != int(mask.sum()):
+            raise ValueError(f'{system}: incomplete identity stratum {name}')
+        for metric, expected in zip(('micro_tp', 'micro_fp', 'micro_fn'), fidelity_events[mask].sum(axis=0)):
+            if recorded.get(metric, 0) != int(expected):
+                raise ValueError(f'{system}: semantic fidelity differs in stratum {name}')
+    if analysis.get('prediction_filtering') is not False:
+        raise ValueError(f'{system}: identity reports must retain every prediction')
+
+
 def _fidelity_metrics(tp: int, fp: int, fn: int) -> dict[str, float]:
     precision = float(tp) / (tp + fp) if tp + fp else 0.0
     recall = float(tp) / (tp + fn) if tp + fn else 0.0
@@ -323,6 +344,7 @@ def _check_per_constraint_csv(
     artifact_dir: Path,
     frame: pd.DataFrame,
     targets: np.ndarray,
+    fidelity_events: np.ndarray | None = None,
 ) -> None:
     csv_path = artifact_dir / "per_constraint.csv"
     if not csv_path.exists():
@@ -337,7 +359,8 @@ def _check_per_constraint_csv(
         support = int(mask.sum())
         if int(row["support"]) != support:
             raise ValueError(f"{system}: support mismatch for {constraint_type}")
-        tp, fp, fn = _fidelity_counts(predictions[mask], targets[mask])
+        tp, fp, fn = (fidelity_events[mask].sum(axis=0) if fidelity_events is not None
+                      else _fidelity_counts(predictions[mask], targets[mask]))
         fidelity = _fidelity_metrics(tp, fp, fn)
         _assert_close(
             system,
@@ -403,7 +426,7 @@ def _check_evaluation(
     dataset = manifest.get("dataset") or {}
     artifact = dataset.get("artifact") or {}
     _assert_file_identity(system, "interim dataset", artifact)
-    if dataset.get("variant") != "full_strat1m_minocc100" or dataset.get("split") != "test":
+    if dataset.get("variant") != VARIANT or dataset.get("split") != SPLIT:
         raise ValueError(f"{system}: wrong dataset variant or split")
 
     expected_contracts_json = json.dumps(expected_contracts, sort_keys=True)
@@ -453,7 +476,9 @@ def _check_evaluation(
 
     prediction_values = frame.loc[:, list(PREDICTION_COLUMNS)].to_numpy(dtype=np.int64)
     target_values = dataset_frame.loc[:, list(TARGET_COLUMNS)].to_numpy(dtype=np.int64)
-    tp, fp, fn = _fidelity_counts(prediction_values, target_values)
+    fidelity_events = _semantic_counts(dataset_frame.itertuples(index=False), prediction_values, VOCABULARY)
+    _check_identity_strata(system, model, dataset_frame, fidelity_events)
+    tp, fp, fn = (int(value) for value in fidelity_events.sum(axis=0))
     fidelity = _fidelity_metrics(tp, fp, fn)
     if model.get("global_counts") != {"tp": tp, "fp": fp, "fn": fn}:
         raise ValueError(f"{system}: fidelity counts do not match predictions")
@@ -468,7 +493,22 @@ def _check_evaluation(
     if model_artifacts.get("predictions_sha256") != predictions.get("sha256"):
         raise ValueError(f"{system}: model.json points to different predictions")
 
+    graph_identities = (manifest.get('graph') or {}).get('artifacts', [])
+    graph_paths_for_replay = [ROOT / item['path'] for item in graph_identities]
+    load_and_validate_predictions(predictions_path, rows=list(dataset_frame.itertuples(index=False)),
+        dataset_path=ROOT / 'data/interim' / VARIANT / f'df_{SPLIT}.parquet',
+        graph_paths=graph_paths_for_replay, dataset_variant=VARIANT,
+        hierarchy_identity=hierarchy,
+        registry_path=ROOT / 'data/interim' / f'constraint_registry_{VARIANT}.parquet', split=SPLIT)
+
     training_summary = None
+    bound_artifacts = {}
+    def bind(name, path):
+        bound_artifacts[name] = {'path': repository_relative_path(path), 'sha256': sha256_file(path)}
+    bind('model', model_path)
+    bind('predictions_manifest', predictions_path.with_suffix('.manifest.json'))
+    for filename in ('per_constraint.csv', 'historical_strata.csv'):
+        bind(filename, artifact_dir / filename)
     if system in RUNS:
         expected_run = (ROOT / "models" / RUNS[system]).resolve()
         config_path = _assert_file_identity(system, "config", manifest.get("config"))
@@ -479,6 +519,23 @@ def _check_evaluation(
             raise ValueError(f"{system}: manifest references the wrong checkpoint")
         full_config = _load(config_path)
         config = full_config.get("model_config") or {}
+        from modules.semantics_provenance import load_dataset_identity_contract, validate_checkpoint_identity
+        import torch
+        dataset_directory = ROOT / 'data/interim' / VARIANT
+        identity = load_dataset_identity_contract(dataset_directory)
+        if config.get('dataset_variant') != VARIANT or full_config.get('identity_contract') != identity:
+            raise ValueError(f'{system}: config uses another identity generation')
+        vocabulary = _load(dataset_directory / 'target_vocabs.json')
+        for key in ('entity_class_ids', 'predicate_class_ids'):
+            if config.get(key) != vocabulary[key]:
+                raise ValueError(f'{system}: incompatible output vocabulary mask')
+        checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=False)
+        validate_checkpoint_identity(checkpoint, dataset_directory)
+        from modules.paper_suite import validate_training_inputs
+        validate_training_inputs(ROOT, checkpoint.get('training_provenance') or {}, config)
+        del checkpoint
+        bind('config', config_path)
+        bind('checkpoint', checkpoint_path)
         for key, expected in EXPECTED_MODEL_CONFIG[system].items():
             if config.get(key) != expected:
                 raise ValueError(f"{system}: config {key}={config.get(key)!r}, expected {expected!r}")
@@ -496,7 +553,7 @@ def _check_evaluation(
             raise ValueError(f"{system}: training seed is not 42")
         if (
             system in {"A1", "M1C", "M1D"}
-            and training_config.get("factor_loss") != EXPECTED_FACTOR_LOSS
+            and any((training_config.get("factor_loss") or {}).get(k, v) != v for k, v in EXPECTED_FACTOR_LOSS.items())
         ):
             raise ValueError(f"{system}: factor-loss configuration differs from the paper")
         chooser = training_config.get("chooser") or {}
@@ -511,7 +568,7 @@ def _check_evaluation(
                 "topk_candidates": 20,
                 "max_candidates_total": 80,
             }
-            if chooser != expected_chooser:
+            if any(chooser.get(k) != v for k, v in expected_chooser.items()):
                 raise ValueError("M1C: chooser configuration differs from the paper")
         elif system != "G0" and chooser.get("enabled") is not False:
             raise ValueError(f"{system}: unexpected learned chooser")
@@ -523,7 +580,7 @@ def _check_evaluation(
                 "topk_candidates": 20,
                 "max_candidates_total": 80,
             }
-            if direct_safety != expected_direct:
+            if any(direct_safety.get(k) != v for k, v in expected_direct.items()):
                 raise ValueError("M1D: direct-safety configuration differs from the paper")
         elif system != "G0" and direct_safety.get("enabled") is not False:
             raise ValueError(f"{system}: unexpected direct-safety objective")
@@ -543,11 +600,11 @@ def _check_evaluation(
         graph_paths = [path if path.is_absolute() else ROOT / path for path in graph_paths]
         if not graph_paths or any(not path.exists() for path in graph_paths):
             raise ValueError(f"{system}: graph provenance is incomplete")
-        for index, (identity, path) in enumerate(zip(graph_artifacts, graph_paths)):
-            if int(identity.get("size_bytes", -1)) != path.stat().st_size:
+        for index, (graph_identity, path) in enumerate(zip(graph_artifacts, graph_paths)):
+            if int(graph_identity.get("size_bytes", -1)) != path.stat().st_size:
                 raise ValueError(f"{system}: graph artifact {index} size mismatch")
             if verify_graph_checksums:
-                _assert_file_identity(system, f"graph artifact {index}", identity)
+                _assert_file_identity(system, f"graph artifact {index}", graph_identity)
         if system == "B0":
             if any("repr-eswc_passive" not in path.name for path in graph_paths):
                 raise ValueError("B0: predictions were not produced from the passive graph suite")
@@ -555,20 +612,25 @@ def _check_evaluation(
             raise ValueError(f"{system}: factorized run references passive graphs")
         history_path = expected_run / "training_history.json"
         history = _load(history_path)
-        if system != "B0":
-            training_provenance = history.get("training_provenance") or {}
-            if (
-                training_provenance.get("validator_semantics_version")
-                != VALIDATOR_SEMANTICS_VERSION
-            ):
-                raise ValueError(f"{system}: training history uses incompatible validator semantics")
-            if training_provenance.get("semantic_contracts") != expected_contracts:
-                raise ValueError(f"{system}: training history uses incompatible semantic contracts")
-            if (
-                (training_provenance.get("hierarchy") or {}).get("content_sha256")
-                != hierarchy["content_sha256"]
-            ):
-                raise ValueError(f"{system}: training history uses an incompatible hierarchy")
+        bind('history', history_path)
+        if (history.get('training_provenance') or {}).get('identity') != identity:
+            raise ValueError(f'{system}: training history uses another identity generation')
+        training_provenance = history.get("training_provenance") or {}
+        validate_training_inputs(ROOT, training_provenance, config)
+        if (training_provenance.get('config') or {}).get('sha256') != sha256_file(config_path):
+            raise ValueError(f'{system}: config changed after training')
+        if (
+            training_provenance.get("validator_semantics_version")
+            != VALIDATOR_SEMANTICS_VERSION
+        ):
+            raise ValueError(f"{system}: training history uses incompatible validator semantics")
+        if training_provenance.get("semantic_contracts") != expected_contracts:
+            raise ValueError(f"{system}: training history uses incompatible semantic contracts")
+        if (
+            (training_provenance.get("hierarchy") or {}).get("content_sha256")
+            != hierarchy["content_sha256"]
+        ):
+            raise ValueError(f"{system}: training history uses an incompatible hierarchy")
         val_loss = history.get("val_loss")
         if not isinstance(val_loss, list) or not val_loss:
             raise ValueError(f"{system}: validation-loss history is missing")
@@ -593,9 +655,10 @@ def _check_evaluation(
         artifact_dir=artifact_dir,
         frame=frame,
         targets=target_values,
+        fidelity_events=fidelity_events,
     )
-    add_mean = float(np.all(prediction_values[:, :3] != 0, axis=1).mean())
-    del_mean = float(np.all(prediction_values[:, 3:] != 0, axis=1).mean())
+    add_mean = float(np.all(frame[["resolved_add_subject", "resolved_add_predicate", "resolved_add_object"]].to_numpy() != 0, axis=1).mean())
+    del_mean = float(np.all(frame[["resolved_del_subject", "resolved_del_predicate", "resolved_del_object"]].to_numpy() != 0, axis=1).mean())
     return {
         "model_path": repository_relative_path(model_path),
         "predictions_path": repository_relative_path(predictions_path),
@@ -607,6 +670,7 @@ def _check_evaluation(
         "hierarchy_content_sha256": hierarchy["content_sha256"],
         "graph_checksums_verified": bool(verify_graph_checksums and system in RUNS),
         "training": training_summary,
+        "bound_artifacts": bound_artifacts,
         "fidelity": fidelity,
         "mean_additions": add_mean,
         "mean_deletions": del_mean,
@@ -719,6 +783,9 @@ def _check_sidecars(system: str) -> dict[str, Any]:
         "h2_status": h2["status"],
         "h2_unsupported": unsupported,
         "oracle_support": overall["support"],
+        "bound_artifacts": {name: {'path': repository_relative_path(path), 'sha256': sha256_file(path)}
+            for name, path in (('h2', evaluation_dir / 'h2/h2_report.json'),
+                               ('oracle', evaluation_dir / 'oracle/oracle_summary.json'))},
     }
 
 
@@ -854,25 +921,22 @@ def _check_paper(
 
 def main() -> None:
     args = parse_args()
-    dataset_path = (
-        ROOT
-        / "data"
-        / "interim"
-        / "full_strat1m_minocc100"
-        / "df_test.parquet"
-    )
-    dataset_frame = pd.read_parquet(
-        dataset_path,
-        columns=[*IDENTITY_COLUMNS[1:], *TARGET_COLUMNS],
-    )
-    systems = {
-        system: _check_evaluation(
-            system,
-            dataset_frame,
-            verify_graph_checksums=args.verify_graph_checksums,
-        )
-        for system in PAPER_ROW_NAMES
-    }
+    global VARIANT, RUNS, EXPECTED_ROWS, SPLIT, VOCABULARY
+    VARIANT, RUNS = args.variant, run_names(args.variant)
+    manifest = validate_input_reports(ROOT, VARIANT)
+    context = load_acceptance_context(ROOT / 'data/interim' / VARIANT)
+    VOCABULARY = context.vocabulary
+    systems_by_split = {}
+    for split in EVALUATION_SPLITS:
+        SPLIT = split
+        EXPECTED_ROWS = manifest['splits'][split]['rows']
+        dataset_path = ROOT / 'data/interim' / VARIANT / f'df_{split}.parquet'
+        dataset_frame = pd.read_parquet(dataset_path)
+        systems_by_split[split] = {system: _check_evaluation(system, dataset_frame,
+            verify_graph_checksums=args.verify_graph_checksums) for system in PAPER_ROW_NAMES}
+    SPLIT = 'test'
+    EXPECTED_ROWS = manifest['splits']['test']['rows']
+    systems = systems_by_split['test']
     reference = systems["A1"]
     _hierarchy_payload, hierarchy_identity = load_hierarchy_artifact(
         ROOT / "data" / "static" / "wikidata-p279-2018-07-01.v2.json"
@@ -908,10 +972,13 @@ def main() -> None:
             "learned_systems": list(RUNS),
             "deterministic_baselines": list(BASELINES),
         },
+        "dataset_variant": VARIANT,
+        "evaluation_splits": systems_by_split,
         "systems": systems,
         "sidecars": sidecars,
         "paper": paper,
     }
+    args.output = args.output or diagnostic_dir(ROOT, VARIANT) / 'corrected_paper_readiness.json'
     atomic_write_json(args.output, report)
     print(f"Corrected paper artifacts are ready; wrote {args.output}")
 

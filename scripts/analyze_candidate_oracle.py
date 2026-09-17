@@ -436,6 +436,8 @@ def run_analysis(args: argparse.Namespace) -> None:
         dataset_path=global_support.dataset_path,
         graph_paths=graph_paths,
         dataset_variant=dataset_variant_name(model_cfg.dataset_variant, model_cfg.min_occurrence),
+        split="test",
+        registry_path=global_support.evaluator.registry_path,
         hierarchy_identity=global_support.evaluator.hierarchy_identity,
     )
 

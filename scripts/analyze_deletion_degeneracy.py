@@ -164,7 +164,11 @@ def _slots_from_prediction(item: Any) -> list[int]:
     return [int(v) for v in values]
 
 
-def _h1_slots(row: Any) -> list[int]:
+def _h1_slots(row: Any, vocabulary=None) -> list[int]:
+    if vocabulary is not None:
+        # The row holds semantic IDs; predictions use frozen output references.
+        # Match DeleteFocusBaseline's subject/predicate/object role classes.
+        return [0, 0, 0, *(vocabulary.role_classes[i] for i in (0, 1, 2))]
     return [
         NONE_CLASS_INDEX,
         NONE_CLASS_INDEX,
@@ -270,6 +274,8 @@ def run_analysis(args: argparse.Namespace) -> None:
         dataset_path=global_support.dataset_path,
         graph_paths=graph_paths,
         dataset_variant=variant,
+        split="test",
+        registry_path=global_support.evaluator.registry_path,
         hierarchy_identity=global_support.evaluator.hierarchy_identity,
     )
     limit = len(rows)
@@ -285,7 +291,7 @@ def run_analysis(args: argparse.Namespace) -> None:
     for idx in range(limit):
         row = rows[idx]
         g0_slots = _slots_from_prediction(g0_predictions[idx])
-        h1_slots = _h1_slots(row)
+        h1_slots = _h1_slots(row, global_support.evaluator.output_vocabulary)
         constraint_type, density_bucket, constraint_id = _row_context(row)
         g0_detail = evaluate_paper_metric_instance(
             row=row,

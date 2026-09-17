@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only equality audit of validator-v3 labels and shared reconstruction."""
+"""Read-only equality audit of current labels and shared historical reconstruction."""
 
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import pyarrow.parquet as pq
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -68,28 +70,32 @@ def _counter() -> dict[str, int]:
 def run_audit(args: argparse.Namespace) -> dict[str, object]:
     labeled_dir = Path(args.labeled_dir)
     label_manifest = json.loads((labeled_dir / "label_manifest.json").read_text(encoding="utf-8"))
-    if label_manifest.get("validator_semantics_version") != VALIDATOR_SEMANTICS_VERSION:
-        raise ValueError("Label audit requires current validator semantics")
-    if label_manifest.get("semantic_contracts") != expected_semantic_contracts():
-        raise ValueError("Label audit requires current semantic contracts")
-    support = EVAL._maybe_prepare_global_support(
-        args.dataset,
-        args.min_occurrence,
-        split="test",
-        none_class=0,
-        strict=True,
-        registry_dataset=args.registry_dataset,
-    )
-    if support is None:
-        raise RuntimeError("Unable to construct corrected symbolic evaluator.")
-    if support.evaluator.hierarchy_identity != label_manifest.get("hierarchy"):
-        raise ValueError("Label audit hierarchy differs from the shared evaluator hierarchy")
+    identity_mode = (labeled_dir / 'identity_contract.json').exists()
+    if identity_mode:
+        from modules.identity_acceptance import load_acceptance_context
+        context = load_acceptance_context(labeled_dir)
+        evaluator = context.evaluator
+        if label_manifest['contract']['identity'] != context.contract:
+            raise ValueError('Label manifest differs from its identity contract')
+    else:
+        if label_manifest.get('validator_semantics_version') != VALIDATOR_SEMANTICS_VERSION:
+            raise ValueError('Label audit requires current validator semantics')
+        if label_manifest.get('semantic_contracts') != expected_semantic_contracts():
+            raise ValueError('Label audit requires current semantic contracts')
+        support = EVAL._maybe_prepare_global_support(args.dataset, args.min_occurrence, split='test',
+            none_class=0, strict=True, registry_dataset=args.registry_dataset)
+        if support is None:
+            raise RuntimeError('Unable to construct corrected symbolic evaluator')
+        evaluator = support.evaluator
+        if evaluator.hierarchy_identity != label_manifest.get('hierarchy'):
+            raise ValueError('Label audit hierarchy mismatch')
 
     report: dict[str, object] = {
         "schema_version": 2,
         "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION,
         "semantic_contracts": expected_semantic_contracts(),
-        "hierarchy": label_manifest.get("hierarchy"),
+        "identity_contract": context.contract if identity_mode else None,
+        "hierarchy": evaluator.hierarchy_identity,
         "mode": "read_only",
         "labeled_directory": repository_relative_path(labeled_dir),
         "label_manifest": {
@@ -103,18 +109,18 @@ def run_audit(args: argparse.Namespace) -> dict[str, object]:
         path = labeled_dir / f"df_{split}.parquet"
         if not path.exists():
             raise FileNotFoundError(path)
-        dataframe = pd.read_parquet(path)
+        rows = (SimpleNamespace(**row) for batch in pq.ParquetFile(path).iter_batches(batch_size=512)
+                for row in batch.to_pylist())
         overall = _counter()
         by_family: dict[str, dict[str, int]] = defaultdict(_counter)
-        for row in dataframe.itertuples(index=False):
+        for row in rows:
             family = str(getattr(row, "constraint_type", None) or "UNKNOWN")
             factor_ids = _sequence(getattr(row, "factor_constraint_ids", None))
-            details = support.evaluator.evaluate_full(
-                row,
-                candidate_slots=_gold_slots(row),
-                primary_factor_index=None,
-                factor_constraint_ids=[int(value) for value in factor_ids],
-            )
+            if identity_mode:
+                details = evaluator.evaluate_historical(row, factor_constraint_ids=[int(value) for value in factor_ids])
+            else:
+                details = evaluator.evaluate_full(row, candidate_slots=_gold_slots(row),
+                    primary_factor_index=None, factor_constraint_ids=[int(value) for value in factor_ids])
             for bucket in (overall, by_family[family]):
                 bucket["rows"] += 1
                 bucket["factor_positions"] += len(factor_ids)
@@ -130,6 +136,7 @@ def run_audit(args: argparse.Namespace) -> dict[str, object]:
                     bucket[f"{stored_name}_drift"] += drift
         report["splits"][split] = {
             "path": repository_relative_path(path),
+            "sha256": sha256_file(path),
             "overall": overall,
             "by_constraint_family": dict(sorted(by_family.items())),
         }
@@ -144,17 +151,20 @@ def run_audit(args: argparse.Namespace) -> dict[str, object]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", default="full_strat1m")
+    from modules.paper_suite import DEFAULT_VARIANT
+    parser.add_argument("--dataset", default=DEFAULT_VARIANT)
     parser.add_argument("--min-occurrence", type=int, default=100)
-    parser.add_argument("--registry-dataset", default="full")
+    parser.add_argument("--registry-dataset", default=None)
     parser.add_argument(
         "--labeled-dir",
         type=Path,
-        default=Path("data/interim/full_strat1m_minocc100_labeled"),
+        default=None,
     )
     parser.add_argument("--splits", nargs="+", default=("train", "val", "test"))
     parser.add_argument("--output", type=Path, default=None)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.labeled_dir = args.labeled_dir or Path('data/interim') / args.dataset
+    return args
 
 
 def main() -> None:

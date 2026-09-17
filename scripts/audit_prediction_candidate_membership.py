@@ -26,8 +26,9 @@ from modules.candidates import (  # noqa: E402
     build_candidates,
 )
 from modules.config import ModelConfig  # noqa: E402
+from modules.identity_encoding import load_pipeline_encoder
 from modules.data_encoders import (  # noqa: E402
-    GlobalIntEncoder,
+    discover_graph_artifacts,
     dataset_variant_name,
     graph_dataset_filename,
 )
@@ -37,6 +38,7 @@ from modules.evaluation_artifacts import (  # noqa: E402
     atomic_write_json,
     repository_relative_path,
     sha256_file,
+    load_and_validate_predictions,
 )
 from modules.constraint_checkers import VALIDATOR_SEMANTICS_VERSION  # noqa: E402
 from modules.semantics_provenance import expected_semantic_contracts  # noqa: E402
@@ -85,8 +87,7 @@ def main() -> None:
     interim_directory = ROOT / "data" / "interim" / variant
     encoder_path = interim_directory / "globalintencoder.txt"
 
-    encoder = GlobalIntEncoder()
-    encoder.load(encoder_path)
+    encoder = load_pipeline_encoder(encoder_path)
     encoder.freeze()
     placeholder_ids = placeholder_ids_from_encoder(encoder)
     heuristics = ConstraintRepairHeuristics(
@@ -134,7 +135,6 @@ def main() -> None:
         include_gold=False,
         max_candidates_total=int(training_config.get("max_candidates_total", 80)),
     )
-    maximum_class = max(encoder._decoding, default=0)
     proposal_run_directory = args.proposal_run_directory.resolve()
     proposal_config_path = proposal_run_directory / "config.json"
     with proposal_config_path.open("r", encoding="utf-8") as handle:
@@ -163,6 +163,13 @@ def main() -> None:
         )
     )
     test_data = load_graph_dataset(graph_path)
+    support = EVAL._maybe_prepare_global_support(variant, 100, split='test', none_class=0,
+                                                 strict=True, registry_dataset=variant)
+    load_and_validate_predictions(predictions_path, rows=support.rows,
+        dataset_path=support.dataset_path, dataset_variant=variant, split='test',
+        graph_paths=[item.path for item in discover_graph_artifacts(graph_path)],
+        registry_path=support.evaluator.registry_path,
+        hierarchy_identity=support.evaluator.hierarchy_identity)
     device = EVAL.get_device()
     proposal_model = EVAL.load_trained_model_for_eval(
         run_directory=proposal_run_directory,
@@ -193,7 +200,7 @@ def main() -> None:
                     proposal_logits=logits_cpu[local_index],
                     cfg=candidate_config,
                     placeholder_ids=set(placeholder_ids.values()),
-                    num_target_ids=maximum_class + 1,
+                    num_target_ids=proposal_model.num_target_ids,
                     precomputed_add_topk=batch_add_topk[local_index],
                     precomputed_del_topk=batch_del_topk[local_index],
                 )
