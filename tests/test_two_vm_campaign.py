@@ -1,0 +1,77 @@
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('campaign_tests', ROOT / 'scripts/two_vm_campaign.py')
+campaign = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(campaign)
+
+
+def test_plan_topological_and_disjoint_ownership():
+    plan = campaign.read(ROOT / 'campaigns/corrected-v2.json')
+    jobs = {j['id']: j for j in plan['jobs']}
+    assert len(jobs) == 33
+    for host in ('h100', 'a30'):
+        finished = set()
+        for job in plan['jobs']:
+            if job['host'] != host:
+                continue
+            if job['action'] == 'collect':
+                finished.update(j['id'] for j in plan['jobs'] if j['host'] == 'h100')
+            assert set(job['depends_on']) <= finished, job['id']
+            finished.add(job['id'])
+    assert jobs['train:G0']['depends_on'] == ['train:A1']
+    assert not set(plan['bundles']['a30']) & set(plan['bundles']['h100'])
+
+
+def test_checksums_reject_partial_outputs_and_traversal(tmp_path):
+    (tmp_path / 'artifact').write_text('complete')
+    files = campaign.inventory(['artifact'], tmp_path)
+    campaign.verify(files, tmp_path)
+    (tmp_path / 'artifact').write_text('partial')
+    with pytest.raises(ValueError, match='verification failed'):
+        campaign.verify(files, tmp_path)
+    with pytest.raises(ValueError, match='Unsafe'):
+        campaign.safe_path('../other', tmp_path)
+    (tmp_path / 'link').symlink_to(tmp_path / 'artifact')
+    with pytest.raises(ValueError):
+        campaign.inventory(['link'], tmp_path)
+
+
+def test_collection_is_verified_refuses_conflicts_and_resumes(tmp_path, monkeypatch):
+    monkeypatch.setattr(campaign, 'ROOT', tmp_path)
+    # Functions with ROOT defaults are rebound because this tests an isolated archive.
+    original_safe, original_verify = campaign.safe_path, campaign.verify
+    monkeypatch.setattr(campaign, 'safe_path', lambda relative, root=None: original_safe(relative, root or tmp_path))
+    monkeypatch.setattr(campaign, 'verify', lambda files, root=None: original_verify(files, root or tmp_path))
+    monkeypatch.setattr(campaign, 'commit', lambda: 'source')
+    state = tmp_path / '.runtime/campaigns/test'
+    expected = ['models/A1', 'models/G0']
+    campaign.write(state / 'manifest.json', {'plan': {'bundles': {'h100': expected}}})
+    incoming = tmp_path / 'incoming/test/h100-bundle'
+    for directory in expected:
+        path = incoming / directory
+        path.mkdir(parents=True)
+        (path / 'config.json').write_text('{}')
+        (path / 'checkpoint.pth').write_text(directory)
+        target = tmp_path / directory
+        target.mkdir(parents=True)
+        (target / 'config.json').write_text('{}')
+    files = campaign.inventory(expected, incoming)
+    campaign.write(incoming / 'bundle.json', {'manifest_sha256': campaign.digest(state / 'manifest.json'),
+        'source_commit': 'source', 'directories': expected, 'files': files})
+    # A destination containing an earlier result cannot be silently overwritten.
+    (tmp_path / 'models/A1/earlier-result').write_text('keep')
+    with pytest.raises(FileExistsError, match='Refusing'):
+        campaign.collect(state)
+    (tmp_path / 'models/A1/earlier-result').unlink()
+    # Simulate a crash just after the first run was promoted, before journaling.
+    shutil.rmtree(tmp_path / 'models/A1')
+    (incoming / 'models/A1').rename(tmp_path / 'models/A1')
+    assert campaign.collect(state)
+    assert campaign.collect(state)
+    original_verify(files, tmp_path)

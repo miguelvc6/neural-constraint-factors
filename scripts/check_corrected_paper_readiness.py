@@ -179,7 +179,7 @@ PAPER_LABELS = {
     "G0": "Candidate--SR",
     "DFB": "Baseline--DB",
     "AMB": "Baseline--AM",
-    "CFM": "Baseline--FM",
+    "CFM": "Baseline--CTM",
     "CDM": "Baseline--DM",
 }
 _SHA256_CACHE: dict[tuple[str, int, int], str] = {}
@@ -884,11 +884,11 @@ def _check_paper(
     h2 = _load(
         ROOT / "models" / RUNS["A1"] / "evaluations" / "h2" / "h2_report.json"
     )
-    pressure_table = _paper_table(source, "tab:pressure-masking")
+    pressure_table = _paper_table(source, "tab:factor-message-masking")
     pressure_names = {
-        "no_factor_pressure": "No factor pressure",
-        "primary_only_pressure": "Primary-only pressure",
-        "secondary_only_pressure": "Secondary-only pressure",
+        "no_factor_pressure": "No factor messages",
+        "primary_only_pressure": "Primary-only factor messages",
+        "secondary_only_pressure": "Secondary-only factor messages",
     }
     for row in h2.get("overall_deltas") or []:
         variant = row.get("variant")
@@ -896,7 +896,7 @@ def _check_paper(
             continue
         _require_table_row(
             pressure_table,
-            "tab:pressure-masking",
+            "tab:factor-message-masking",
             [
                 pressure_names[variant],
                 f'{row["delta_fidelity_f1"]:.4f}',
@@ -914,7 +914,7 @@ def _check_paper(
             "tab:main-results",
             "tab:symbolic-results",
             "tab:transition-results",
-            "tab:pressure-masking",
+            "tab:factor-message-masking",
         ],
     }
 

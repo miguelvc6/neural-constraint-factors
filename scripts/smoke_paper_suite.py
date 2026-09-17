@@ -30,11 +30,17 @@ def write_json(path, payload):
     path.write_text(json.dumps(payload, indent=2) + '\n')
 
 
-def sample_rows(path, count, seed=42):
+def sample_rows(path, count, seed=42, tail_count=0):
     families = pq.read_table(path, columns=['constraint_type']).column(0).to_numpy()
     rng = np.random.default_rng(seed)
     # Include every available family, then fill without duplicating records.
     chosen = {int(rng.choice(np.flatnonzero(families == family))) for family in np.unique(families)}
+    if tail_count:
+        import pyarrow.compute as pc
+        density = pq.read_table(path, columns=['factor_constraint_ids', 'subject_objects', 'object_objects'])
+        for column in density.columns:
+            sizes = pc.list_value_length(column).fill_null(0).to_numpy()
+            chosen.update(int(i) for i in np.argsort(sizes, kind='stable')[-tail_count:])
     target = min(max(count, len(chosen)), len(families))
     for index in rng.permutation(len(families)):
         if len(chosen) == target:
@@ -52,7 +58,7 @@ def sample_rows(path, count, seed=42):
     return pa.concat_tables(tables)
 
 
-def prepare(source, variant):
+def prepare(source, variant, train_rows=256, val_rows=64, tail_count=0):
     dataset = ROOT / 'data/interim' / variant
     if dataset.exists():
         raise FileExistsError(f'Refusing to replace a smoke dataset: {dataset}')
@@ -68,9 +74,10 @@ def prepare(source, variant):
     write_json(dataset / 'label_manifest.json', label)
     splits = {}
     tables = {}
-    for split, size in (('train', 256), ('val', 64), ('test', 20),
+    for split, size in (('train', train_rows), ('val', val_rows), ('test', 20),
                         ('val_unexpressible', 10), ('test_unexpressible', 10)):
-        tables[split] = sample_rows(original / f'df_{split}.parquet', size)
+        tables[split] = sample_rows(original / f'df_{split}.parquet', size,
+                                   tail_count=tail_count if split in ('train', 'val') else 0)
     for split in ('val', 'test'):
         tables[split + '_verified'] = pa.concat_tables([tables[split], tables[split + '_unexpressible']])
     for split, table in tables.items():
@@ -149,6 +156,10 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('reports/training_readiness_2026-09-17'))
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--check-outputs-only', action='store_true')
+    parser.add_argument('--train-rows', type=int, default=256)
+    parser.add_argument('--val-rows', type=int, default=64)
+    parser.add_argument('--tail-count', type=int, default=0,
+                        help='Also include this many largest neighborhoods/factor sets in train and val.')
     args = parser.parse_args()
     if not args.variant.startswith('cuda_smoke_') or args.variant == args.source_variant:
         raise ValueError('Smoke output must use a separate cuda_smoke_* variant')
@@ -168,7 +179,8 @@ def main():
     else:
         report = {'status': 'running', 'variant': args.variant, 'source_variant': args.source_variant,
                   'cuda': gpu, 'scope': 'one epoch; full architectures and configured batch sizes; sampled rows',
-                  'splits': prepare(args.source_variant, args.variant), 'steps': []}
+                  'splits': prepare(args.source_variant, args.variant, args.train_rows, args.val_rows, args.tail_count),
+                  'sampling': {'train_rows': args.train_rows, 'val_rows': args.val_rows, 'tail_count': args.tail_count}, 'steps': []}
     write_json(report_path, report)
     spec = importlib.util.spec_from_file_location('smoke_scheduler', ROOT / 'src/10_scheduler.py')
     scheduler = importlib.util.module_from_spec(spec)

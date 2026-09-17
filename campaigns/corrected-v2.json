@@ -1,0 +1,890 @@
+{
+  "schema_version": 1,
+  "dataset_variant": "bounded_identity_v2_minocc100",
+  "input_paths": [
+    "data/processed/bounded_identity_v2_minocc100",
+    "data/interim/bounded_identity_v2_minocc100",
+    "data/provenance/identity_v1",
+    "data/static",
+    "data/interim/constraint_registry_bounded_identity_v2_minocc100.parquet"
+  ],
+  "config_paths": [
+    "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/config.json",
+    "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+    "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+    "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+    "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json"
+  ],
+  "jobs": [
+    {
+      "id": "train:A1",
+      "action": "train",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "train:G0",
+      "action": "train",
+      "depends_on": [
+        "train:A1"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "train:M1C",
+      "action": "train",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "train:B0",
+      "action": "train",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "train:M1D",
+      "action": "train",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:B0:test",
+      "action": "evaluate",
+      "depends_on": [
+        "train:B0"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/predictions.manifest.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/per_constraint.csv",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/historical_strata.csv"
+      ],
+      "run_directory": "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:B0:test_verified",
+      "action": "evaluate",
+      "depends_on": [
+        "train:B0"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+        "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv"
+      ],
+      "run_directory": "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:A1:test",
+      "action": "evaluate",
+      "depends_on": [
+        "train:A1"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.manifest.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/per_constraint.csv",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/historical_strata.csv"
+      ],
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:A1:test_verified",
+      "action": "evaluate",
+      "depends_on": [
+        "train:A1"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv"
+      ],
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:M1C:test",
+      "action": "evaluate",
+      "depends_on": [
+        "train:M1C"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--use-chooser"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.manifest.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/per_constraint.csv",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/historical_strata.csv"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:M1C:test_verified",
+      "action": "evaluate",
+      "depends_on": [
+        "train:M1C"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--use-chooser"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:M1D:test",
+      "action": "evaluate",
+      "depends_on": [
+        "train:M1D"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.manifest.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/per_constraint.csv",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/historical_strata.csv"
+      ],
+      "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:M1D:test_verified",
+      "action": "evaluate",
+      "depends_on": [
+        "train:M1D"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv"
+      ],
+      "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "predict:G0:test",
+      "action": "predict",
+      "depends_on": [
+        "train:G0"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json",
+        "--predict-only",
+        "--prediction-split",
+        "test"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test/predictions.parquet",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test/predictions.manifest.json"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:G0:test",
+      "action": "evaluate",
+      "depends_on": [
+        "predict:G0:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test/predictions.parquet"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/predictions.manifest.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/per_constraint.csv",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/historical_strata.csv"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "predict:G0:test_verified",
+      "action": "predict",
+      "depends_on": [
+        "train:G0"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json",
+        "--predict-only",
+        "--prediction-split",
+        "test_verified"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test_verified/predictions.parquet",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test_verified/predictions.manifest.json"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "evaluate:G0:test_verified",
+      "action": "evaluate",
+      "depends_on": [
+        "predict:G0:test_verified"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "32",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/reranker_predictions/test_verified/predictions.parquet"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "baselines:test",
+      "action": "evaluate",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-baselines",
+        "--dataset",
+        "bounded_identity_v2_minocc100",
+        "--registry-dataset",
+        "bounded_identity_v2_minocc100",
+        "--split",
+        "test",
+        "--strict-global-metrics",
+        "--per-constraint-csv"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-DeleteFocusBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-AddMirrorBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-DeleteFocusBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-DeleteFocusBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-DeleteFocusBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-DeleteFocusBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-AddMirrorBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-AddMirrorBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-AddMirrorBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-AddMirrorBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/per_constraint.csv"
+      ]
+    },
+    {
+      "id": "baselines:test_verified",
+      "action": "evaluate",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-baselines",
+        "--dataset",
+        "bounded_identity_v2_minocc100",
+        "--registry-dataset",
+        "bounded_identity_v2_minocc100",
+        "--split",
+        "test_verified",
+        "--strict-global-metrics",
+        "--per-constraint-csv"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/per_constraint.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/predictions.parquet",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/predictions.manifest.json",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/historical_strata.csv",
+        "models/baselines/bounded_identity_v2_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/per_constraint.csv"
+      ]
+    },
+    {
+      "id": "h2:A1",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:A1:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--per-constraint-csv",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32",
+        "--batch-size",
+        "32"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/h2"
+      ],
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "oracle:A1",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:A1:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/oracle"
+      ],
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "h2:M1C",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:M1C:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--per-constraint-csv",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32",
+        "--batch-size",
+        "32",
+        "--use-chooser"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/h2"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "oracle:M1C",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:M1C:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/oracle"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "h2:M1D",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:M1D:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--per-constraint-csv",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32",
+        "--batch-size",
+        "32"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/h2"
+      ],
+      "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "oracle:M1D",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:M1D:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/oracle"
+      ],
+      "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "membership:G0",
+      "action": "diagnostic",
+      "depends_on": [
+        "train:A1",
+        "evaluate:G0:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/audit_prediction_candidate_membership.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
+        "--proposal-run-directory",
+        "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "--output",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/candidate_membership_audit.json",
+        "--batch-size",
+        "32"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/candidate_membership_audit.json"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "deletion:G0",
+      "action": "diagnostic",
+      "depends_on": [
+        "evaluate:G0:test"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/analyze_deletion_degeneracy.py",
+        "--g0-run-directory",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
+        "--strict-global-metrics"
+      ],
+      "host": "h100",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/deletion_degeneracy"
+      ],
+      "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "label_semantics",
+      "action": "diagnostic",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/audit_label_semantics.py",
+        "--dataset",
+        "bounded_identity_v2_minocc100",
+        "--registry-dataset",
+        "bounded_identity_v2_minocc100",
+        "--labeled-dir",
+        "data/interim/bounded_identity_v2_minocc100",
+        "--output",
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/label_semantics_audit.json"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/label_semantics_audit.json"
+      ]
+    },
+    {
+      "id": "benchmark",
+      "action": "diagnostic",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/regenerate_benchmark_diagnostics.py",
+        "--variant",
+        "bounded_identity_v2_minocc100",
+        "--output",
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/benchmark_provenance_and_statistics.json"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/benchmark_provenance_and_statistics.json"
+      ]
+    },
+    {
+      "id": "collect:all",
+      "action": "collect",
+      "depends_on": [
+        "train:A1",
+        "evaluate:A1:test",
+        "evaluate:A1:test_verified",
+        "train:M1C",
+        "evaluate:M1C:test",
+        "evaluate:M1C:test_verified",
+        "train:G0",
+        "predict:G0:test",
+        "evaluate:G0:test",
+        "predict:G0:test_verified",
+        "evaluate:G0:test_verified",
+        "h2:A1",
+        "oracle:A1",
+        "h2:M1C",
+        "oracle:M1C",
+        "membership:G0",
+        "deletion:G0"
+      ],
+      "argv": [],
+      "host": "a30",
+      "outputs": []
+    },
+    {
+      "id": "report:S3_G0",
+      "action": "diagnostic",
+      "depends_on": [
+        "oracle:A1",
+        "evaluate:G0:test",
+        "membership:G0",
+        "collect:all"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/report_sr_candidate_selection.py",
+        "--variant",
+        "bounded_identity_v2_minocc100"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/evaluations/oracle/sr_selection_summary.json"
+      ]
+    },
+    {
+      "id": "paper_readiness",
+      "action": "diagnostic",
+      "depends_on": [
+        "train:B0",
+        "evaluate:B0:test",
+        "evaluate:B0:test_verified",
+        "train:A1",
+        "evaluate:A1:test",
+        "evaluate:A1:test_verified",
+        "train:M1C",
+        "evaluate:M1C:test",
+        "evaluate:M1C:test_verified",
+        "train:M1D",
+        "evaluate:M1D:test",
+        "evaluate:M1D:test_verified",
+        "train:G0",
+        "predict:G0:test",
+        "evaluate:G0:test",
+        "predict:G0:test_verified",
+        "evaluate:G0:test_verified",
+        "baselines:test",
+        "baselines:test_verified",
+        "h2:A1",
+        "oracle:A1",
+        "h2:M1C",
+        "oracle:M1C",
+        "h2:M1D",
+        "oracle:M1D",
+        "membership:G0",
+        "deletion:G0",
+        "label_semantics",
+        "benchmark",
+        "report:S3_G0",
+        "collect:all"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/check_corrected_paper_readiness.py",
+        "--variant",
+        "bounded_identity_v2_minocc100",
+        "--output",
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/corrected_paper_readiness.json",
+        "--verify-graph-checksums"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/corrected_paper_readiness.json"
+      ]
+    },
+    {
+      "id": "suite_acceptance",
+      "action": "diagnostic",
+      "depends_on": [
+        "paper_readiness"
+      ],
+      "argv": [
+        ".venv/bin/python",
+        "scripts/validate_regenerated_suite.py",
+        "--variant",
+        "bounded_identity_v2_minocc100"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/paper_diagnostics/bounded_identity_v2_minocc100/corrected_paper_readiness.json"
+      ]
+    }
+  ],
+  "bundles": {
+    "h100": [
+      "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
+      "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
+      "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    ],
+    "a30": [
+      "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id",
+      "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+      "models/baselines/bounded_identity_v2_minocc100",
+      "models/paper_diagnostics/bounded_identity_v2_minocc100"
+    ]
+  }
+}

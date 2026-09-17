@@ -41,6 +41,8 @@ from modules.evaluation_artifacts import (
     sha256_file,
 )
 from modules.models import BaseGraphModel, build_model
+from modules.run_recovery import (EpochRecovery, TrainingInterrupted, portable_provenance,
+                                  recovery_contract, write_training_completion)
 from modules.repair_eval import ConstraintRepairHeuristics, ViolationContext, load_violation_contexts
 from modules.reranker_eval import CandidateConstraintEvaluator
 from modules.semantics_provenance import (load_dataset_identity_contract, validate_graph_semantics,
@@ -795,6 +797,7 @@ def train(
     policy_state: dict[str, object] | None = None,
     estimated_train_batches: int | None = None,
     estimated_val_batches: int | None = None,
+    recovery: EpochRecovery | None = None,
 ):
     # Normalise the device argument because config may pass strings.
     if isinstance(device, str):
@@ -1261,8 +1264,22 @@ def train(
     )
     direct_safety_slot_allowed_ids = chooser_slot_allowed_ids
 
+    start_epoch = 0
+    stopped_early = False
+    if recovery is not None:
+        restored = recovery.restore(model, optimizer, scheduler)
+        if restored is not None:
+            start_epoch = restored["completed_epochs"]
+            best_epoch = restored["best_epoch"]
+            best_val_loss = restored["best_val_loss"]
+            best_model_state = restored["best_model_state"]
+            epochs_without_improvement = restored["epochs_without_improvement"]
+            history = restored["history"]
+            stopped_early = restored["stopped_early"]
+            dynamic_weighter._weights = restored["dynamic_weights"]
+            logger.info("Recovered %s completed epochs", start_epoch)
     logger.info("Starting training loop for %d epochs", num_epochs)
-    epoch_iter = progress_bar(range(num_epochs), desc="Training Epochs", leave=True)
+    epoch_iter = progress_bar(range(start_epoch, start_epoch if stopped_early else num_epochs), desc="Training Epochs", leave=True)
     sanity_checked = False
 
     for epoch in epoch_iter:
@@ -3068,9 +3085,18 @@ def train(
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
-            if epochs_without_improvement >= early_stopping_rounds:
-                logger.info(f"Early stopping triggered at epoch {epoch + 1}")
-                break
+        stopped_early = epochs_without_improvement > 0 and epochs_without_improvement >= early_stopping_rounds
+        if recovery is not None:
+            recovery.save(model, optimizer, scheduler, {
+                "completed_epochs": epoch + 1, "best_epoch": best_epoch,
+                "best_val_loss": best_val_loss, "best_model_state": best_model_state,
+                "epochs_without_improvement": epochs_without_improvement,
+                "history": history, "dynamic_weights": dynamic_weighter._weights,
+                "stopped_early": stopped_early,
+            })
+        if stopped_early:
+            logger.info(f"Early stopping triggered at epoch {epoch + 1}")
+            break
 
         epoch_iter.set_postfix(
             {
@@ -3135,8 +3161,8 @@ def train(
     last_model_state = None
     if train_cfg.save_last_checkpoint:
         last_model_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-        history["best_epoch"] = best_epoch + 1
-        history["completed_epochs"] = len(history["train_loss"])
+    history["best_epoch"] = best_epoch + 1
+    history["completed_epochs"] = len(history["train_loss"])
 
     # Load best model
     if best_model_state is not None:
@@ -3169,6 +3195,8 @@ def parse_args():
         choices=["INFO", "DEBUG"],
         help="Verbosity level for logging output.",
     )
+    parser.add_argument("--resume", action="store_true", help="Resume the last complete epoch with optimizer and RNG state.")
+    parser.add_argument("--stop-after-epoch", type=int, help="Save recovery state and exit 75 after this epoch (integration/recovery checks).")
     args = parser.parse_args()
     logging.basicConfig(
         level=getattr(logging, args.log_level),
@@ -3190,9 +3218,7 @@ def _write_effective_experiment_config(
     payload = dict(original_payload)
     payload["model_config"] = model_cfg.to_dict()
     payload["training_config"] = training_cfg.to_dict()
-    with config_path.open("w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    atomic_write_json(config_path, payload)
 
 
 def main():
@@ -3649,6 +3675,20 @@ def main():
     if device.type == "cuda":
         log_cuda_memory("Model moved to device", device, level=logging.DEBUG)
 
+    # Persist the same portable input binding in recovery, history and final weights.
+    config_identity = _file_identity(config_path)
+    training_provenance = portable_provenance({
+        "schema_version": 3,
+        "seed": training_cfg.seed,
+        "config": config_identity,
+        "initialization_checkpoint": initialization_identity,
+        "train_graph": repository_relative_path(train_data_path),
+        "validation_graph": repository_relative_path(val_data_path),
+        **semantics_provenance,
+    })
+    recovery = EpochRecovery(run_directory,
+        recovery_contract(config_path, training_provenance, __file__),
+        resume=args.resume, stop_after_epoch=args.stop_after_epoch)
     # Train model
     training_result = train(
         model,
@@ -3663,6 +3703,7 @@ def main():
         policy_state=policy_state,
         estimated_train_batches=estimated_train_batches,
         estimated_val_batches=estimated_val_batches,
+        recovery=recovery,
     )
     last_model_state = None
     if training_cfg.save_last_checkpoint:
@@ -3673,16 +3714,6 @@ def main():
     if device.type == "cuda":
         log_cuda_memory("Post-training state", device)
 
-    config_identity = _file_identity(config_path)
-    training_provenance = {
-        "schema_version": 3,
-        "seed": training_cfg.seed,
-        "config": config_identity,
-        "initialization_checkpoint": initialization_identity,
-        "train_graph": repository_relative_path(train_data_path),
-        "validation_graph": repository_relative_path(val_data_path),
-        **semantics_provenance,
-    }
     history["training_provenance"] = training_provenance
 
     model_path = get_checkpoint_path(run_directory)
@@ -3705,20 +3736,20 @@ def main():
         last_payload["checkpoint_role"] = "last"
         atomic_torch_save(last_payload, get_last_checkpoint_path(run_directory))
     else:
-        # Preserve the historical write path for all existing experiments.
-        torch.save(checkpoint_payload, model_path)
+        atomic_torch_save(checkpoint_payload, model_path)
     logger.info("Saved model checkpoint to %s", model_path)
 
     # Save training history
     history_file = history_path(run_directory)
-    if training_cfg.save_last_checkpoint:
-        atomic_write_json(history_file, history)
-    else:
-        with history_file.open("w", encoding="utf-8") as f:
-            json.dump(history, f)
+    atomic_write_json(history_file, history)
     logger.info("Persisted training history to %s", history_file)
     plot_training_history(history, history_file)
+    write_training_completion(run_directory)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except TrainingInterrupted as exc:
+        logger.warning("%s", exc)
+        sys.exit(75)

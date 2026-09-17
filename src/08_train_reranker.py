@@ -4,6 +4,7 @@
 import argparse
 import json
 import logging
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -41,6 +42,8 @@ from modules.evaluation_artifacts import (
     sha256_file,
 )
 from modules.models import build_model
+from modules.run_recovery import (EpochRecovery, TrainingInterrupted, portable_provenance,
+                                  recovery_contract, write_training_completion)
 from modules.repair_eval import ConstraintRepairHeuristics, ViolationContext, load_violation_contexts
 from modules.candidates import CandidateConfig, batch_topk_candidate_triples, build_candidates
 from modules.reranker import CandidateReranker, RerankerConfig, build_reranker
@@ -276,9 +279,7 @@ def _write_effective_experiment_config(
     payload["reranker_config"] = reranker_cfg.to_dict()
     payload["training_config"] = training_cfg.to_dict()
     payload["proposal_config"] = dict(proposal_cfg)
-    with config_path.open("w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    atomic_write_json(config_path, payload)
 
 
 def _load_encoder(interim_path: Path) -> GlobalIntEncoder:
@@ -891,7 +892,11 @@ def main() -> None:
         default=None,
         help="Optional test-prediction batch size override; does not change the training config.",
     )
+    parser.add_argument("--resume", action="store_true", help="Resume from an atomic completed-epoch recovery checkpoint.")
+    parser.add_argument("--stop-after-epoch", type=int, help="Save recovery state and exit 75 after this epoch.")
     args = parser.parse_args()
+    if args.predict_only and (args.resume or args.stop_after_epoch is not None):
+        parser.error("Recovery flags apply to training only")
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 
@@ -1093,7 +1098,7 @@ def main() -> None:
         proposal_cfg=proposal_cfg,
     )
     logger.info("Updated resolved experiment config at %s", args.experiment_config)
-    training_provenance = {
+    training_provenance = portable_provenance({
         "schema_version": 3,
         "seed": training_cfg.seed,
         "config": _file_identity(args.experiment_config),
@@ -1102,7 +1107,7 @@ def main() -> None:
         "validation_graph": repository_relative_path(val_path),
         **semantics_provenance,
         "runtime_registry": evaluator.registry_identity,
-    }
+    })
     if args.predict_only:
         checkpoint_path = get_checkpoint_path(run_dir)
         if not checkpoint_path.exists():
@@ -1118,7 +1123,30 @@ def main() -> None:
     }
 
     if not args.predict_only:
-        for epoch in range(training_cfg.num_epochs):
+        recovery = EpochRecovery(run_dir,
+            recovery_contract(args.experiment_config, training_provenance, __file__),
+            resume=args.resume, stop_after_epoch=args.stop_after_epoch)
+        restored = recovery.restore(model, optimizer, scheduler)
+        start_epoch = 0
+        stopped_early = False
+        best_model_state = None
+        if restored is not None:
+            start_epoch = restored["completed_epochs"]
+            best_epoch = restored["best_epoch"]
+            best_val = restored["best_val_loss"]
+            best_model_state = restored["best_model_state"]
+            history = restored["history"]
+            stopped_early = restored["stopped_early"]
+            logger.info("Recovered %s completed epochs", start_epoch)
+            # Repair an interrupted final save from the authenticated recovery state.
+            if best_model_state is not None:
+                atomic_torch_save({"model_state": best_model_state,
+                    "num_graph_nodes": num_input_graph_nodes, "model_name": "RERANKER",
+                    "model_cfg": model_cfg.to_dict(), "training_cfg": training_cfg.to_dict(),
+                    "reranker_cfg": reranker_cfg.to_dict(), "best_epoch": best_epoch + 1,
+                    "checkpoint_role": "best", "training_provenance": training_provenance},
+                    get_checkpoint_path(run_dir))
+        for epoch in range(start_epoch, start_epoch if stopped_early else training_cfg.num_epochs):
             train_loss, train_metrics = _run_epoch(
                 model=model,
                 proposal_model=proposal_model,
@@ -1164,6 +1192,7 @@ def main() -> None:
             if val_loss < best_val:
                 best_val = val_loss
                 best_epoch = epoch
+                best_model_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
                 model_path = get_checkpoint_path(run_dir)
                 checkpoint_payload = {
                     "model_state": model.state_dict(),
@@ -1176,10 +1205,7 @@ def main() -> None:
                     "checkpoint_role": "best",
                     "training_provenance": training_provenance,
                 }
-                if training_cfg.save_last_checkpoint:
-                    atomic_torch_save(checkpoint_payload, model_path)
-                else:
-                    torch.save(checkpoint_payload, model_path)
+                atomic_torch_save(checkpoint_payload, model_path)
 
             if training_cfg.save_last_checkpoint:
                 last_payload = {
@@ -1196,7 +1222,13 @@ def main() -> None:
                 }
                 atomic_torch_save(last_payload, get_last_checkpoint_path(run_dir))
 
-            if epoch - best_epoch >= training_cfg.early_stopping_rounds:
+            stopped_early = epoch - best_epoch >= training_cfg.early_stopping_rounds
+            recovery.save(model, optimizer, scheduler, {
+                "completed_epochs": epoch + 1, "best_epoch": best_epoch,
+                "best_val_loss": best_val, "best_model_state": best_model_state,
+                "history": history, "stopped_early": stopped_early,
+            })
+            if stopped_early:
                 logger.info("Early stopping at epoch %s", epoch + 1)
                 break
 
@@ -1205,11 +1237,8 @@ def main() -> None:
         history["completed_epochs"] = len(history["train_loss"])
         history["training_provenance"] = training_provenance
         history_file = history_path(run_dir)
-        if training_cfg.save_last_checkpoint:
-            atomic_write_json(history_file, history)
-        else:
-            with history_file.open("w", encoding="utf-8") as fh:
-                json.dump(history, fh, indent=2)
+        atomic_write_json(history_file, history)
+        write_training_completion(run_dir)
 
     # Generate reranker predictions for evaluation.
     test_path = processed_root / graph_dataset_filename(
@@ -1293,4 +1322,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except TrainingInterrupted as exc:
+        logger.warning("%s", exc)
+        sys.exit(75)
