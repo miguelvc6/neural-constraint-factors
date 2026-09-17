@@ -1,0 +1,536 @@
+{
+  "status": "passed",
+  "variant": "cuda_smoke_20260917_minocc100",
+  "source_variant": "bounded_identity_v2_minocc100",
+  "cuda": {
+    "device": "NVIDIA A30",
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "memory_bytes": 25338052608,
+    "bf16": true
+  },
+  "scope": "one epoch; full architectures and configured batch sizes; sampled rows",
+  "splits": {
+    "train": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_train.parquet",
+      "rows": 256,
+      "size_bytes": 228893,
+      "sha256": "72dfad9a13dcc1859428816884bc5ab266e2b4cd1462891b155993cf72a66c2f"
+    },
+    "val": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_val.parquet",
+      "rows": 64,
+      "size_bytes": 61417,
+      "sha256": "67d18a76183c456d6bd03888b1c783df250c37a8055196d166aad7d6e52bd1fd"
+    },
+    "test": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_test.parquet",
+      "rows": 20,
+      "size_bytes": 35457,
+      "sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c"
+    },
+    "val_unexpressible": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_val_unexpressible.parquet",
+      "rows": 10,
+      "size_bytes": 26995,
+      "sha256": "d7d0bd7578473c7d3d15977bd774f7442e3cb874dcd72df7f86b9bfc76de9028"
+    },
+    "test_unexpressible": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_test_unexpressible.parquet",
+      "rows": 10,
+      "size_bytes": 26951,
+      "sha256": "411640bf27fc2fb5b4029272956b7addf1187d9ef4eb23740ffb6a3be7a4726c"
+    },
+    "val_verified": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_val_verified.parquet",
+      "rows": 74,
+      "size_bytes": 80284,
+      "sha256": "6e9842c2f1fb07e4dd245be991c6c61524c7205bd40d87d1d7095fd52f900f82"
+    },
+    "test_verified": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_test_verified.parquet",
+      "rows": 30,
+      "size_bytes": 40523,
+      "sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9"
+    }
+  },
+  "steps": [
+    {
+      "name": "graphs",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/build_identity_dataset.py",
+        "--stage",
+        "graphs",
+        "--output",
+        "data/interim/cuda_smoke_20260917_minocc100",
+        "--workers",
+        "2"
+      ],
+      "return_code": 0,
+      "seconds": 22.513238919898868,
+      "log": "reports/training_readiness_2026-09-17/00_graphs.log"
+    },
+    {
+      "name": "B0:train",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/config.json"
+      ],
+      "return_code": 0,
+      "seconds": 27.662348138168454,
+      "log": "reports/training_readiness_2026-09-17/01_B0_train.log"
+    },
+    {
+      "name": "B0:test:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 34.062787575647235,
+      "log": "reports/training_readiness_2026-09-17/02_B0_test_evaluate.log"
+    },
+    {
+      "name": "B0:test_verified:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 33.86756942793727,
+      "log": "reports/training_readiness_2026-09-17/03_B0_test_verified_evaluate.log"
+    },
+    {
+      "name": "A1:train",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json"
+      ],
+      "return_code": 0,
+      "seconds": 32.35838784836233,
+      "log": "reports/training_readiness_2026-09-17/04_A1_train.log"
+    },
+    {
+      "name": "A1:test:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 35.1107823792845,
+      "log": "reports/training_readiness_2026-09-17/05_A1_test_evaluate.log"
+    },
+    {
+      "name": "A1:test_verified:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 33.84342041425407,
+      "log": "reports/training_readiness_2026-09-17/06_A1_test_verified_evaluate.log"
+    },
+    {
+      "name": "M1C:train",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json"
+      ],
+      "return_code": 0,
+      "seconds": 99.57897534035146,
+      "log": "reports/training_readiness_2026-09-17/07_M1C_train.log"
+    },
+    {
+      "name": "M1C:test:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--use-chooser"
+      ],
+      "return_code": 0,
+      "seconds": 53.19216392003,
+      "log": "reports/training_readiness_2026-09-17/08_M1C_test_evaluate.log"
+    },
+    {
+      "name": "M1C:test_verified:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--use-chooser"
+      ],
+      "return_code": 0,
+      "seconds": 50.19393303245306,
+      "log": "reports/training_readiness_2026-09-17/09_M1C_test_verified_evaluate.log"
+    },
+    {
+      "name": "M1D:train",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json"
+      ],
+      "return_code": 0,
+      "seconds": 98.1854639146477,
+      "log": "reports/training_readiness_2026-09-17/10_M1D_train.log"
+    },
+    {
+      "name": "M1D:test:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 47.615388710051775,
+      "log": "reports/training_readiness_2026-09-17/11_M1D_test_evaluate.log"
+    },
+    {
+      "name": "M1D:test_verified:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 48.88977041840553,
+      "log": "reports/training_readiness_2026-09-17/12_M1D_test_verified_evaluate.log"
+    },
+    {
+      "name": "G0:train",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json"
+      ],
+      "return_code": 0,
+      "seconds": 89.5599257722497,
+      "log": "reports/training_readiness_2026-09-17/13_G0_train.log"
+    },
+    {
+      "name": "G0:test:predict",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json",
+        "--predict-only",
+        "--prediction-split",
+        "test"
+      ],
+      "return_code": 0,
+      "seconds": 19.999822825193405,
+      "log": "reports/training_readiness_2026-09-17/14_G0_test_predict.log"
+    },
+    {
+      "name": "G0:test:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/reranker_predictions/test/predictions.parquet"
+      ],
+      "return_code": 0,
+      "seconds": 32.94301867298782,
+      "log": "reports/training_readiness_2026-09-17/15_G0_test_evaluate.log"
+    },
+    {
+      "name": "G0:test_verified:predict",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/08_train_reranker.py",
+        "--experiment-config",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json",
+        "--predict-only",
+        "--prediction-split",
+        "test_verified"
+      ],
+      "return_code": 0,
+      "seconds": 20.612312272191048,
+      "log": "reports/training_readiness_2026-09-17/16_G0_test_verified_predict.log"
+    },
+    {
+      "name": "G0:test_verified:evaluate",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+        "--split",
+        "test_verified",
+        "--batch-size",
+        "8",
+        "--per-constraint-csv",
+        "--strict-global-metrics",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/reranker_predictions/test_verified/predictions.parquet"
+      ],
+      "return_code": 0,
+      "seconds": 31.748856564983726,
+      "log": "reports/training_readiness_2026-09-17/17_G0_test_verified_evaluate.log"
+    },
+    {
+      "name": "baselines:test",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-baselines",
+        "--dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--registry-dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--split",
+        "test",
+        "--strict-global-metrics",
+        "--per-constraint-csv"
+      ],
+      "return_code": 0,
+      "seconds": 50.929609982296824,
+      "log": "reports/training_readiness_2026-09-17/18_baselines_test.log"
+    },
+    {
+      "name": "baselines:test_verified",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-baselines",
+        "--dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--registry-dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--split",
+        "test_verified",
+        "--strict-global-metrics",
+        "--per-constraint-csv"
+      ],
+      "return_code": 0,
+      "seconds": 50.00509346090257,
+      "log": "reports/training_readiness_2026-09-17/19_baselines_test_verified.log"
+    },
+    {
+      "name": "h2_A1",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 34.88705378212035,
+      "log": "reports/training_readiness_2026-09-17/20_h2_A1.log"
+    },
+    {
+      "name": "oracle_A1",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 42.53143530525267,
+      "log": "reports/training_readiness_2026-09-17/21_oracle_A1.log"
+    },
+    {
+      "name": "h2_M1C",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32",
+        "--use-chooser"
+      ],
+      "return_code": 0,
+      "seconds": 49.62910724245012,
+      "log": "reports/training_readiness_2026-09-17/22_h2_M1C.log"
+    },
+    {
+      "name": "oracle_M1C",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 44.20074339956045,
+      "log": "reports/training_readiness_2026-09-17/23_oracle_M1C.log"
+    },
+    {
+      "name": "h2_M1D",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "src/09_eval.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--h2-eval",
+        "--h2-batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 49.27537352591753,
+      "log": "reports/training_readiness_2026-09-17/24_h2_M1D.log"
+    },
+    {
+      "name": "oracle_M1D",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/analyze_candidate_oracle.py",
+        "--run-directory",
+        "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--strict-global-metrics",
+        "--batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 42.65795570611954,
+      "log": "reports/training_readiness_2026-09-17/25_oracle_M1D.log"
+    },
+    {
+      "name": "candidate_membership_G0",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/audit_prediction_candidate_membership.py",
+        "--run-directory",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+        "--proposal-run-directory",
+        "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "--output",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/candidate_membership_audit.json",
+        "--batch-size",
+        "32"
+      ],
+      "return_code": 0,
+      "seconds": 27.1074500977993,
+      "log": "reports/training_readiness_2026-09-17/26_candidate_membership_G0.log"
+    },
+    {
+      "name": "deletion_degeneracy_G0",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/analyze_deletion_degeneracy.py",
+        "--g0-run-directory",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+        "--predictions",
+        "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "--strict-global-metrics"
+      ],
+      "return_code": 0,
+      "seconds": 17.673085702583194,
+      "log": "reports/training_readiness_2026-09-17/27_deletion_degeneracy_G0.log"
+    },
+    {
+      "name": "label_semantics",
+      "command": [
+        "/home/mvazquez/fidelity-safety-gap-validator-work/.venv/bin/python",
+        "scripts/audit_label_semantics.py",
+        "--dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--registry-dataset",
+        "cuda_smoke_20260917_minocc100",
+        "--labeled-dir",
+        "data/interim/cuda_smoke_20260917_minocc100",
+        "--output",
+        "models/paper_diagnostics/cuda_smoke_20260917_minocc100/label_semantics_audit.json"
+      ],
+      "return_code": 0,
+      "seconds": 17.901869662106037,
+      "log": "reports/training_readiness_2026-09-17/28_label_semantics.log"
+    }
+  ]
+}

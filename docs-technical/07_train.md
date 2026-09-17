@@ -9,12 +9,22 @@
 - **Outputs:** Run directory under `models/<variant>-<encoding>_<MODEL>_<config_tag>/` containing `checkpoint.pth`, `config.json`, `training_history.json`, plots, and evaluation artifacts when evaluated later.
 
 ## Workflow
+
+Identity training verifies the interim semantic interner against its identity
+contract, requires that contract to match graph provenance, and verifies the
+runtime constraint registry checksum before training begins. Candidate losses
+use an evaluator bound to the same registry. Both direct and reranker checkpoints
+record the actual registry identity; identity checkpoint loading rejects a
+missing or different registry fingerprint. See the
+[evaluation artifact contract](09_corrected_evaluation.md) for replay and split
+checks.
+
 1. **Configuration intake** – The script requires `--experiment-config path/to/config.json`. The file contains `model_config` (dataset variant, encoding, architecture name, hyperparameters) and `training_config` (batch size, epochs, scheduler knobs, constraint weighting).
 2. **Run directory setup** – `ensure_run_dir()` creates or reuses a deterministic slugged folder based on dataset variant, encoding, model name, and config tag, while `config_copy_path()` determines where the config snapshot will live beside the checkpoint.
 3. **Data loading** – `dataset_variant_name()` selects the processed root (`data/processed/<variant>/`), `load_graph_dataset()` discovers either monolithic files or shard collections (`*-shardNNN.{pkl,pt}`), returning an in-memory list or a lazy `GraphStreamDataset`/sharded stream as appropriate. `infer_node_feature_spec()` inspects samples to decide whether node features are embeddings or categorical IDs (including optional role flags).
 4. **Target vocabularies** – The model predicts six categorical slots. `load_precomputed_target_vocabs()` reuses cached entity/predicate class IDs when available, otherwise `derive_target_class_ids()` scans the loaded graphs. These IDs are passed into the model so entity and predicate heads can be expanded/masked into a shared `num_target_ids` space.
 5. **Factor type setup** – For `constraint_representation="factorized"`, if `model_config.num_factor_types > 0`, training uses that stable-id address-space bound directly unless the constraint registry reports a larger `constraint_type_index` range, in which case the registry value wins and the resolved config is updated. If the config leaves the field at `0`, the trainer prefers the constraint registry count and only falls back to a dataset scan when no registry-derived count is available. Compact execution separately uses `active_factor_type_ids` to decide which stable ids receive parameters. For `constraint_representation="eswc_passive"`, the trainer clears `num_factor_types` in the resolved config because passive graphs may include passive constraint nodes but do not execute per-type factor heads.
-6. **Encoder + model build** – The frozen `GlobalIntEncoder` from `data/interim/<variant>/globalintencoder.txt` defines `num_graph_nodes`. `build_model()` instantiates the chosen architecture (e.g., message-passing network with dual branches). For `GIN_PRESSURE`, `model_config.pressure_module_sharing` controls whether factor-to-local pressure modules are per factor type (`per_type`, default) or shared across types (`shared`). `factor_executor_impl="per_type_grouped_v2"` keeps independent executor, post-edit, and pressure parameters per active type while storing them in packed banks. CPU uses a segmented linear fallback; compatible CUDA/BF16 execution uses grouped matrix multiplication. Device selection is automatic (CUDA if available) with memory logging hooks for debugging.
+6. **Encoder + model build** – The frozen input feature vocabulary in `data/interim/<variant>/globalintencoder.txt` defines `num_graph_nodes`. `build_model()` instantiates the chosen architecture (e.g., message-passing network with dual branches). For `GIN_PRESSURE`, `model_config.pressure_module_sharing` controls whether factor-to-local pressure modules are per factor type (`per_type`, default) or shared across types (`shared`). `factor_executor_impl="per_type_grouped_v2"` keeps independent executor, post-edit, and pressure parameters per active type while storing them in packed banks. CPU and default CUDA execution use segmented linear operations; experimental BF16 grouped matrix multiplication is opt-in on compatible CUDA hardware. Device selection is automatic (CUDA if available) with memory logging hooks for debugging.
 7. **Training loop (`train()`):**
    - Wrap datasets in split-specific `DataLoader`s, shuffling the in-memory train split while leaving streaming datasets ordered. For streamed datasets the trainer disables `pin_memory`, reduces `prefetch_factor` to `1`, and keeps `persistent_workers=False` so train/validation worker pools do not overlap and exhaust shared memory at epoch boundaries.
    - Forward pass returns logits of shape `(batch, 6, num_target_ids)` where entity/predicate slots are masked to the per-split vocabularies. Each slot is compared against the gold IDs via `CrossEntropyLoss(reduction="none")`, producing a `(batch, 6)` loss matrix.
@@ -24,6 +34,7 @@
    - Accuracy is tracked both per-slot (percentage of correctly predicted IDs) and as “all-6 correct” (all slots match simultaneously).
    - `ConstraintMetricsAccumulator` aggregates loss/accuracy per constraint type so reports can highlight which shapes dominate or lag.
    - If chooser training is enabled, candidate sets are built per graph and scored by the chooser head. Training uses an optimized path:
+     - shared bounded search includes single and paired edits, and chooser/post-edit representations preserve all six slot positions; see [candidate actions and scoring](15_candidate_action_semantics.md),
      - candidate scoring is done in a packed/batched call (`score_candidates_packed`) rather than one scorer call per graph,
      - `fix1`-style chooser losses use `evaluate_candidate_metrics()` so the primary and secondary terms follow the same candidate evaluator as the other decision-level systems,
      - top-k candidate extraction can be restricted to valid entity/predicate class IDs per slot.
@@ -57,41 +68,25 @@
   scheduler rejects an otherwise shape-compatible checkpoint when any contract
   differs.
 
-## Compact/grouped A1 experiment
+## Compact factor execution
 
-After the `full_strat1m_minocc100` labeled parquet and graph artifacts exist, create the opt-in config:
+The current canonical generator already emits compact/grouped Direct--Factor,
+Candidate--C and Candidate--DP configurations. Use the
+[execution guide](00_training_and_evaluation_execution_plan.md) to prepare and
+run the corrected suite; `make_compact_a1_config.py` remains an archived migration
+utility for pre-identity configurations.
 
-```bash
-uv run python scripts/make_compact_a1_config.py
-```
+For identity generations, input features use the frozen feature table while
+symbolic evaluation uses the lossless semantic interner. Compact post-edit
+embeddings include the legal frozen output domain. Ordered six-slot embeddings
+preserve the distinction between additions and deletions. Standard evaluation
+omits the supervised post-gold branch, so broader held-out edits with components
+outside V1 can still be evaluated without indexing their historical targets.
 
-The script reads the existing canonical A1 config, preserves its training block and all unrelated model fields, and writes:
-
-```text
-models/a1_factorized_imitation_compact_grouped__full_strat1m_minocc100__node_id/config.json
-```
-
-It derives active factor types from `df_train.parquet` and `df_val.parquet`, checks that `df_test.parquet` introduces none, and refuses to overwrite an existing config. It changes only:
-
-- `factor_executor_impl` to `per_type_grouped_v2`;
-- `active_factor_type_ids` to the discovered stable-id vocabulary;
-- `gold_edit_embedding_mode` to `compact`; and
-- `pressure_module_sharing` explicitly to `per_type`.
-
-Train and evaluate through the existing entry points:
-
-```bash
-uv run python src/07_train.py \
-  --experiment-config models/a1_factorized_imitation_compact_grouped__full_strat1m_minocc100__node_id/config.json
-
-uv run python src/09_eval.py \
-  --run-directory models/a1_factorized_imitation_compact_grouped__full_strat1m_minocc100__node_id \
-  --batch-size 256
-```
-
-Standard evaluation uses the inference forward path, which omits the training-only post-gold factor branch. This allows test-only target IDs to be counted normally without attempting to look them up in the compact train/validation gold-edit table. `--batch-size` controls standard evaluation throughput; lower it if GPU memory is insufficient.
-
-Do not reuse a config generated from different labeled splits: the compact mapping is persisted in the checkpoint and is part of the architecture. Existing `per_type_v1` configs and checkpoints remain on the legacy dense path.
+All corrected paper configs use the full core validation population. CUDA is
+selected automatically by training; the suite preflight additionally requires a
+successful CUDA compute probe. On the current A30 host, run through the approved
+host execution path because the Codex filesystem sandbox hides NVIDIA devices.
 
 ## Profiling & Throughput Controls
 

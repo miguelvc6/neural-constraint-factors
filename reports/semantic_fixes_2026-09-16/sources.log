@@ -1,0 +1,31 @@
+{"source_chunks": 1, "rows": 11018}
+concurrent.futures.process._RemoteTraceback:
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 263, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mvazquez/fidelity-safety-gap-validator-work/scripts/build_identity_dataset.py", line 118, in _source_chunk
+    assert len(corrected) == len(wanted)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/mvazquez/fidelity-safety-gap-validator-work/scripts/build_identity_dataset.py", line 777, in <module>
+    elif args.stage == "label":
+    ^^^^^^
+  File "/home/mvazquez/fidelity-safety-gap-validator-work/scripts/build_identity_dataset.py", line 759, in main
+    parser.add_argument("--sample-size", type=int, default=0)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mvazquez/fidelity-safety-gap-validator-work/scripts/build_identity_dataset.py", line 155, in rebuild_sources
+    assert existing["parser_sha256"] == sha256(ROOT / "src/modules/semantic_identity.py")
+                      ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+AssertionError

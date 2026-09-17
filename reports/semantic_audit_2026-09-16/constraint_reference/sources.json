@@ -1,0 +1,199 @@
+[
+  {
+    "path": "src/ConstraintCheck/Checker/ConflictsWithChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/ConflictsWithChecker.php",
+    "sha256": "44e5216ad1662a55da2d0b9c3dfa42390a81a342909209bab1ea81f1719137c1",
+    "bytes": 5055
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/InverseChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/InverseChecker.php",
+    "sha256": "c7f5ae61c2e24d1b9061fe9c2cadd72f3f79f30956d79adf50cf0ac651b362b1",
+    "bytes": 5263
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/SymmetricChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/SymmetricChecker.php",
+    "sha256": "e733548a6a5c38f142376ddf76d17169e7c4dc010b0d72a19829eeb739d35c4e",
+    "bytes": 4445
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/ItemRequiresStatementChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/ItemRequiresStatementChecker.php",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/ValueRequiresStatementChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/ValueRequiresStatementChecker.php",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/OneOfChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/OneOfChecker.php",
+    "sha256": "533bbeed6f14023427ae61bba9581a2948001bac9581254069ae45eb8966531a",
+    "bytes": 3066
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/SingleValueChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/SingleValueChecker.php",
+    "sha256": "e9ed25e48d938e0656e04c823c450240031ef607f4db63afa306bf0504c187c7",
+    "bytes": 3517
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/TypeChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/TypeChecker.php",
+    "sha256": "1b86491e16c9ac00e700f5b74674787e3e9f839443cb444f9cff4cdbdd202936",
+    "bytes": 4226
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/ValueTypeChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/ValueTypeChecker.php",
+    "sha256": "69fb20e25310add64229e0954e4f49fb8633c69aae88a2ed9982d7d8300ee3d4",
+    "bytes": 5768
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/UniqueValueChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/UniqueValueChecker.php",
+    "sha256": "a9a2194fd828b503612e218aeab901fbcde7406e81a72ee6a396988478f25c68",
+    "bytes": 4393
+  },
+  {
+    "path": "src/ConstraintCheck/Helper/ConstraintParameterParser.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/ConstraintParameterParser.php",
+    "sha256": "6918bd88b2c18f6652ea82e271f2f8577ac94733842a843a8478a3a8cd4f6e79",
+    "bytes": 40446
+  },
+  {
+    "path": "src/ConstraintCheck/Helper/ValueCountCheckerHelper.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/ValueCountCheckerHelper.php",
+    "sha256": "8d1f230e502e4a8d139ecef1bc9212ca42b4edf6aabe617b43e0094f0e341ee2",
+    "bytes": 706
+  },
+  {
+    "path": "src/ConstraintCheck/Helper/TypeCheckerHelper.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/TypeCheckerHelper.php",
+    "sha256": "5051a2e7b16fa2ce06bdcdc5d891d05a3c50a9174a22058a98581f591edf5fbe",
+    "bytes": 8713
+  },
+  {
+    "path": "src/ConstraintCheck/DelegatingConstraintChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/DelegatingConstraintChecker.php",
+    "sha256": "b703394471b0799251508c19ce0b5897911a409c9cd33d03ddbe159d949b99db",
+    "bytes": 24595
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/ItemChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/ItemChecker.php",
+    "sha256": "dda886ff97c3d894b59cd23a252e59daf99920139fd8dba01edc7e4cd55f302f",
+    "bytes": 4346
+  },
+  {
+    "path": "src/ConstraintCheck/Checker/TargetRequiredClaimChecker.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Checker/TargetRequiredClaimChecker.php",
+    "sha256": "334db1cdd779a4acc0e9cc57362a057d7f9b6199ad00488bef2e3728fe9f7d06",
+    "bytes": 5739
+  },
+  {
+    "path": "src/ConstraintCheck/Helper/ConnectionCheckerHelper.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/ConnectionCheckerHelper.php",
+    "sha256": "9a55c798f130c4d81064be7fe7a50fec7c441f033fbf7d19571b413ed8b06eac",
+    "bytes": 2605
+  },
+  {
+    "path": "tests/phpunit/Checker/TypeChecker/TypeCheckerTest.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/tests/phpunit/Checker/TypeChecker/TypeCheckerTest.php",
+    "sha256": "fd96b9001bca2536e8bf04db7f5455382921b58e99c12e607b897bdae0ff9444",
+    "bytes": 14978
+  },
+  {
+    "path": "tests/phpunit/Checker/TypeChecker/ValueTypeCheckerTest.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/tests/phpunit/Checker/TypeChecker/ValueTypeCheckerTest.php",
+    "sha256": "1578ec83dba7205d9e436cea04d80666b47df25f47f687acc5f6e8bcb4ae2b06",
+    "bytes": 16710
+  },
+  {
+    "path": "src/ConstraintCheck/Context/AbstractContext.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/AbstractContext.php",
+    "sha256": "41959bb1d32ef096ebfeefc43ee6c0626fcefdc4f39bb9faf759b84415ec2a9f",
+    "bytes": 1474
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ApiV2ContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ApiV2ContextCursor.php",
+    "sha256": "48d8ba14786e45562089d4370400d332a4ea76b9c3ce6dfe943d3eeb325d735f",
+    "bytes": 3040
+  },
+  {
+    "path": "src/ConstraintCheck/Context/Context.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/Context.php",
+    "sha256": "8eb7c52f593aa0390dff6c9dc257d00a2a1d7e7db2dbf9f7276c163369753815",
+    "bytes": 3862
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ContextCursor.php",
+    "sha256": "2cf56a9a15cb669592b18127268c149d2077d534a51ec9137503c79e8a1781e2",
+    "bytes": 1780
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ContextCursorDeserializer.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ContextCursorDeserializer.php",
+    "sha256": "90c261cb78d28a32113ff28cc702c38bdfaaf9a50b533b2c3ff8a22babc24a95",
+    "bytes": 1169
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ContextCursorSerializer.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ContextCursorSerializer.php",
+    "sha256": "2513f486fed476ab3d1de42e8e952860700664fc451a7ae8f27ea1af97d96c21",
+    "bytes": 1038
+  },
+  {
+    "path": "src/ConstraintCheck/Context/EntityContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/EntityContextCursor.php",
+    "sha256": "6d0802ad8e5839742ce99e94806f50e6c709f65ec0770d21ace0fee7a1cf04ec",
+    "bytes": 2540
+  },
+  {
+    "path": "src/ConstraintCheck/Context/MainSnakContext.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/MainSnakContext.php",
+    "sha256": "938eb5f323f73d5632a3003c7b454a76efb4c2dd55b035987d844f25fb182591",
+    "bytes": 5004
+  },
+  {
+    "path": "src/ConstraintCheck/Context/MainSnakContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/MainSnakContextCursor.php",
+    "sha256": "0c06a941f6d60585631be65549986e5ce3f72bd77081b80713aa32031b3c59d5",
+    "bytes": 1318
+  },
+  {
+    "path": "src/ConstraintCheck/Context/QualifierContext.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/QualifierContext.php",
+    "sha256": "712d927ed4cfbd79f4ae9830584eb748f6785de4ee3a203f5bb7ee7d369f3d91",
+    "bytes": 1155
+  },
+  {
+    "path": "src/ConstraintCheck/Context/QualifierContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/QualifierContextCursor.php",
+    "sha256": "b23edc0847f4613a6424396dc6a03c03255c5e4f1f2ee26ce09f49a73b274c10",
+    "bytes": 1877
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ReferenceContext.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ReferenceContext.php",
+    "sha256": "09598621935d44406b6f9436ab8d1c2115783c340d4aac0f7c86b79cd4d612cc",
+    "bytes": 1267
+  },
+  {
+    "path": "src/ConstraintCheck/Context/ReferenceContextCursor.php",
+    "url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Context/ReferenceContextCursor.php",
+    "sha256": "0b42021f03299a403839a5c24c7b63e3954f681ad442fbadafe4b563c31904cd",
+    "bytes": 2380
+  },
+  {
+    "path": "StatementList.php",
+    "url": "https://raw.githubusercontent.com/wmde/WikibaseDataModel/master/src/Statement/StatementList.php",
+    "sha256": "ab107453eb74764631408509d0be6e0dec503f71fc6064b7ceb62cdb359516a1",
+    "bytes": 9644,
+    "note": "unpinned supporting DataModel helper retrieved 2026-09-16"
+  }
+]

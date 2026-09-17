@@ -1,0 +1,229 @@
+{
+  "reference_revision": "e58668f5d76db19681c1f38e6a2f6d818da35faa",
+  "scope": "Ordinary concrete values; every node represented; no ranks, qualifiers, snaks, multiplicity, external facts, or unresolved edits; whole-subject primary aggregation retained",
+  "random_comparisons": {
+    "conflictWith/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "inverse/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "symmetric/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "itemRequiresStatement/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "valueRequiresStatement/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "oneOf/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "single/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "type/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "type/subclass": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "type/either": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "valueType/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "valueType/subclass": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "valueType/either": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    },
+    "distinct/instance": {
+      "checks": 1000,
+      "mismatches": 0,
+      "examples": []
+    }
+  },
+  "focused_probes": [
+    {
+      "case": "reflexive_type_subclass",
+      "facts": {
+        "Q3": {
+          "P100": [
+            "Q3"
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "TypeCheckerHelper.php:166-198 requires an actual first P31/P279 edge"
+    },
+    {
+      "case": "reflexive_type_either",
+      "facts": {
+        "Q3": {
+          "P100": [
+            "Q3"
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "TypeCheckerHelper.php:166-198 requires an actual first P31/P279 edge"
+    },
+    {
+      "case": "reflexive_valueType_subclass",
+      "facts": {
+        "Q3": {
+          "P100": [
+            "Q3"
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "TypeCheckerHelper.php:166-198 requires an actual first P31/P279 edge"
+    },
+    {
+      "case": "reflexive_valueType_either",
+      "facts": {
+        "Q3": {
+          "P100": [
+            "Q3"
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "TypeCheckerHelper.php:166-198 requires an actual first P31/P279 edge"
+    },
+    {
+      "case": "known_literal_inverse",
+      "facts": {
+        "Q1": {
+          "P100": [
+            "\"literal\""
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "Each WQC checker explicitly rejects non-EntityIdValue before entity lookup"
+    },
+    {
+      "case": "known_literal_symmetric",
+      "facts": {
+        "Q1": {
+          "P100": [
+            "\"literal\""
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "Each WQC checker explicitly rejects non-EntityIdValue before entity lookup"
+    },
+    {
+      "case": "known_literal_valueRequiresStatement",
+      "facts": {
+        "Q1": {
+          "P100": [
+            "\"literal\""
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "Each WQC checker explicitly rejects non-EntityIdValue before entity lookup"
+    },
+    {
+      "case": "known_literal_valueType",
+      "facts": {
+        "Q1": {
+          "P100": [
+            "\"literal\""
+          ]
+        }
+      },
+      "actual": "violated",
+      "expected": "violated",
+      "reference": "Each WQC checker explicitly rejects non-EntityIdValue before entity lookup"
+    },
+    {
+      "case": "scope_Q46466787",
+      "actual_definition_valid": true,
+      "expected_definition_valid": true,
+      "invalid_reason": null
+    },
+    {
+      "case": "scope_Q54828448",
+      "actual_definition_valid": false,
+      "expected_definition_valid": false,
+      "invalid_reason": "unsupported P4680 constraint scope"
+    },
+    {
+      "case": "scope_main_and_qualifier",
+      "actual_definition_valid": true,
+      "expected_definition_valid": true,
+      "invalid_reason": null
+    },
+    {
+      "case": "property_entity_exception",
+      "actual_definition_valid": true,
+      "expected_definition_valid": true,
+      "invalid_reason": null
+    },
+    {
+      "case": "two_distinct_statements_same_main_value",
+      "source_statement_ids": [
+        "Q1-a",
+        "Q1-b"
+      ],
+      "source_main_values": [
+        [
+          "Q1",
+          "P100",
+          "Q2"
+        ],
+        [
+          "Q1",
+          "P100",
+          "Q2"
+        ]
+      ],
+      "projected_value_count": 1,
+      "actual": "satisfied",
+      "expected_full_statement_semantics": "violated",
+      "classification": "Declared source-projection limitation; statement IDs/ranks are not present in current data, so this is not an error-rate estimate"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+2026-09-17 06:38:57,939 INFO [root]: Device: cuda
+2026-09-17 06:38:57,941 INFO [root]: Evaluating dataset=cuda_smoke_20260917_minocc100 min_occurrence=100 | encoding=node_id model=GIN_PRESSURE
+2026-09-17 06:38:57,941 INFO [modules.training_utils]: Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/test_verified_graph-node_id.pkl.manifest.json | graph_count=30 profile=research_safe sharded=True
+2026-09-17 06:38:57,941 INFO [modules.training_utils]: Detected 2 shards for dataset data/processed/cuda_smoke_20260917_minocc100/test_verified_graph-node_id.pkl
+2026-09-17 06:39:34,067 INFO [root]: Global metrics smoke check passed for 3 samples.
+2026-09-17 06:39:34,068 INFO [root]: Using model artifacts in /home/mvazquez/fidelity-safety-gap-validator-work/models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id
+2026-09-17 06:39:34,069 INFO [root]: Loading checkpoint from /home/mvazquez/fidelity-safety-gap-validator-work/models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth
+2026-09-17 06:39:35,343 INFO [root]: Loaded checkpoint with config: {'dataset_variant': 'cuda_smoke_20260917_minocc100', 'encoding': 'node_id', 'model': 'GIN_PRESSURE', 'min_occurrence': 100, 'num_embedding_size': 128, 'num_layers': 4, 'hidden_channels': 400, 'head_hidden': 400, 'dropout': 0.17, 'use_node_embeddings': True, 'use_role_embeddings': True, 'role_embedding_dim': 16, 'num_role_types': 8, 'use_edge_attributes': True, 'use_edge_subtraction': False, 'num_factor_types': 29, 'active_factor_type_ids': (0, 2, 3, 4, 5, 9, 12, 14, 15, 16), 'factor_type_embedding_dim': 8, 'pressure_enabled': True, 'pressure_type_conditioning': 'concat', 'pressure_module_sharing': 'per_type', 'pressure_residual_scale': 0.1, 'enable_policy_choice': False, 'policy_num_classes': 6, 'constraint_representation': 'factorized', 'factor_executor_impl': 'per_type_grouped_v2', 'allow_experimental_grouped_mm': False, 'gold_edit_embedding_mode': 'compact'}
+Test Batches: 0it [00:00, ?it/s]2026-09-17 06:39:35,925 INFO [root]: Model forward returned dict outputs; using edit_logits.
+Test Batches: 1it [00:00,  1.59it/s]Test Batches: 2it [00:00,  3.14it/s]Test Batches: 3it [00:00,  4.50it/s]Test Batches: 4it [00:00,  4.39it/s]
+2026-09-17 06:39:36,467 INFO [root]: Micro Precision 0.3667 Recall 0.3056 F1 0.3333
+2026-09-17 06:39:36,467 INFO [root]: Macro Precision 0.3533 Recall 0.2571 F1 0.2969
+2026-09-17 06:39:36,467 INFO [root]: Type conflictWith micro P 0.2000 R 0.1667 F 0.1818 | macro P 0.1000 R 0.1000 F 0.1000
+2026-09-17 06:39:36,467 INFO [root]: Type distinct micro P 0.6667 R 0.5714 F 0.6154 | macro P 0.3333 R 0.3333 F 0.3333
+2026-09-17 06:39:36,467 INFO [root]: Type symmetric micro P 0.5000 R 0.3333 F 0.4000 | macro P 0.2500 R 0.5000 F 0.3333
+2026-09-17 06:39:36,467 INFO [root]: Type inverse micro P 0.5000 R 0.3333 F 0.4000 | macro P 0.2500 R 0.5000 F 0.3333
+2026-09-17 06:39:36,467 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:39:36,467 INFO [root]: Type oneOf micro P 1.0000 R 0.6667 F 0.8000 | macro P 0.5000 R 0.5000 F 0.5000
+2026-09-17 06:39:36,467 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:39:36,467 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:39:36,467 INFO [root]: Type valueType micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:39:36,467 INFO [root]: Type single micro P 0.6667 R 0.5000 F 0.5714 | macro P 0.3333 R 0.3333 F 0.3333

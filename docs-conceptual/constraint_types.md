@@ -1,20 +1,26 @@
 # Wikidata Constraint Types — Brief Guide
 
+This guide describes the paper's bounded statement-triple projection. Examples
+illustrate the rule shapes, not the current registry of constraints. Exact
+evidence and unknown-handling rules are in the
+[validator contract](../docs-technical/12_validator_semantics_revision.md).
 
 ## Typing (what kinds of things subjects/values may be)
 
 ### `type`
 
 Constrains the **subject** that uses a property according to the definition's
-instance, subclass, or either selector. Class ancestry is evaluated against the
-fixed 1 July 2018 hierarchy.
+instance, subclass, or either selector. Instance follows `P31/P279*`; subclass
+requires a positive-length `P279+` path. Class ancestry combines the fixed
+1 July 2018 hierarchy with local additions and deletion tombstones.
 *Example:* items with `date of birth (P569)` should be `human (Q5)` or similar living-being classes.
 
 ### `valueType`
 
 Constrains each represented **value** of a property with the analogous
-instance/subclass/either class relation. Literal/datatype forms that the
-benchmark cannot represent are `unknown`.
+instance/subclass/either class relation. A known concrete literal or non-entity
+IRI violates this entity-valued requirement. Missing entity evidence can remain
+`unknown`; opaque blank labels are not assigned inferred snak kinds.
 *Example:* values of `mother (P25)` must be items of class `human (Q5)`.
 
 ---
@@ -34,7 +40,8 @@ For each **target value** used with a property, that **value item itself** must 
 ### `inverse`
 
 If item **A** uses property **P** to point to item **B**, then **B** should have the **inverse** property **P′** pointing back to **A**.
-*Example:* `parent (P40)` on child implies `child (P40)` (or `has child`) on the parent item, depending on modeling.
+*Example:* an asserted parent relation from a child to a parent requires the
+corresponding child relation from the parent back to that child.
 
 ### `symmetric`
 
@@ -46,7 +53,7 @@ If item **A** uses property **P** to point to item **B**, then **B** should also
 
 ### `oneOf`
 
-Restricts the value to be **one of an explicit, finite list** of allowed items (a closed set).
+Restricts each represented value to be **one of an explicit, finite list** of allowed values (a closed set).
 *Example:* `sex or gender (P21)` value must be one of a curated list (as defined in the constraint).
 
 ---
@@ -55,7 +62,8 @@ Restricts the value to be **one of an explicit, finite list** of allowed items (
 
 ### `single`
 
-An item should have **at most one** statement for the property (no multiple values).
+An item should have **at most one distinct represented value** for the property.
+Statement multiplicity is outside the paper's projection.
 *Example:* `date of birth (P569)` is expected to appear once per item.
 
 ### `distinct`

@@ -1,0 +1,8 @@
+{
+  "sha": "e3b85d2b95ecbc87a450bc040bf1de4c36571b67",
+  "date": "2018-06-30T20:31:05Z",
+  "message": "Localisation updates from https://translatewiki.net.\n\nChange-Id: Ie56ed1ee73b34e069da9c98683adc5676d346221",
+  "url": "https://github.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/commit/e3b85d2b95ecbc87a450bc040bf1de4c36571b67",
+  "source_url": "https://raw.githubusercontent.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/e3b85d2b95ecbc87a450bc040bf1de4c36571b67/src/ConstraintCheck/Helper/TypeCheckerHelper.php",
+  "sha256": "ec1acf298ee152f69c08eb3d5455de563a705d5b6c5aa074fe4400aa6dfb3d38"
+}

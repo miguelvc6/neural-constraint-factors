@@ -1,0 +1,368 @@
+{
+  "hierarchy": {
+    "cache_schema_version": 2,
+    "content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+    "cutoff": "2018-07-01T00:00:00Z",
+    "parser_version": 2,
+    "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/static/wikidata-p279-2018-07-01.v2.json",
+    "schema_version": 2,
+    "sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4"
+  },
+  "identity_contract": {
+    "evidence_policy": "bounded closed world on supplied role fact maps and explicit witness subjects",
+    "grounding_version": 1,
+    "hierarchy_sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4",
+    "input_features": 98873,
+    "input_vocabulary_sha256": "1bbc8cd77ba01a215e68594ffabc0e20e700d53cc27d55414d6c9fb28e8e242b",
+    "output_vocabulary_sha256": "bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2",
+    "padding_and_absent_operation": 0,
+    "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+    "representation_version": 2,
+    "semantic_interner_sha256": "196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca",
+    "semantic_sources_sha256": "c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563",
+    "semantic_terms": 8161872,
+    "source_rows_interned": 1910794,
+    "unexpressible_historical_output_component": -1,
+    "unknown_input_feature": 98872,
+    "validator_profile": "validator_v4_bounded",
+    "validator_semantics_version": 4,
+    "vocabulary_fit_primary_manifest_sha256": "b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d"
+  },
+  "label_manifest": {
+    "path": "data/interim/cuda_smoke_20260917_minocc100/label_manifest.json",
+    "sha256": "06988b4b39c5b44692438a97b375d16824f539b2ea9761160af772568fd3f786"
+  },
+  "labeled_directory": "data/interim/cuda_smoke_20260917_minocc100",
+  "mismatch_count": 0,
+  "mode": "read_only",
+  "schema_version": 2,
+  "semantic_contracts": {
+    "candidate_action_space_version": 2,
+    "candidate_objective_version": 2,
+    "effective_hierarchy_policy_version": 1,
+    "hierarchy_cache_schema_version": 2,
+    "hierarchy_parser_version": 2,
+    "hierarchy_schema_version": 2,
+    "identity_representation_version": 2,
+    "neural_action_encoding_version": 2,
+    "output_grounding_version": 1
+  },
+  "splits": {
+    "test": {
+      "by_constraint_family": {
+        "conflictWith": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 441,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 4
+        },
+        "distinct": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 291,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 5
+        },
+        "inverse": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 38,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "itemRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 52,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 3
+        },
+        "oneOf": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 54,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "single": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 118,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 2
+        },
+        "symmetric": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 178,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "type": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 98,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "valueRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 27,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "valueType": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 57,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        }
+      },
+      "overall": {
+        "factor_checkable_post_gold_drift": 0,
+        "factor_checkable_pre_drift": 0,
+        "factor_positions": 1354,
+        "factor_satisfied_post_gold_drift": 0,
+        "factor_satisfied_pre_drift": 0,
+        "length_mismatches": 0,
+        "rows": 20
+      },
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_test.parquet",
+      "sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c"
+    },
+    "train": {
+      "by_constraint_family": {
+        "conflictWith": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 2942,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 32
+        },
+        "distinct": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 3923,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 80
+        },
+        "inverse": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 1135,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 29
+        },
+        "itemRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 423,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 25
+        },
+        "oneOf": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 46,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 2
+        },
+        "single": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 1504,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 27
+        },
+        "symmetric": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 197,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 5
+        },
+        "type": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 1006,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 26
+        },
+        "valueRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 620,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 14
+        },
+        "valueType": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 1634,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 16
+        }
+      },
+      "overall": {
+        "factor_checkable_post_gold_drift": 0,
+        "factor_checkable_pre_drift": 0,
+        "factor_positions": 13430,
+        "factor_satisfied_post_gold_drift": 0,
+        "factor_satisfied_pre_drift": 0,
+        "length_mismatches": 0,
+        "rows": 256
+      },
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_train.parquet",
+      "sha256": "72dfad9a13dcc1859428816884bc5ab266e2b4cd1462891b155993cf72a66c2f"
+    },
+    "val": {
+      "by_constraint_family": {
+        "conflictWith": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 315,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 7
+        },
+        "distinct": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 965,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 21
+        },
+        "inverse": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 121,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 5
+        },
+        "itemRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 182,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 6
+        },
+        "oneOf": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 60,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 1
+        },
+        "single": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 185,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 4
+        },
+        "symmetric": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 115,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 2
+        },
+        "type": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 169,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 7
+        },
+        "valueRequiresStatement": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 270,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 6
+        },
+        "valueType": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 340,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 5
+        }
+      },
+      "overall": {
+        "factor_checkable_post_gold_drift": 0,
+        "factor_checkable_pre_drift": 0,
+        "factor_positions": 2722,
+        "factor_satisfied_post_gold_drift": 0,
+        "factor_satisfied_pre_drift": 0,
+        "length_mismatches": 0,
+        "rows": 64
+      },
+      "path": "data/interim/cuda_smoke_20260917_minocc100/df_val.parquet",
+      "sha256": "67d18a76183c456d6bd03888b1c783df250c37a8055196d166aad7d6e52bd1fd"
+    }
+  },
+  "validator_semantics_version": 4
+}

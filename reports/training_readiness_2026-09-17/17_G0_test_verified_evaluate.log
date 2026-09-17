@@ -1,0 +1,19 @@
+2026-09-17 06:45:45,418 INFO [root]: Device: cuda
+2026-09-17 06:45:45,419 INFO [root]: Evaluating dataset=cuda_smoke_20260917_minocc100 min_occurrence=100 | encoding=node_id model=RERANKER
+2026-09-17 06:45:45,419 INFO [modules.training_utils]: Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/test_verified_graph-node_id.pkl.manifest.json | graph_count=30 profile=research_safe sharded=True
+2026-09-17 06:45:45,419 INFO [modules.training_utils]: Detected 2 shards for dataset data/processed/cuda_smoke_20260917_minocc100/test_verified_graph-node_id.pkl
+2026-09-17 06:46:06,714 INFO [root]: Global metrics smoke check passed for 3 samples.
+2026-09-17 06:46:07,022 INFO [root]: Loaded and validated schema-v3 predictions from models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/reranker_predictions/test_verified/predictions.parquet
+Test Batches: 0it [00:00, ?it/s]Test Batches: 4it [00:00, 74.85it/s]
+2026-09-17 06:46:07,293 INFO [root]: Micro Precision 0.0000 Recall 0.0000 F1 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Macro Precision 0.0000 Recall 0.0000 F1 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type conflictWith micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type distinct micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type symmetric micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type inverse micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type oneOf micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type valueType micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
+2026-09-17 06:46:07,293 INFO [root]: Type single micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000

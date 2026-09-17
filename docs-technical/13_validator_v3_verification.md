@@ -1,5 +1,48 @@
 # Validator-v3 Verification Record
 
+This document preserves the historical v3 verification record. The subsequent
+Wikidata audit found additional defects; the current implementation is v4, as
+specified in [Validator semantics](12_validator_semantics_revision.md).
+
+The v4 checker, labeler, and hierarchy regression command is:
+
+```bash
+TMPDIR=$PWD/data/tmp PYTHONPATH=src .venv/bin/python -m pytest -q \
+  tests/test_validator_semantics_v4.py \
+  tests/test_validator_semantics_v3_regressions.py \
+  tests/test_validator_semantics_v2.py tests/test_class_hierarchy_v2.py
+# 122 passed, 3 third-party deprecation warnings
+```
+
+The new tests cover strict subclass and either selectors, reflexive instance
+continuation, self-loops and cycles, tombstones and replacement paths, literal
+and IRI target rejection, unknown item/blank/special values, property-entity
+exceptions, scope combinations, and real labeler/candidate-evaluator parity.
+Full regeneration and all-system verification are recorded separately in the
+current reports; this targeted result does not claim model training occurred.
+
+The regenerated core has a separate opt-in acceptance suite that recomputes
+every row's primary outcome from its graph evidence and raw historical action:
+
+```bash
+IDENTITY_ACCEPTANCE_DATASET=$PWD/data/interim/bounded_identity_v2_minocc100 \
+IDENTITY_ACCEPTANCE_WORKERS=8 TMPDIR=$PWD/data/tmp PYTHONPATH=src \
+  .venv/bin/python -m pytest -q tests/test_identity_dataset_acceptance.py
+```
+
+Every core training, validation, and test row must be checkable, change from
+primary violated to primary satisfied, have a fully applicable historical edit,
+and decode its six legal V1 target classes to the exact historical action. The
+suite checks stored flags separately and never uses them as the semantic oracle.
+It streams every Parquet row group with no sample limit and writes both a
+dataset-local report and `reports/identity_acceptance_tests.json`. Specifying a
+missing dataset is a failure. Without the environment variable, three full-
+population tests skip while seventeen positive/adversarial fixture tests run.
+Broader verified and unexpressible held-out cohorts are excluded from the
+100% V1-expressibility requirement. Candidate proposal recall is measured
+separately; structural action-shape tests do not claim a trained model retrieves
+every historical action.
+
 This record separates reproduced audit evidence, corrected production tests,
 and work intentionally deferred to full regeneration.
 

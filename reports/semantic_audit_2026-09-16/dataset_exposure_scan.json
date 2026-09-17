@@ -1,0 +1,116 @@
+{
+  "counts": {
+    "bnode_focus:oneOf": 230,
+    "bnode_focus:single": 341,
+    "class_equality_exposure:valueType": 3,
+    "family:conflictWith": 201225,
+    "family:distinct": 456409,
+    "family:inverse": 140349,
+    "family:itemRequiresStatement": 200000,
+    "family:oneOf": 13709,
+    "family:single": 239446,
+    "family:symmetric": 59652,
+    "family:type": 200002,
+    "family:valueRequiresStatement": 200001,
+    "family:valueType": 200001,
+    "parent": 1910794
+  },
+  "examples": {
+    "bnode_focus": [
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:101:d1bc9b5b0fa5851faab88fb16a2373aacc6eacb4",
+        "source_index": 846072,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:101"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:255:genid3116bf7697f74b5b7dd1e14ffb447b5ec66554cfae",
+        "source_index": 846226,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:255"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:350:fa83c81e200d7bb45609f5b7a4b62eed041a34d4",
+        "source_index": 846321,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:350"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:492:genid3772c4d03d8d14e2d02d7df5efa8fef0aa8a36ecfb",
+        "source_index": 846463,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:492"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:567:b6f6630a5201ca44d70a69920ae47e30592f31ba",
+        "source_index": 846538,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:567"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:699:genid322e8e481cb7846ea2bd2b5573b80fdf1607bc5f41",
+        "source_index": 846670,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:699"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:785:genid34453059caf6c1c6b195dd94132f5d2f3882a321ec",
+        "source_index": 846756,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:785"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:817:genid311d855c7ada1fbc8047504ca31ad2bfda702dab0c",
+        "source_index": 846788,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:817"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:850:genid3009f0025c9b2807a007cf60137fd2cb819b44d33f",
+        "source_index": 846821,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:850"
+      },
+      {
+        "family": "oneOf",
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:1014:genid3667e702a13248222c941082f8b064b14c5017ef8e",
+        "source_index": 846985,
+        "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:1014"
+      }
+    ]
+  },
+  "note": "Exposure is not an outcome-change count; alternatives, trigger removal, and other violations can dominate.",
+  "reflexive_primary_exposures": [
+    {
+      "constraint_id": "iri:http://www.wikidata.org/entity/statement/P880-9B961906-39DC-441D-9D54-8AE410999745",
+      "equal_classes": [
+        "wd:Q5300"
+      ],
+      "family": "valueType",
+      "selector": "wd:Q21514624",
+      "source_index": 1383171,
+      "source_key": "constraint-corrections-valueType.tsv.gz.full.train.tsv.gz:14453"
+    },
+    {
+      "constraint_id": "iri:http://www.wikidata.org/entity/statement/P462-A007ED00-7622-49DF-9BBB-0993C76DA97E",
+      "equal_classes": [
+        "wd:Q1075"
+      ],
+      "family": "valueType",
+      "selector": "wd:Q30208840",
+      "source_index": 1455412,
+      "source_key": "constraint-corrections-valueType.tsv.gz.full.train.tsv.gz:86694"
+    },
+    {
+      "constraint_id": "iri:http://www.wikidata.org/entity/statement/P509-d9df2a9e-4aef-4d3f-37d6-c277dd1e1603",
+      "equal_classes": [
+        "wd:Q171558"
+      ],
+      "family": "valueType",
+      "selector": "wd:Q30208840",
+      "source_index": 1499856,
+      "source_key": "constraint-corrections-valueType.tsv.gz.full.train.tsv.gz:131138"
+    }
+  ],
+  "runtime_seconds": 111.80921230837703
+}

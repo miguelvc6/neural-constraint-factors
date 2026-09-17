@@ -1,0 +1,171 @@
+{
+  "chooser_slot_permutation": {
+    "candidates": [
+      [
+        10,
+        11,
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        12,
+        11,
+        10,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        10,
+        11,
+        12
+      ]
+    ],
+    "scores": [
+      0.3273894488811493,
+      0.3273894488811493,
+      0.3273894488811493
+    ],
+    "packed_scores": [
+      0.3273894488811493,
+      0.3273894488811493,
+      0.3273894488811493
+    ],
+    "symbolic_post_primary": [
+      "violated",
+      "satisfied",
+      "satisfied"
+    ],
+    "assertion": "Different symbolic outcomes receive the same chooser score for any parameters, up to floating summation roundoff."
+  },
+  "paired_candidate_gap": {
+    "direct_decoder_argmax": [
+      1,
+      2,
+      4,
+      1,
+      2,
+      3
+    ],
+    "training": {
+      "candidates": [
+        [
+          1,
+          2,
+          4,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "gold_index": 0
+    },
+    "inference": {
+      "candidates": [
+        [
+          1,
+          2,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "gold_index": null
+    },
+    "affected_cohort_counts": {
+      "test:paired": {
+        "core": 6674,
+        "core_base_preserving": 2272,
+        "core_replacement": 3464,
+        "parent": 18806,
+        "verified": 8825,
+        "verified_base_preserving": 3867,
+        "verified_replacement": 5582
+      },
+      "train:paired": {
+        "core": 31012,
+        "core_base_preserving": 10762,
+        "core_replacement": 16300,
+        "parent": 88212,
+        "verified": 40690,
+        "verified_base_preserving": 17989,
+        "verified_replacement": 25974
+      },
+      "val:paired": {
+        "core": 6564,
+        "core_base_preserving": 2216,
+        "core_replacement": 3415,
+        "parent": 18880,
+        "verified": 8705,
+        "verified_base_preserving": 3774,
+        "verified_replacement": 5536
+      }
+    }
+  },
+  "reranker_stream_order": {
+    "emitted_context_indices_by_worker_count": {
+      "0": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2": [
+        0,
+        2,
+        1,
+        3,
+        4,
+        6,
+        5,
+        7
+      ]
+    },
+    "rows_used_by_persistence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "default_generated_g0_workers": 0,
+    "scope": "Supported nondefault num_workers>0 with batch_size>1; default G0 is unaffected."
+  }
+}

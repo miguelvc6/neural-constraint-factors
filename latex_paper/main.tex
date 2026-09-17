@@ -180,404 +180,89 @@ The states \(G_i^{\mathrm{pre}}\), \(G_i^{\mathrm{hist}}\), and \(G_i^{\mathrm{p
 \subsection{Local validator semantics}
 \label{subsec:validator-semantics}
 
-The validators operate on the bounded symbolic states defined in \cref{subsec:symbolic-states}. They neither query the complete Wikidata graph nor use information outside the bounded local evidence. In particular, typing constraints are evaluated using only the available \texttt{P31} (\emph{instance of}) and \texttt{P279} (\emph{subclass of}) statements; the global transitive class hierarchy is not traversed.
+The validators operate on the bounded symbolic states defined in \cref{subsec:symbolic-states}, together with a fixed class-hierarchy artifact extracted from the 1 July 2018 Wikidata snapshot. They do not query live Wikidata. The hierarchy is symbolic background evidence, not an additional neural input. Within the paper's statement-triple projection, the validators follow Wikidata's property-constraint rules \cite{wikidataPropertyConstraintsPortal,wikibaseQualityConstraints} with the evidence and aggregation boundaries specified below.
 
-To specify the validators uniformly across constraint types, we introduce three shared components: access to locally represented property values, conditions determining whether the required local evidence is available, and the anchor at which a constraint definition is evaluated. Together with the definition's parameters, these components determine whether its local evaluation is \emph{checkable} on a state \(G\) and, when checkable, whether it is \emph{satisfied}. We define this common notation below before giving the type-specific validator semantics in Table~\ref{tab:validator-semantics}.
-
-For any property \(p\) and state \(G\), define
+For any property \(p\), define
 \[
-p^G(s)=\{o\mid (s,p,o)\in G\},
+p^G(s)=\{o\mid(s,p,o)\in G\}.
 \]
-the set of locally represented values of \(p\) for entity \(s\). In particular, let \(p_c\) denote the property constrained by definition \(c\); then \(p_c^G(s)\) denotes the locally represented values of the property constrained by \(c\). We call an entity--property pair \((s,p)\) \emph{locally decidable} in \(G\), written \(\operatorname{dec}_G(s,p)\), when \(s\) is represented, \(p\) lies within the instance's local predicate closure, and every edit operation targeting \((s,p)\) can be applied to the local state. For such a pair, the evaluator interprets \(p^G(s)=\varnothing\) as the local absence of values for \(p\) within the bounded local state. This closed-world assumption applies only to the bounded instance and does not imply that Wikidata itself is complete.
+A represented subject has an explicitly supplied outgoing statement map, including the focus and witness statements used to reconstruct the instance. A term's occurrence as an object or a constraint parameter does not itself provide such a map. We write \(\operatorname{complete}_G(s,p)\) when this map provides complete bounded evidence for \((s,p)\) and no relevant edit uncertainty remains. Under the chosen local closed-world interpretation, every property of a represented subject is complete, including a property absent from its map. Consequently, empty required-property or typing evidence can establish a violation. This interpretation is restricted to the bounded instance and makes no completeness claim about Wikidata.
 
-Checkability reflects the same evidence boundary. As described in \cref{subsec:symbolic-states}, an operation outside the represented subject or predicate scope does not modify \(G\). If a validator depends on the corresponding unresolved entity--property pair, its outcome is therefore \emph{unknown}. The typing-related validators are additionally conservative: when their constrained-property trigger remains present but the required local typing evidence is absent, they return \emph{unknown} rather than treating missing type information as a violation.
+Each definition has a three-valued outcome: satisfied \(\mathsf S\), violated \(\mathsf V\), or unknown \(\mathsf U\). A result is checkable exactly when it is \(\mathsf S\) or \(\mathsf V\). Positive supporting facts can establish satisfaction, and conflicting facts can establish violation, without requiring every otherwise relevant map to be complete. Absence establishes a negative fact only under the completeness condition above. An item without a represented outgoing map is therefore different from a known concrete literal or non-entity IRI: inverse, symmetric, value-requires-statement and value-type constraints reject such a non-entity target as violated. Opaque blank nodes are not assigned a datatype solely from their spelling.
 
-After resolving the Wikidata item and property IDs contained in each constraint definition, the evaluator constructs the constraint parameter sets
-\begin{itemize}
-    \item \(\mathrm{Req}_c\) from \texttt{P2306} (\emph{property}),
-    \item \(\mathrm{Items}_c\) from \texttt{P2305} (\emph{item of property constraint}),
-    \item \(\mathrm{Class}_c\) from \texttt{P2308} (\emph{class}),
-    \item \(\mathrm{Conf}_c\) from the conflicting properties of the conflicts-with definition,
-    \item \(\mathrm{Inv}_c\) from \texttt{P1696} (\emph{inverse property}), defaulting to \(p_c\), and
-    \item \(\mathrm{Rel}_c\) from \texttt{P2309} (\emph{relation}), defaulting to \texttt{P31} (\emph{instance of}) and \texttt{P279} (\emph{subclass of}).
-\end{itemize}
+Definition validity is checked before trigger removal or other vacuous cases. The constrained property must be a property identifier. Conflicts-with, item-requires-statement, value-requires-statement and inverse each require exactly one property parameter \(q_c\) from \texttt{P2306}; inverse does not use \texttt{P1696} or default to \(p_c\). The optional \texttt{P2305} set \(I_c\) restricts conflicting or required values; for one-of it is a mandatory nonempty permitted-value set. Typing requires a nonempty \texttt{P2308} class set \(K_c\) and exactly one \texttt{P2309} selector: \texttt{Q21503252} for instance, \texttt{Q21514624} for subclass, or \texttt{Q30208840} for either. Missing or invalid mandatory parameters invalidate the definition rather than being silently discarded. A declared \texttt{P4680} scope must include the main-value scope \texttt{Q46466787}; a combination that also includes qualifier or reference scope is checked on its main-value projection. Definitions requiring unavailable separator information are unknown in this statement-triple projection. \texttt{P2303} removes the listed checked entities, whether item or property identifiers, from the eligible anchors. An invalid definition or exempt primary anchor is unknown even after its last trigger has been deleted.
 
-Constraint parameters are extracted from the corresponding Wikidata qualifiers and included in these sets only when their values can be mapped to a Wikidata item or property ID. If a validator in Table~\ref{tab:validator-semantics} requires a non-empty parameter set but no such parameter is available, the local evaluation of the constraint definition is treated as uncheckable.
+The primary definition is evaluated at its focus subject \(s_i\), over \emph{all current values} \(A=p_c^G(s_i)\), with \(p_i=p_c\). Removing the recorded base statement alone does not satisfy the definition if another current value violates it. For a valid non-exempt primary, a definitely empty \(A\) is satisfied. Each already-selected secondary definition instead ranges over all represented, non-exempt subjects carrying its property; no eligible secondary anchor gives unknown. Occurrence-based families range over every current value of each such subject. Multiple evaluations combine as follows: any violated evaluation gives violated; all satisfied evaluations give satisfied; otherwise the result is unknown. The selected vector of secondary definitions remains fixed across edits.
+
+For concise notation in Table~\ref{tab:validator-semantics}, let \(M_G(x,q,I)\) test for a required statement: it is satisfied when \(q^G(x)\) contains any value if \(I=\varnothing\), or intersects \(I\) otherwise. It is violated when no matching value exists and \(\operatorname{complete}_G(x,q)\) holds, and unknown otherwise. Let \(R_G(o,q,s)\) be satisfied when \((o,q,s)\in G\), violated when that statement is absent from a complete outgoing map, and unknown otherwise. The known-non-entity target rule above applies before these tests in the value-based families.
+
+Typing uses the effective adjacency
+\[
+H_G=\bigl(H\cup\{(x,y)\mid(x,\texttt{P279},y)\in G\}\bigr)\setminus D_G,
+\]
+where \(H\) is the immutable background hierarchy and \(D_G\) contains successful local \texttt{P279} deletion tombstones; a later addition of the same edge clears its tombstone. For \(T_G(x,c)\), the instance selector tests \(\texttt{P31}/H_G^*\), the subclass selector tests \(H_G^+\), and either accepts either path. Thus equality with an allowed class alone is insufficient for subclass membership: at least one actual first edge is required. A path to any member of \(K_c\) is satisfied. If no path exists, the result is violated only when all searched direct adjacencies are complete; an incomplete frontier gives unknown. Complete empty instance or subclass evidence is therefore violated while its constrained-property trigger remains present. Cycles and surviving alternative paths are handled by the same traversal.
+
+Edits are applied in deletion-then-addition order. An operation can modify local evidence only for represented subjects and predicates in the pre-edit local predicate scope. An unresolved requested operation is retained for dependency analysis rather than silently removed. For relevant complete operations, the evaluator replays the ordered success/failure possibilities from the common pre-state and returns a definite result only when all final worlds agree. Relevant partially specified operations conservatively yield unknown. Operations independent of the selected definition do not remove an otherwise definite outcome. This edit-applicability scope is distinct from the represented-map completeness used to interpret a missing property.
 
 \begin{table}[p]
-\caption{Type-specific semantics of the bounded local validators. The satisfaction condition is evaluated only after the checkability condition holds.}
+\caption{Bounded validator semantics for a valid, non-exempt anchor \(s\) with nonempty \(A=p_c^G(s)\). Shared validity, target-kind, empty-trigger, three-valued aggregation and edit-uncertainty rules apply before or around these tests. Checkability is a consequence of a definite outcome, not a separate blanket evidence gate.}
 \label{tab:validator-semantics}
 \centering
-\fontsize{6.5}{7}\selectfont
-\renewcommand{\arraystretch}{1.00}
-\setlength{\jot}{0pt}
-\setlength{\tabcolsep}{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabularx}{1.14\textwidth}{@{}
-  >{\raggedright\arraybackslash\hsize=.65\hsize}X
-  >{\raggedright\arraybackslash\hsize=.90\hsize}X
-  >{\raggedright\arraybackslash\hsize=1.25\hsize}X
-  >{\raggedright\arraybackslash\hsize=1.25\hsize}X
-  >{\raggedright\arraybackslash\hsize=.95\hsize}X@{}}
+\fontsize{8}{9}\selectfont
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash\hsize=.60\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.20\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.20\hsize}X@{}}
 \toprule
 \textbf{Constraint type} &
-\textbf{Anchor and parameters} &
-\textbf{Checkable when} &
-\textbf{Satisfied when} &
-\textbf{Bounded-evidence limitation} \\
+\textbf{Test on current bounded evidence} &
+\textbf{Decisive evidence and scope} \\
 \midrule
-
-Conflicts-with
-&
-Subject \(s_i\);
-\(p_c,\mathrm{Conf}_c,\)\newline
-\(\mathrm{Items}_c\)
-&
-\(
-\begin{aligned}
-&\mathrm{Conf}_c\neq\varnothing
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\forall p\in\mathrm{Conf}_c:\,
-\operatorname{dec}_G(s_i,p)
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&p_c^G(s_i)=\varnothing
-\\[-1pt]
-&{}\lor\forall p\in\mathrm{Conf}_c:\,
-\\[-1pt]
-&\quad\bigl[(\mathrm{Items}_c=\varnothing
-\\[-1pt]
-&\qquad{}\land p^G(s_i)=\varnothing)
-\\[-1pt]
-&\quad{}\lor
-  (\mathrm{Items}_c\neq\varnothing
-   \land p^G(s_i)
-\\[-1pt]
-&\qquad\quad{}
-   \cap\mathrm{Items}_c=\varnothing)
-\bigr]
-\end{aligned}
-\)
-&
--- \\
-\addlinespace[7pt]
-
-Distinct-values
-&
-Base \(\tau_i\);
-recorded witness \(\tau_i^{\mathrm{w}}=(s_i^{\mathrm{w}},p_i^{\mathrm{w}},o_i^{\mathrm{w}})\)
-&
-\(
-\begin{aligned}
-&\operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[\tau_i\in G\Rightarrow
-\\[-1pt]
-&\quad(\text{witness complete}
-\\[-1pt]
-&\qquad{}\land p_i^{\mathrm{w}}=p_c)\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-\neg\bigl(&\tau_i\in G\land p_i^{\mathrm{w}}=p_c
-\\[-1pt]
-&{}\land o_i^{\mathrm{w}}=o_i\land s_i^{\mathrm{w}}\neq s_i\bigr)
-\end{aligned}
-\)
-&
-Compares only locally represented statements. \\
-\addlinespace[7pt]
-
-Inverse
-&
-Base \(\tau_i\);
-\(p_c,\mathrm{Inv}_c\)
-&
-\(
-\begin{aligned}
-&p_i=p_c
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land
-\bigl[
-\tau_i\in G
-\Rightarrow
-  (\mathrm{Inv}_c\neq\varnothing
-\\[-1pt]
-&\qquad{}\land
-  \forall p\in\mathrm{Inv}_c:\,
-\\[-1pt]
-&\qquad\quad
-  \operatorname{dec}_G(o_i,p)
-)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&\tau_i\notin G
-\\[-1pt]
-&{}\lor\exists p\in\mathrm{Inv}_c:\,
- (o_i,p,s_i)\in G
-\end{aligned}
-\)
-&
-Compares only locally represented statements. \\
-\addlinespace[7pt]
-
-Symmetric
-&
-Base \(\tau_i\);
-\(p_c\)
-&
-\(
-\begin{aligned}
-&p_i=p_c
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[\tau_i\in G\Rightarrow
-\operatorname{dec}_G(o_i,p_c)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\tau_i\notin G\lor (o_i,p_c,s_i)\in G
-\)
-&
--- \\
-\addlinespace[7pt]
-
-Item-requires-\newline statement
-&
-Subject \(s_i\);
-\(p_c,\mathrm{Req}_c,\)\newline
-\(\mathrm{Items}_c\)
-&
-\(
-\begin{aligned}
-&\mathrm{Req}_c\neq\varnothing
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[p_c^G(s_i)\neq\varnothing
-\Rightarrow
-\\[-1pt]
-&\qquad\forall p\in\mathrm{Req}_c:\,
-\\[-1pt]
-&\qquad\quad\operatorname{dec}_G(s_i,p)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&p_c^G(s_i)=\varnothing
-\\[-1pt]
-&{}\lor\forall p\in\mathrm{Req}_c:\,
-\\[-1pt]
-&\quad\bigl[(\mathrm{Items}_c=\varnothing
-\\[-1pt]
-&\qquad{}\land p^G(s_i)\neq\varnothing)
-\\[-1pt]
-&\quad{}\lor
-  (\mathrm{Items}_c\neq\varnothing
-   \land p^G(s_i)
-\\[-1pt]
-&\qquad\quad{}
-   \cap\mathrm{Items}_c\neq\varnothing)
-\bigr]
-\end{aligned}
-\)
-&
--- \\
-\addlinespace[7pt]
-
-Value-requires-\newline statement
-&
-Base value \(o_i\);
-\(p_c,\mathrm{Req}_c,\)\newline
-\(\mathrm{Items}_c\)
-&
-\(
-\begin{aligned}
-&p_i=p_c
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[\tau_i\in G\Rightarrow
-  (\mathrm{Req}_c\neq\varnothing
-\\[-1pt]
-&\qquad{}\land
-  \forall p\in\mathrm{Req}_c:\,
-\\[-1pt]
-&\qquad\quad
-  \operatorname{dec}_G(o_i,p)
-)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&\tau_i\notin G
-\\[-1pt]
-&{}\lor\forall p\in\mathrm{Req}_c:\,
-\\[-1pt]
-&\quad\bigl[(\mathrm{Items}_c=\varnothing
-\\[-1pt]
-&\qquad{}\land p^G(o_i)\neq\varnothing)
-\\[-1pt]
-&\quad{}\lor
-  (\mathrm{Items}_c\neq\varnothing
-   \land p^G(o_i)
-\\[-1pt]
-&\qquad\quad{}
-   \cap\mathrm{Items}_c\neq\varnothing)
-\bigr]
-\end{aligned}
-\)
-&
-Only the recorded base value \(o_i\) is inspected. \\
-\addlinespace[7pt]
-
-One-of
-&
-Subject \(s_i\);
-\(p_c,\mathrm{Items}_c\)
-&
-\(
-\mathrm{Items}_c\neq\varnothing
-\land\operatorname{dec}_G(s_i,p_c)
-\)
-&
-\(
-p_c^G(s_i)\subseteq\mathrm{Items}_c
-\)
-&
--- \\
-\addlinespace[7pt]
-
-Single-value
-&
-Subject \(s_i\);
-\(p_c\)
-&
-\(
-\operatorname{dec}_G(s_i,p_c)
-\)
-&
-\(
-\lvert p_c^G(s_i)\rvert\leq 1
-\)
-&
--- \\
-\addlinespace[7pt]
-
-Subject type
-&
-Subject \(s_i\);
-\(p_c,\mathrm{Class}_c,\)\newline
-\(\mathrm{Rel}_c\)
-&
-\(
-\begin{aligned}
-&\mathrm{Class}_c\neq\varnothing
-\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[p_c^G(s_i)\neq\varnothing
-\Rightarrow
-\\[-1pt]
-&\quad(
-  \mathrm{Rel}_c\neq\varnothing
-  \land
-  \forall p\in\mathrm{Rel}_c:\,
-\\[-1pt]
-&\qquad\quad
-  \operatorname{dec}_G(s_i,p)
-\\[-1pt]
-&\qquad{}\land
-  \bigcup_{p\in\mathrm{Rel}_c}p^G(s_i)
-  \neq\varnothing
-)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&p_c^G(s_i)=\varnothing
-\\[-1pt]
-&{}\lor\left(
-  \bigcup_{p\in\mathrm{Rel}_c}p^G(s_i)
-\right)
-\\[-1pt]
-&\qquad{}\cap\mathrm{Class}_c
-\neq\varnothing
-\end{aligned}
-\)
-&
-Uses direct local class matches only; no global transitive class hierarchy is followed. \\
-\addlinespace[7pt]
-
-Value-type
-&
-Focal value \(o_i\);
-\(p_c,\mathrm{Class}_c,\)\newline
-\(\mathrm{Rel}_c\)
-&
-\(
-\begin{aligned}
-&o_i\text{ resolved}
-\land \mathrm{Class}_c\neq\varnothing
-\\[-1pt]
-&{}\land \operatorname{dec}_G(s_i,p_c)
-\\[-1pt]
-&{}\land\bigl[p_c^G(s_i)\neq\varnothing
-\Rightarrow
-\\[-1pt]
-&\quad(
-  \mathrm{Rel}_c\neq\varnothing
-  \land
-  \forall p\in\mathrm{Rel}_c:\,
-\\[-1pt]
-&\qquad\quad
-  \operatorname{dec}_G(o_i,p)
-\\[-1pt]
-&\qquad{}\land
-  \bigcup_{p\in\mathrm{Rel}_c}p^G(o_i)
-  \neq\varnothing
-)
-\bigr]
-\end{aligned}
-\)
-&
-\(
-\begin{aligned}
-&p_c^G(s_i)=\varnothing
-\\[-1pt]
-&{}\lor\left(
-  \bigcup_{p\in\mathrm{Rel}_c}p^G(o_i)
-\right)
-\\[-1pt]
-&\qquad{}\cap\mathrm{Class}_c
-\neq\varnothing
-\end{aligned}
-\)
-&
-The class test remains anchored to \(o_i\); no global transitive class hierarchy is followed. \\
-
+Conflicts-with &
+\(M_G(s,q_c,I_c)\) with satisfaction and violation exchanged. &
+Any matching conflicting statement violates; complete absence satisfies; incomplete absence is unknown. \\
+\addlinespace[6pt]
+Distinct-values &
+For every \(o\in A\), no other represented subject \(u\ne s\) has \((u,p_c,o)\in G\). &
+Compare all current local owners, without requiring a recorded witness. Exempt competing owners still provide evidence. Any collision violates. \\
+\addlinespace[6pt]
+Inverse &
+Aggregate \(R_G(o,q_c,s)\) over every \(o\in A\). &
+The single inverse property is supplied by \texttt{P2306}. A known non-entity value violates; absent reverse evidence requires its target map to be complete. \\
+\addlinespace[6pt]
+Symmetric &
+Aggregate \(R_G(o,p_c,s)\) over every \(o\in A\). &
+Check the reverse edge for each current value. The original focal value has no special post-edit status. \\
+\addlinespace[6pt]
+Item-requires-\newline statement &
+\(M_G(s,q_c,I_c)\). &
+One matching required statement suffices; absent matching evidence violates only on a complete map. \\
+\addlinespace[6pt]
+Value-requires-\newline statement &
+Aggregate \(M_G(o,q_c,I_c)\) over every \(o\in A\). &
+Every current value is checked. A known non-entity value violates; an item without an outgoing map remains unknown. \\
+\addlinespace[6pt]
+One-of &
+Satisfied iff \(A\subseteq I_c\); violated otherwise. &
+The permitted set is mandatory and nonempty. Any disallowed current value violates. \\
+\addlinespace[6pt]
+Single-value &
+Satisfied iff \(\lvert A\rvert\leq1\); violated otherwise. &
+Count distinct values in the bounded statement-triple set. \\
+\addlinespace[6pt]
+Subject type &
+\(T_G(s,c)\). &
+Use the selected instance, positive-length subclass, or either path through the effective fixed-plus-local hierarchy. \\
+\addlinespace[6pt]
+Value-type &
+Aggregate \(T_G(o,c)\) over every \(o\in A\). &
+Use the same selector and hierarchy rules for each current value. A known non-entity value violates. \\
 \bottomrule
-\end{tabularx}%
-}
+\end{tabularx}
 \end{table}
 
-% A consequence of these bounded, anchor-specific semantics is that deletion can affect local constraint evaluations in qualitatively different ways. For distinct-values, inverse, symmetric, and value-requires-statement, the satisfaction condition explicitly becomes true when the exact base statement \(\tau_i\) is absent, provided the remaining checkability requirements hold. This behaviour is not shared uniformly by the other constraint types. Because the same statement may occupy different roles in different constraint definitions, deleting \(\tau_i\) may instead remove a constrained-property trigger, conflicting evidence, required evidence, typing evidence, or only one value from a locally evaluated property set. For example, single-value is satisfied once the local cardinality falls to at most one, whereas deleting one one-of value does not help if another disallowed value remains. For subject type and value-type, removing the last locally represented typing evidence while leaving the constrained-property trigger present makes the local evaluation uncheckable rather than violated. These differences are important when interpreting post-edit satisfaction: an increase can result from a targeted correction, from removal of relevant evidence, or from a change in what remains locally checkable.
 
 Section~\ref{sec:evaluation} evaluates each predicted edit both against the recorded historical edit and by revalidating its consequences on the bounded post-edit state.
 
@@ -882,7 +567,7 @@ y_j(\histedit_i)
 \right).
 \]
 
-The Direct--Factor GNN additionally receives two auxiliary satisfaction signals derived from the symbolic validators. The final factor readout predicts whether each checkable constraint definition is satisfied on the pre-edit state \(G_i^{\mathrm{pre}}\). A second, training-only head predicts satisfaction after the historical edit: it receives the final factor representation together with the mean learned embedding of the six slots of \(y(\histedit_i)\) and is supervised against the validator outcome on \(G_i^{\mathrm{hist}}\). We denote the corresponding binary-cross-entropy losses, averaged only over constraint definitions that are checkable in the relevant state, by \(\overline{\mathrm{BCE}}_{\mathrm{pre}}^{(i)}\) and \(\overline{\mathrm{BCE}}_{\mathrm{hist}}^{(i)}\), respectively.
+The Direct--Factor GNN additionally receives two auxiliary satisfaction signals derived from the symbolic validators. The final factor readout predicts whether each checkable constraint definition is satisfied on the pre-edit state \(G_i^{\mathrm{pre}}\). A second, training-only head predicts satisfaction after the historical edit: it receives the final factor representation together with a learned projection of the ordered concatenation of the six slot embeddings of \(y(\histedit_i)\) and is supervised against the validator outcome on \(G_i^{\mathrm{hist}}\). We denote the corresponding binary-cross-entropy losses, averaged only over constraint definitions that are checkable in the relevant state, by \(\overline{\mathrm{BCE}}_{\mathrm{pre}}^{(i)}\) and \(\overline{\mathrm{BCE}}_{\mathrm{hist}}^{(i)}\), respectively.
 
 For the reported Direct--Factor configuration, the complete per-instance training loss is
 \[
@@ -990,6 +675,8 @@ Together, these diagnostics distinguish frequent base removal, primary fixes tha
 \section{Experimental Setup}
 \label{sec:experiments}
 
+\paragraph*{Draft revision status.} Table~\ref{tab:validator-semantics} and the action-scoring and candidate-construction descriptions reflect the corrected implementation. The empirical counts and numerical results retained below predate these corrections. They require regenerated artifacts, fresh training and re-evaluation before they can support conclusions about the corrected systems.
+
 \subsection{Benchmark and constraint coverage}
 \label{sec:benchmark}
 
@@ -1054,7 +741,7 @@ Then
 \]
 with value zero when the denominator is empty. Each candidate edit therefore has its own common support. For the historical candidate, these quantities are obtained by setting \(j=j_i^{\mathrm{hist}}\).
 
-Candidate--C adds a learned chooser whose goal is to select the recorded historical edit while favouring primary fixes and discouraging secondary regressions beyond those caused by that edit. It scores each candidate \(\Delta_{ij}\) from the Direct--Factor GNN graph embedding and the mean learned embedding of its six slot IDs. In addition to \(\mathcal{L}_{\mathrm{factor}}^{(i)}\), it uses
+Candidate--C adds a learned chooser whose goal is to select the recorded historical edit while favouring primary fixes and discouraging secondary regressions beyond those caused by that edit. It scores each candidate \(\Delta_{ij}\) from the Direct--Factor GNN graph embedding and the ordered concatenation of its six slot embeddings, preserving subject/object direction and addition/deletion identity. In addition to \(\mathcal{L}_{\mathrm{factor}}^{(i)}\), it uses
 \[
 0.25\!\left[
 -\log \pi_{i,j_i^{\mathrm{hist}}}
@@ -1084,7 +771,7 @@ where \(\bar\sigma_{ij}=|\{c\in\mathcal{C}_i:\chi_c(G_{ij})=1\land \sigma_c(G_{i
 The Direct--Factor GNN, Candidate--C, and Candidate--DP use 400-dimensional hidden states and three GINE--factor blocks%, whereas the Direct--Passive GNN uses 128-dimensional states and one GINE block
 . All learned systems are trained with Adam and selected by validation loss. Candidate--C and Candidate--DP are trained jointly with the Direct--Factor proposal model; Candidate--SR instead freezes that proposal model and trains a separate candidate reranker. Full optimisation and architecture hyperparameters are reported in the supplementary reproducibility appendix.
 
-Candidate sets combine high-scoring single-add and single-delete actions from the proposal model with instantiated constraint heuristics. After deduplication, each inference set is capped at 80 candidates. The recorded historical edit is inserted only into candidate sets used to compute training and validation losses. At inference, including for candidate-oracle analysis, candidate sets are constructed without access to \(\histedit\).
+Candidate sets use the same bounded construction for Candidate--C, Candidate--DP and Candidate--SR. Each addition and deletion pool alternates high-scoring proposal triples with instantiated local constraint heuristics. Complete additions and deletions can also be paired; a bounded best-first search ranks these pairs by their summed six-slot proposal logits. Add-only, delete-only and paired candidates are interleaved and deduplicated under a shared cap of 80, with unused capacity redistributed when a pool is exhausted. All slots remain within the frozen role/constant output vocabulary. The recorded historical edit may be inserted only into candidate sets used to compute training and validation losses; a missing target replaces the final candidate when the cap is full. At inference, including candidate-oracle analysis, construction never reads \(\histedit\). Exact historical-target candidate coverage and candidate action counts are recorded separately from symbolic repair availability.
 
 \subsection{Evaluation protocol}
 \label{subsec:evaluation-protocol}

@@ -5,6 +5,7 @@ evaluation rationale:
 
 - [Constraint factors and the fidelity-safety gap](00-constraint_factors.md)
 - [Evaluation protocol](08_corrected_evaluation_protocol.md)
+- [Bounded-validation and dataset decision record](../reports/bounded_validator_identity_and_dataset_decisions.md)
 - [Deletion shortcuts in satisfaction objectives](09_deletion_shortcut.md)
 - [Validator-v3 evaluation and objective decisions](11_validator_v3_evaluation_and_objective_decisions.md)
 - [Validator-v3 manuscript change notes](12_validator_v3_manuscript_change_notes.md)

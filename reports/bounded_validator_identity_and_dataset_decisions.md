@@ -2,7 +2,7 @@
 
 **Project:** *The Fidelity–Safety Gap in Neural Repair of Wikidata Constraint Violations* — TGDK special-issue manuscript  
 **Decision date:** 16 September 2026  
-**Status:** Agreed research and data-design direction; production pipeline implementation and corrected model experiments remain pending.  
+**Status:** Implemented and regenerated under the subsequently approved validator-v4 / identity-v2 amendment; exhaustive core acceptance passed. Corrected model experiments remain pending. See Section 14 for current versions, counts, and test evidence.
 **Implementation destination:** `miguelvc6/fidelity-safety-gap-validator-work`  
 **Audit and historical-reference repository:** `miguelvc6/fidelity-safety-gap`
 
@@ -404,3 +404,197 @@ Pinned links below are the evidence base, not assertions about whatever the repo
 [^budget]: **Available training counts:** [Budget-feasibility table](https://github.com/miguelvc6/fidelity-safety-gap/blob/3f256b68efbaad7b905644240e2aa78ffed9983f/audits/verified_train_vocab_followup_2026-09-16/budget_feasibility.csv). This record uses its `available_F_and_A_V1_train` column. Its alternative 668,779-row allocations were hypothetical and have been superseded by full-pool training.
 
 [^followup-log]: **Recorded execution:** [Follow-up execution log](https://github.com/miguelvc6/fidelity-safety-gap/blob/3f256b68efbaad7b905644240e2aa78ffed9983f/audits/verified_train_vocab_followup_2026-09-16/execution_log.md). Confirms reuse of outcomes, full derivative scans, no selected-row list, and the 24- and 66-test results.
+
+
+## 14. Approved implementation amendment and exhaustive acceptance study
+
+**Completed 16 September 2026.** The author subsequently approved the semantic,
+identity, candidate-representation/search, and provenance corrections found in
+the [full pipeline audit](semantic_audit_2026-09-16/README.md), and requested
+regeneration plus executable tests of this record's requirements. This amendment
+supersedes the earlier v3 version and measured cohort counts above. It preserves
+the decision to use the entire eligible training pool without additional sampling.
+The [semantic changes document](symbolic_validator_semantics_changes.md) explains
+every correction; the [generation summary](identity_generation_summary.md) gives
+the complete family, action, label-balance, and artifact accounting.
+
+The completed generation is `bounded_identity_v2_minocc100`, with validator
+semantics **4**, identity representation **2**, output grounding **1**, neural
+action encoding **2**, and candidate action space **2**. The input feature table,
+fixed 1 July 2018 hierarchy, parent splits, bounded evidence/completeness policy,
+six-slot no-copy action language, and V1 fitting policy are retained. V1 was
+refitted once on corrected verified **parent-training** rows and frozen before
+held-out selection; no validation/test target expanded it. The decoder still
+allows at most one addition and one deletion. Ordered slot representations and
+paired candidate proposals make that existing language available to the compared
+architectures. They do not guarantee learned proposal recall.
+
+Ranks, statement qualifiers, statement multiplicity, and snak-kind reconstruction
+are outside the paper's bound, as explicitly instructed by the author. No
+reconstruction of those dimensions was added or required for acceptance.
+
+### 14.1 Recomputed cohorts and changes from the historical baseline
+
+All **1,910,794** parent rows were re-evaluated. The source rebuild authenticated all
+27 original archives and reparsed all **17,800** blank-bearing records. It changed
+17,747 serialized semantic records; many changes only rename a blank-node scope,
+so that count is not the number of truth-value changes. Record-wide identity
+keeps a repeated raw label consistent across roles, evidence, and historical edits.
+
+| Split | Parent | Verified historical fixes | Core | Core change from v1 | Verified but unexpressible |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| train | 1,337,555 | 925,892 | 854,576 | +165 | 71,316 |
+| val | 286,619 | 198,712 | 183,149 | +35 | 15,563 |
+| test | 286,620 | 198,757 | 183,214 | +33 | 15,543 |
+
+There are **1,220,939 core rows**, and all
+**854,576 core training rows** are retained.
+The primary transition changed for **282**
+parent records; verified membership changed for
+**240** records. These are counts
+of changed records, not net cohort growth. Complete-edit expressibility changed
+for **3** parent rows under
+the refitted vocabulary. V1 contains **3,040**
+entity/value constants and **479**
+predicate constants. Its full head domains, including roles and NONE, contain
+**3,045 / 483** classes.
+The only added concrete constant is `wd:Q8837`, supported by a corrected verified
+training row; no constant was removed. It makes one complete historical edit per
+split newly expressible, with no expressibility regressions among verified rows.
+The [vocabulary delta study](semantic_fixes_2026-09-16/vocabulary_delta.md) records
+the training origin and all three gains. Archival filenames do not determine the
+current parent split; the vocabulary fit uses the frozen parent assignment.
+
+The [secondary-label study](semantic_fixes_2026-09-16/secondary_label_impact.json)
+compares **1,251,809** common selected source rows,
+matching decoded constraint identities across the two interners. Secondary labels
+change on **3,886**
+common rows, including **2,716**
+training rows. Of **63,383,019**
+matched checks per state, **3,887**
+pre-state and **3,883**
+post-state outcomes change, all in `type` or `valueType`. No common row changes
+its selected secondary definitions. Thus primary cohort changes alone understate
+the impact on training supervision and safety metrics. This comparison measures
+the combined correction; it does not isolate causality per code change or measure
+new model accuracy.
+
+### 14.2 Every core instance passes the required conditions
+
+The acceptance suite reconstructed each primary check from the final row's
+lossless evidence and raw historical action, using the authenticated registry,
+interner, vocabulary, and fixed hierarchy. It selected the primary by exact
+constraint identity, rather than accepting stored outcomes or eligibility flags.
+Every row group was visited; there was no sample limit or tolerated failure rate.
+
+| Required check | Train | Validation | Test |
+| --- | ---: | ---: | ---: |
+| Primary recomputed | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Primary checkable before | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Primary violated before | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Primary checkable after | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Primary satisfied after | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Historical edit fully applicable | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Both operations complete or absent | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| All six target slots legal | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Targets ground to the exact historical edit | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Stored primary labels consistent | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+| Stored core membership consistent | 854,576/854,576 (100%) | 183,149/183,149 (100%) | 183,214/183,214 (100%) |
+
+**Result: 1,220,939/1,220,939 valid core
+instances (100%); zero failures.** The production vocabulary loader was also
+checked against all six persisted masks, and actual GIN and GIN-pressure output
+heads were instantiated to verify legal class capacity, sparse-class expansion,
+and slot order. These checks connect row-level expressibility to the models'
+actual output language. Candidate action tests additionally show add-only,
+delete-only, and paired historical shapes can enter the bounded generated pool
+under ideal proposal logits without gold injection.
+
+This is a structural representability result. It does **not** mean that a trained
+model will predict every historical edit or that a bounded candidate pool will
+retrieve every historical edit under learned logits. Those are empirical fidelity
+and proposal-recall measurements for the subsequent experiments.
+
+Broader verified validation/test intentionally retain historically unexpressible
+rows, as required by Section 8. Their primary pre/post conditions remain verified,
+but the 100% output-expressibility claim applies to the **core** cohorts. Removing
+the unexpressible diagnostic strata to obtain an artificial 100% would change
+the adopted evaluation design.
+
+### 14.3 Executable tests, artifacts, and reproducibility
+
+The [acceptance tests](../tests/test_identity_dataset_acceptance.py) include small
+positive/adversarial cases and the opt-in full-population checks. They reject
+no-op historical actions, already-satisfied pre-states, wrong role bindings,
+illegal UNK outputs, unresolved owners, partial operations, forged membership,
+invalid primary positions, and inconsistent model output domains. A missing
+explicitly requested dataset fails rather than silently skipping.
+
+```bash
+IDENTITY_ACCEPTANCE_DATASET=$PWD/data/interim/bounded_identity_v2_minocc100 \
+IDENTITY_ACCEPTANCE_WORKERS=8 TMPDIR=$PWD/data/tmp PYTHONPATH=src \
+  .venv/bin/python -m pytest -q tests/test_identity_dataset_acceptance.py
+```
+
+The final full-data invocation completed with **20 passed in 228.81 s**: 17
+fixture/model-domain checks plus all three complete population scans. The
+ordinary implementation suite separately passed **305 tests**, with seven
+environment/data-dependent skips. Evidence: [full-data test log](semantic_fixes_2026-09-16/acceptance.log)
+and [ordinary regression log](semantic_fixes_2026-09-16/pytest_final.log).
+
+The independent row reconciliation also checked every parent ledger entry,
+selected source field, historical target, and split assignment, together with
+stored label-vector alignment and outcome/mask consistency. Independent truth
+recomputation in the acceptance suite covers the primary constraint; secondary
+truth labels were regenerated by the shared evaluator and compared across
+generations in the separate secondary-impact study. The persisted graph audit reloaded all **2,450**
+shards, covering **2,504,090**
+stored graphs across passive and factorized representations and all fourteen
+ordered evaluation views. Broader views reuse their core and unexpressible shards.
+
+Machine-readable evidence:
+[acceptance results](identity_acceptance_tests.json),
+[row reconciliation](identity_dataset_statistics.json),
+[graph verification](identity_graph_verification.json), and the
+[execution log](implementation_and_validation_log.md).
+
+| Bound artifact | SHA-256 |
+| --- | --- |
+| Dataset manifest | `da49687fa12c0f33dec88fd2d477ba6f2985439981f679270ef38daef964f1a4` |
+| Graph generation manifest | `153e7e009f17a25de1cd29d789cfefdd60d0b7a8cb48db9f9915efb264a1031d` |
+| Acceptance implementation | `b81d8c02e3ca984da83b5c6d4e87aa0b2bc1ab9e7587cc46c81a6d8594ad5389` |
+| Acceptance test file | `ecd59abd429c60492ee9661b30ddc63ac434ac73ebdb60d05c7968e34b3ba3e8` |
+| Final semantic interner | `196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca` |
+| Frozen V1 vocabulary | `bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2` |
+
+Five corrected experiment configurations are prepared. The
+[actual configured-model smoke](semantic_fixes_2026-09-16/model_config_smoke.md)
+passed on final stored graphs using fresh weights: legal masks, batch parity,
+ordered candidate scoring, and target-independent inference also hold on an
+actual unexpressible validation row. It records the instantiated parameter counts;
+the configurations do not establish parameter matching. No model optimizer run,
+trained predictions, or replacement empirical results were produced by this
+regeneration. Table 1 and the methods now describe the corrected contract;
+existing numerical paper results are explicitly marked as predating these fixes.
+The finite semantic regression tests and complete population/artifact checks
+establish the tested bounded behavior, not global Wikidata validity.
+
+## 15. Training and evaluation readiness follow-up (2026-09-17)
+
+The scheduler and final artifact gates now use `bounded_identity_v2_minocc100`
+and obtain population sizes from its authenticated manifest. Every one of the
+eleven acceptance conditions is required on every core row before the complete
+paper suite can start. The preflight also checks current row and graph bytes,
+the interner, output vocabulary, runtime registry, hierarchy, generation source
+fingerprints and configuration contracts. Training-cohort graph bindings prevent
+an integration-sample checkpoint from being accepted as a full training run,
+even when it shares the frozen semantic vocabulary.
+
+The complete suite evaluates all five learned systems and all four baselines on
+both core test and broader verified test. Its final checks use grounded semantic
+fidelity and separately reconcile core and verified-unexpressible strata, without
+filtering failed or unexpressible predictions. CUDA integration results and their
+sampled scope are recorded in the [readiness study](training_readiness_2026-09-17.md).
+The exhaustive 1,220,939-row acceptance study in Section 14 remains the evidence
+for the 100% historical-edit conditions; the smaller training smoke is additional
+execution evidence and does not replace that study.

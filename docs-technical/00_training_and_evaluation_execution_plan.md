@@ -1,126 +1,126 @@
-# Training and Evaluation Execution Plan
+# Training and evaluation execution
 
-This is the **historical pre-identity plan**. For the current generation, use
-[Identity-preserving bounded generation](14_identity_generation.md). Its full
-verified/expressible cohort, frozen V1, regenerated passive topology, checkpoint
-requirements, and held-out split commands supersede the dataset and reuse
-instructions below. Corrected model training has not been authorized or run.
+The current paper suite uses `bounded_identity_v2_minocc100`, validator version
+4, identity representation 2, and the frozen training-only V1 output vocabulary.
+The [generation guide](14_identity_generation.md) covers rebuilding and accepting
+the datasets. This guide covers execution after those artifacts exist.
 
-This is the operational sequence for the validator-v3, single-seed paper
-suite. The implementation and artifact contract are detailed in
-[Validator semantics v3 and regeneration](12_validator_semantics_revision.md).
+## Prepare and inspect
 
-## Fixed policy
-
-- benchmark: `full_strat1m_minocc100`;
-- encoding: `node_id`;
-- constraint scope: `local`;
-- validator semantics: version 3;
-- hierarchy/parser/cache contracts: version 2;
-- effective-hierarchy policy: version 1;
-- candidate objective: version 2;
-- class hierarchy cutoff: `2018-07-01T00:00:00Z`;
-- training seed: 42;
-- training population: every sampled training row; and
-- validator-dependent losses: masked only for `unknown` instances.
-
-The immutable unlabelled Parquet rows, constraint registry, and encoder remain
-in place. Validator-derived labels, factorized graphs, learned checkpoints,
-predictions, metrics, and diagnostics must all be generated under one matching
-validator/hierarchy identity.
-
-## Generation order
-
-First build and verify the fixed hierarchy, then generate labels and both graph
-representations using the commands in the validator-v3 guide. Generate the
-five canonical configurations only after the new labels and graph manifests
-exist:
+Use the repository's Python environment. On the current host, `.venv/bin/python`
+has PyTorch `2.10.0+cu128` and can use the NVIDIA A30 (24 GiB, compute capability
+8.0, BF16). Run GPU commands with access to `/dev/nvidia*`. The Codex filesystem
+sandbox hides these devices; its approved host execution path exposes them.
+A CPU-only sandbox probe does not imply that CUDA packages or drivers are missing.
 
 ```bash
-uv run python scripts/make_experiment_configs.py \
-  --variant full_strat1m_minocc100 --encoding node_id --models-root models
+PYTHONPATH=src .venv/bin/python scripts/make_experiment_configs.py \
+  --variant bounded_identity_v2_minocc100 --encoding node_id
+.venv/bin/python src/10_scheduler.py --paper-suite --dry-run
+.venv/bin/python src/10_scheduler.py --paper-suite --preflight-only
 ```
 
-The generator derives active factor-family IDs from training and validation
-and fails if a type is present only in test. Candidate--C is fixed at
-`gamma_primary=0.2`; every learned configuration uses seed 42.
+Generate configurations before training. The configuration generator can replace
+existing canonical configs, so retain the configs written by completed runs.
+The scheduler's dry run prints every planned command without creating logs or
+initializing CUDA. Preflight authenticates the encoder, vocabulary, registry,
+hierarchy, completed generation audits, all eleven core acceptance conditions,
+row files, graph contracts, five configs, existing checkpoints and CUDA compute.
+It performs no training. CUDA is required by default; `--allow-cpu` explicitly
+permits CPU diagnostics.
 
-## Learned and deterministic systems
+Core split sizes are read from the dataset manifest: currently 854,576 training,
+183,149 validation and 183,214 test rows. Broader verified test contains 198,757
+rows, including 15,543 edits outside V1. Every learned model uses full core
+validation (`validation_subset_size: null`). No held-out row is discarded because
+its historical edit is unexpressible.
 
-Inspect the work list without changing state:
+## Complete suite
 
 ```bash
-uv run python src/10_scheduler.py --paper-suite --dry-run
+.venv/bin/python src/10_scheduler.py --paper-suite
 ```
 
-Run the complete suite:
+The scheduler trains Direct--Passive, Direct--Factor, Candidate--C,
+Candidate--DP, then Candidate--SR. All five need corrected-generation training.
+An existing compatible checkpoint skips its training step; subsequent prediction,
+evaluation and diagnostics are refreshed. Candidate--SR uses the corrected
+Direct--Factor checkpoint as its proposal. Archived passive weights are not
+restored into this suite.
+
+Every learned model and all four baselines are evaluated on both `test` and
+`test_verified`. Baseline majority tables are fitted on core training rows.
+Candidate--SR predictions are regenerated separately for each split and replayed
+from authenticated Parquet artifacts. Core results live in `<run>/evaluations/`;
+broader results live in `<run>/evaluations/splits/test_verified/`.
+
+Evaluation defaults to batches of 32; `--batch-size` adjusts evaluation only.
+Training uses the configured batches (256 for the four GNN systems, 64 for SR).
+The A30 integration checks retain these configurations; sampled checks do not
+certify peak memory for every graph batch in the full dataset.
+
+After evaluation, the scheduler runs H2 and candidate oracles for Direct--Factor,
+Candidate--C and Candidate--DP; SR candidate-membership and deletion diagnostics;
+full core label reconstruction; benchmark statistics; readiness; and final
+artifact acceptance. Generation-wide diagnostics are stored under
+`models/paper_diagnostics/bounded_identity_v2_minocc100/`. A failed command stops
+the run by default. `--keep-going` still returns failure and withholds final
+certification after any failed step. `--only` cannot restrict `--paper-suite`.
+
+## Individual runs and prediction replay
 
 ```bash
-uv run python src/10_scheduler.py --paper-suite
+.venv/bin/python src/07_train.py --experiment-config models/<run>/config.json
+.venv/bin/python src/09_eval.py --run-directory models/<run> \
+  --split test_verified --strict-global-metrics --per-constraint-csv --batch-size 32
 ```
 
-The scheduler enforces this order:
-
-1. Direct--Passive GNN;
-2. Direct--Factor GNN;
-3. Candidate--C;
-4. Candidate--DP; and
-5. Candidate--SR.
-
-Only the archived Direct--Passive checkpoint is reused, after checksum and
-architecture validation. The other four systems are trained from scratch;
-Candidate--SR cannot start before the new Direct--Factor checkpoint exists.
-Existing non-passive checkpoints are accepted on restart only when their
-training provenance has validator version 3, every current semantic-contract
-version, and the current hierarchy identity.
-
-After learned evaluation the scheduler refits and evaluates the four
-deterministic/statistical baselines from the unchanged rows. It then regenerates
-H2, candidate-oracle, Candidate--SR candidate-membership and deletion
-diagnostics, the label audit, the combined factor summary, and benchmark
-statistics. Finally it runs readiness and full-suite acceptance. Any failing
-step stops the paper suite.
-
-## Individual execution
-
-Proposal training and strict evaluation:
+Use `--use-chooser` when evaluating Candidate--C. For Candidate--SR:
 
 ```bash
-uv run python src/07_train.py --experiment-config models/<run-directory>/config.json
-uv run python src/09_eval.py --run-directory models/<run-directory> \
-  --strict-global-metrics --per-constraint-csv --batch-size 256
+.venv/bin/python src/08_train_reranker.py --experiment-config models/<sr-run>/config.json
+.venv/bin/python src/08_train_reranker.py --experiment-config models/<sr-run>/config.json \
+  --predict-only --prediction-split test_verified
+.venv/bin/python src/09_eval.py --run-directory models/<sr-run> --split test_verified \
+  --predictions models/<sr-run>/reranker_predictions/test_verified/predictions.parquet \
+  --strict-global-metrics --per-constraint-csv --batch-size 32
 ```
 
-Candidate--SR training creates an ordered internal prediction JSON, which the
-scheduler immediately converts to the schema-v3 Parquet artifact:
+The current suite does not import legacy prediction JSON. Prediction replay
+checks split, row order, semantic identities, graph provenance, registry,
+hierarchy and checksums. Readiness reaggregates fidelity through semantic
+grounding, including role aliases, partial requests and unexpressible history;
+it also checks core and unexpressible strata separately.
+
+## CUDA integration checks
 
 ```bash
-uv run python src/08_train_reranker.py \
-  --experiment-config models/g0_globalfix_reference_v2__full_strat1m_minocc100__node_id/config.json
-uv run python src/09_eval.py \
-  --run-directory models/g0_globalfix_reference_v2__full_strat1m_minocc100__node_id \
-  --legacy-predictions-json models/g0_globalfix_reference_v2__full_strat1m_minocc100__node_id/reranker_predictions.json \
-  --strict-global-metrics --per-constraint-csv --batch-size 256
+.venv/bin/python scripts/smoke_paper_suite.py --variant cuda_smoke_<unique-name>_minocc100
 ```
 
-Subsequent replay must use `--predictions .../evaluations/predictions.parquet`;
-schema-v2 and cross-semantics replay are rejected.
+This creates isolated samples (256 train, 64 validation, 20 core test, and ten
+rows in each held-out unexpressible stratum), covering all available families.
+It retains the full interner, V1 masks, architectures, objectives and configured
+batch sizes, trains one epoch, reloads checkpoints through evaluation, runs both
+test cohorts and all baselines, and exercises the diagnostics and artifact checks.
+`--resume` continues a failed smoke run; `--check-outputs-only` reruns its artifact
+validation. Smoke artifacts cannot pass the production full-population gate.
+See the [readiness report](../reports/training_readiness_2026-09-17.md).
 
-## Manuscript gate
+## Manuscript acceptance
 
-Do not edit paper values until the scheduler's acceptance step succeeds. After
-updating the manuscript from the machine-readable results, bind it to those
-results with:
+Readiness of code and inputs is separate from completed scientific results.
+After full training and evaluation, update paper values from the generated
+artifacts, then run:
 
 ```bash
-uv run python scripts/check_corrected_paper_readiness.py \
+.venv/bin/python scripts/check_corrected_paper_readiness.py \
   --paper latex_paper/main.tex --verify-graph-checksums
-uv run python scripts/validate_regenerated_suite.py --require-paper
-uv run pytest -q
-uv run python -m compileall -q src scripts tests
+.venv/bin/python scripts/validate_regenerated_suite.py --require-paper
+.venv/bin/python -m pytest -q
 ```
 
-The readiness check recomputes metric events from predictions and requires the
-LaTeX tables to match. `--require-paper` makes final acceptance fail unless that
-paper-bound readiness report is present. Multiple seeds and external release
-publication remain outside this experiment.
+The final gate binds both test cohorts, configs, checkpoints, histories,
+predictions, evaluation reports and diagnostic sidecars to their checksums.
+`--require-paper` also requires manuscript-bound readiness. Existing manuscript
+measurements remain stale until the full corrected suite has completed.

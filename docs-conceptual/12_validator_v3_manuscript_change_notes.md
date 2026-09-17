@@ -1,11 +1,13 @@
 # Validator-v3 Manuscript Change Notes
 
-The current manuscript text and empirical values predate validator semantics
-v3 and must not be interpreted as results for the corrected pipeline. They are
-left untouched until the complete artifact suite is regenerated and passes the
-machine-readable readiness gates.
+**Historical change plan, updated 16 September 2026.** Table 1 and the methods
+now describe the corrected validator-v4 bounded contract and candidate search.
+Existing empirical values still predate that corrected pipeline and require
+new training and evaluation. See the
+[semantic changes report](../reports/symbolic_validator_semantics_changes.md)
+and the [current evaluation protocol](08_corrected_evaluation_protocol.md).
 
-After regeneration, Table 1 and its surrounding explanation must describe:
+The requirements motivating the manuscript corrections were:
 
 - state-aware `P279` reachability over an immutable 1 July 2018 background plus
   local additions and deletion tombstones;

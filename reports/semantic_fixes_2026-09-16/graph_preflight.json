@@ -1,0 +1,44 @@
+{
+  "dataset_manifest_sha256": "da49687fa12c0f33dec88fd2d477ba6f2985439981f679270ef38daef964f1a4",
+  "expected_graph_views": 14,
+  "expected_physical_graphs": 2504090,
+  "expected_physical_shards": 2450,
+  "splits": {
+    "test": {
+      "physical_shards_per_representation": 179,
+      "row_groups": 358,
+      "rows": 183214
+    },
+    "test_unexpressible": {
+      "physical_shards_per_representation": 16,
+      "row_groups": 31,
+      "rows": 15543
+    },
+    "test_verified": {
+      "physical_shards_per_representation": 0,
+      "row_groups": 389,
+      "rows": 198757
+    },
+    "train": {
+      "physical_shards_per_representation": 835,
+      "row_groups": 1670,
+      "rows": 854576
+    },
+    "val": {
+      "physical_shards_per_representation": 179,
+      "row_groups": 358,
+      "rows": 183149
+    },
+    "val_unexpressible": {
+      "physical_shards_per_representation": 16,
+      "row_groups": 31,
+      "rows": 15563
+    },
+    "val_verified": {
+      "physical_shards_per_representation": 0,
+      "row_groups": 389,
+      "rows": 198712
+    }
+  },
+  "status": "passed"
+}

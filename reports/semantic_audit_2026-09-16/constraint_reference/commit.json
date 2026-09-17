@@ -1,0 +1,6 @@
+{
+  "sha": "e58668f5d76db19681c1f38e6a2f6d818da35faa",
+  "date": "2026-09-02T14:51:31Z",
+  "message": "Make use of shorter fn() syntax\n\nMake use of the shorter fn() syntax when the function body is\nexceptionally short.\n\nChange-Id: I63735e4ffbb6cfeddf7823b06b1a466a0fc4738a",
+  "url": "https://github.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/commit/e58668f5d76db19681c1f38e6a2f6d818da35faa"
+}

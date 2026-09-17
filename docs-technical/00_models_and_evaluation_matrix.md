@@ -14,10 +14,17 @@ artifacts unambiguous.
 | Candidate--DP | `m1d_safe_factor_direct_compact_grouped` | executable factors | `src/07_train.py` | proposal-score candidate selection |
 | Candidate--SR | `g0_globalfix_reference_v2` | factor proposals plus reranker | `src/08_train_reranker.py` | learned satisfaction reranking |
 
-All reported training uses seed 42. Direct--Passive GNN has a 128-wide,
+The current training templates use seed 42; corrected experiments remain to be
+run. Direct--Passive GNN has a 128-wide,
 two-layer backbone and dropout 0.5. The three factor-based proposal models use
-the same 400-wide, four-layer backbone and the regenerated validator-v3 factorized graph suite.
+the same 400-wide, four-layer backbone and the regenerated validator-v4 factorized graph suite.
 Candidate--SR draws proposals from Direct--Factor GNN.
+
+The current identity generation and frozen output masks are described in the
+[generation guide](14_identity_generation.md). Ordered action embeddings and
+shared add-only/delete-only/paired candidate search are described in
+[candidate actions](15_candidate_action_semantics.md). All five comparisons
+require fresh training; the canonical suite does not claim parameter matching.
 
 The default generator emits exactly these five configurations. Experimental
 and appendix configurations, including the unused 304-wide passive capacity
@@ -49,8 +56,9 @@ The paper reports:
 | Baseline--FM | `ConstraintFamilyMajorityBaseline` |
 | Baseline--DM | `ConstraintDefinitionMajorityBaseline` |
 
-These systems have no learned checkpoint. Their outputs are written under
-`models/baselines/full_strat1m/parquet/`.
+These systems have no learned checkpoint. Their output location is selected by
+the evaluation configuration; historical `full_strat1m` artifacts are not
+corrected identity-v2 results.
 
 ## Required evaluation outputs
 

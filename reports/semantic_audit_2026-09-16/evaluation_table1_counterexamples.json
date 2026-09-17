@@ -1,0 +1,83 @@
+{
+  "separating_cases": 13,
+  "cases": [
+    {
+      "case": "inverse_parameter_P1696",
+      "paper": "satisfied",
+      "current_code": "unknown",
+      "explanation": "Paper accepts P1696=P8; current definition is invalid without exactly one P2306."
+    },
+    {
+      "case": "typing_missing_selector_default",
+      "paper": "satisfied",
+      "current_code": "unknown",
+      "explanation": "Paper defaults relations; current parser marks missing P2309 invalid."
+    },
+    {
+      "case": "inverse_remaining_value_after_focal_deletion",
+      "paper": "satisfied",
+      "current_code": "violated",
+      "explanation": "Printed focal-statement absence is sufficient; code checks the remaining A-P7-C occurrence."
+    },
+    {
+      "case": "symmetric_remaining_value_after_focal_deletion",
+      "paper": "satisfied",
+      "current_code": "violated",
+      "explanation": "Printed focal-statement absence is sufficient; code checks the remaining A-P7-C occurrence."
+    },
+    {
+      "case": "valueRequiresStatement_remaining_value_after_focal_deletion",
+      "paper": "satisfied",
+      "current_code": "violated",
+      "explanation": "Printed focal-statement absence is sufficient; code checks the remaining A-P7-C occurrence."
+    },
+    {
+      "case": "valueType_remaining_value_after_focal_deletion",
+      "paper": "satisfied",
+      "current_code": "violated",
+      "explanation": "Paper keeps checking focal B, which is typed; code checks current value C, whose complete map has no P31."
+    },
+    {
+      "case": "distinct_remaining_value_after_focal_deletion",
+      "paper": "satisfied",
+      "current_code": "violated",
+      "explanation": "Paper sees absent base; code detects that A and D both own current value C."
+    },
+    {
+      "case": "distinct_deleted_witness_still_matches_metadata",
+      "paper": "violated",
+      "current_code": "satisfied",
+      "explanation": "Printed condition never tests whether the recorded witness still exists in G; current code uses actual owners."
+    },
+    {
+      "case": "type_transitive_background_path",
+      "paper": "violated",
+      "current_code": "satisfied",
+      "explanation": "The direct class C is not allowed class D; code follows C-P279-D."
+    },
+    {
+      "case": "type_transitive_local_path",
+      "paper": "violated",
+      "current_code": "satisfied",
+      "explanation": "The direct class C is not allowed class D; code follows C-P279-D."
+    },
+    {
+      "case": "type_empty_complete_map",
+      "paper": "unknown",
+      "current_code": "violated",
+      "explanation": "Table requires nonempty typing evidence; current closed-world complete map proves missing P31."
+    },
+    {
+      "case": "requires_missing_predicate_from_closure",
+      "paper": "unknown",
+      "current_code": "violated",
+      "explanation": "Current complete A map makes absent required P8 a definite missing statement even though P8 was not observed anywhere locally."
+    },
+    {
+      "case": "conflict_removed_trigger_and_absent_support_predicate",
+      "paper": "unknown",
+      "current_code": "satisfied",
+      "explanation": "Table always gates on conflicting predicate decidability; code recognizes complete removal of the constrained trigger."
+    }
+  ]
+}

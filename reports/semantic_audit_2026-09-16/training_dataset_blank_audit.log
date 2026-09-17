@@ -1,0 +1,45 @@
+{"path": "04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet", "rows": 11018, "focus_blanks": 183}
+{"path": "05-constraint-corrections-single.tsv.gz.full.train.tsv.gz.parquet", "rows": 191718, "focus_blanks": 270}
+{"path": "13-constraint-corrections-oneOf.tsv.gz.full.dev.tsv.gz.parquet", "rows": 1366, "focus_blanks": 18}
+{"path": "14-constraint-corrections-single.tsv.gz.full.dev.tsv.gz.parquet", "rows": 23775, "focus_blanks": 39}
+{"path": "22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet", "rows": 1325, "focus_blanks": 29}
+{"path": "23-constraint-corrections-single.tsv.gz.full.test.tsv.gz.parquet", "rows": 23953, "focus_blanks": 32}
+{
+  "counts": {
+    "core_consistent_scope_frozen_V1:oneOf:test": 4,
+    "core_consistent_scope_frozen_V1:oneOf:train": 6,
+    "core_consistent_scope_frozen_V1:oneOf:val": 1,
+    "core_consistent_scope_frozen_V1:single:test": 17,
+    "core_consistent_scope_frozen_V1:single:train": 91,
+    "core_consistent_scope_frozen_V1:single:val": 20,
+    "core_original:oneOf:test": 0,
+    "core_original:oneOf:train": 0,
+    "core_original:oneOf:val": 0,
+    "core_original:single:test": 1,
+    "core_original:single:train": 1,
+    "core_original:single:val": 2,
+    "focus_blank:oneOf": 230,
+    "focus_blank:single": 341,
+    "focus_blank_repeated_in_subject_description:oneOf": 230,
+    "focus_blank_repeated_in_subject_description:single": 340,
+    "original_outcomes_matched_production_ledger": 571,
+    "parent_rows_examined": 253155,
+    "primary_transition_changed:oneOf": 13,
+    "primary_transition_changed:single": 172,
+    "verified_fix_consistent_scope:oneOf": 13,
+    "verified_fix_consistent_scope:single": 128,
+    "verified_fix_original:oneOf": 0,
+    "verified_fix_original:single": 4
+  },
+  "transitions": {
+    "oneOf:unknown->unknown => unknown->unknown": 217,
+    "oneOf:violated->violated => violated->satisfied": 13,
+    "single:satisfied->satisfied => satisfied->satisfied": 1,
+    "single:unknown->unknown => unknown->unknown": 129,
+    "single:violated->satisfied => satisfied->satisfied": 4,
+    "single:violated->violated => satisfied->satisfied": 40,
+    "single:violated->violated => violated->satisfied": 128,
+    "single:violated->violated => violated->violated": 39
+  },
+  "runtime_seconds": 9.206498511135578
+}

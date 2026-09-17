@@ -1,0 +1,92 @@
+{
+  "dataset_manifest_sha256": "36ac45d15601be6d841066277d67405a2561a8424a68855cff03e9d07a13ec0f",
+  "executed_graph_code": {
+    "graph_audit_sha256": "9111a13b2d59e77da10141dfc49386482b60e0c7705650b9ead40d961da5c981",
+    "graph_builder_sha256": "d684f4426ba661a74339a992a2409422c4d4b95caf560ffe30a2522e145d8564",
+    "graph_encoding_sha256": "3afc6b23ef1579bbf26b6ce3c46bf060304b791baa53c0f3bc92d21f9b00ea2b",
+    "pipeline_sha256": "0d3f4f549ed8eee942f26b0b7f6a8955f753770814622a3cfe7e4836dc93f2ab"
+  },
+  "generation_manifest_sha256": "1e6803545bd389538486a0803bf92ae79ae72b3e17c4affaad479dcb41b0a8fe",
+  "runtime_seconds": 253.17603858932853,
+  "shards_verified": 2450,
+  "stored": {
+    "test:eswc_passive": {
+      "edges": 29710716,
+      "graph_count": 183181,
+      "nodes": 29417321,
+      "size_bytes": 298314523
+    },
+    "test:factorized": {
+      "edges": 289279724,
+      "graph_count": 183181,
+      "nodes": 187591108,
+      "size_bytes": 1840587549
+    },
+    "test_unexpressible:eswc_passive": {
+      "edges": 738570,
+      "graph_count": 15544,
+      "nodes": 740978,
+      "size_bytes": 16163863
+    },
+    "test_unexpressible:factorized": {
+      "edges": 25005028,
+      "graph_count": 15544,
+      "nodes": 18692023,
+      "size_bytes": 157594374
+    },
+    "train:eswc_passive": {
+      "edges": 138561838,
+      "graph_count": 854411,
+      "nodes": 137204656,
+      "size_bytes": 1386266689
+    },
+    "train:factorized": {
+      "edges": 1346871838,
+      "graph_count": 854411,
+      "nodes": 872319487,
+      "size_bytes": 8567633770
+    },
+    "val:eswc_passive": {
+      "edges": 29562938,
+      "graph_count": 183114,
+      "nodes": 29272197,
+      "size_bytes": 297569034
+    },
+    "val:factorized": {
+      "edges": 288841206,
+      "graph_count": 183114,
+      "nodes": 187270584,
+      "size_bytes": 1839076093
+    },
+    "val_unexpressible:eswc_passive": {
+      "edges": 669002,
+      "graph_count": 15563,
+      "nodes": 671602,
+      "size_bytes": 15720316
+    },
+    "val_unexpressible:factorized": {
+      "edges": 24554688,
+      "graph_count": 15563,
+      "nodes": 18327478,
+      "size_bytes": 155135214
+    }
+  },
+  "training_performed": false,
+  "verifier_sha256": "21ab8d90c8dfcef6fa2204184c62c67e4e8baca4983b608c15f5ba41ae03fcde",
+  "views": {
+    "test:eswc_passive": 183181,
+    "test:factorized": 183181,
+    "test_unexpressible:eswc_passive": 15544,
+    "test_unexpressible:factorized": 15544,
+    "test_verified:eswc_passive": 198725,
+    "test_verified:factorized": 198725,
+    "train:eswc_passive": 854411,
+    "train:factorized": 854411,
+    "val:eswc_passive": 183114,
+    "val:factorized": 183114,
+    "val_unexpressible:eswc_passive": 15563,
+    "val_unexpressible:factorized": 15563,
+    "val_verified:eswc_passive": 198677,
+    "val_verified:factorized": 198677
+  }
+}

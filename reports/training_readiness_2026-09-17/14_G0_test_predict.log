@@ -1,0 +1,11 @@
+2026-09-17 06:44:31,908 | INFO | Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/train_graph-node_id.pkl.manifest.json | graph_count=256 profile=research_safe sharded=True
+2026-09-17 06:44:31,909 | INFO | Detected 4 shards for dataset data/processed/cuda_smoke_20260917_minocc100/train_graph-node_id.pkl
+2026-09-17 06:44:31,909 | INFO | Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/val_graph-node_id.pkl.manifest.json | graph_count=64 profile=research_safe sharded=True
+2026-09-17 06:44:31,909 | INFO | Detected 1 shards for dataset data/processed/cuda_smoke_20260917_minocc100/val_graph-node_id.pkl
+2026-09-17 06:44:38,630 | INFO | Using streamed training graphs for reranker training.
+2026-09-17 06:44:38,630 | INFO | Using streamed validation graphs for reranker training.
+2026-09-17 06:44:40,914 | INFO | Updated resolved experiment config at models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json
+2026-09-17 06:44:41,077 | INFO | Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/test_graph-node_id.pkl.manifest.json | graph_count=20 profile=research_safe sharded=True
+2026-09-17 06:44:41,078 | INFO | Detected 1 shards for dataset data/processed/cuda_smoke_20260917_minocc100/test_graph-node_id.pkl
+2026-09-17 06:44:42,751 | INFO | Saved reranker predictions to models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/reranker_predictions/test/predictions.parquet
+2026-09-17 06:44:42,751 | INFO | Training complete. Best val loss=inf

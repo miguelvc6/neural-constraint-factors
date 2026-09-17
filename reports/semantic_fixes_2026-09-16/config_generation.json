@@ -1,0 +1,70 @@
+{
+  "candidate_cap": 80,
+  "canonical_configs": 5,
+  "configs": {
+    "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json": {
+      "entity_head_classes": 3045,
+      "identity_matches": true,
+      "predicate_head_classes": 483,
+      "sha256": "488282d8057247cdefb195dbf9ea4e09b078919d93d88d11841f147b92f729a4",
+      "validation_subset_size": null
+    },
+    "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id/config.json": {
+      "entity_head_classes": 3045,
+      "identity_matches": true,
+      "predicate_head_classes": 483,
+      "sha256": "f0bc6e6dfee554ee441a0232be3220996a28465307a05428e93d5f2eebff20ee",
+      "validation_subset_size": null
+    },
+    "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id/config.json": {
+      "entity_head_classes": 3045,
+      "identity_matches": true,
+      "predicate_head_classes": 483,
+      "sha256": "4799f867a30e84ecfa4479d6c399acddf249d92db235a24b1a6cbda83d6d3503",
+      "validation_subset_size": null
+    },
+    "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json": {
+      "entity_head_classes": 3045,
+      "identity_matches": true,
+      "predicate_head_classes": 483,
+      "sha256": "edd1986f8002090fa01ff129a1d878bfc3a7b789991929bd475d429fbeae6ab7",
+      "validation_subset_size": null
+    },
+    "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json": {
+      "entity_head_classes": 3045,
+      "identity_matches": true,
+      "predicate_head_classes": 483,
+      "sha256": "b0e5b2a94c6c814421ab7de81d164b2a846e589a3390c0666e22e0dac1b256a5",
+      "validation_subset_size": null
+    }
+  },
+  "identity_contract": {
+    "evidence_policy": "bounded closed world on supplied role fact maps and explicit witness subjects",
+    "grounding_version": 1,
+    "hierarchy_sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4",
+    "input_features": 98873,
+    "input_vocabulary_sha256": "1bbc8cd77ba01a215e68594ffabc0e20e700d53cc27d55414d6c9fb28e8e242b",
+    "output_vocabulary_sha256": "bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2",
+    "padding_and_absent_operation": 0,
+    "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+    "representation_version": 2,
+    "semantic_interner_sha256": "196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca",
+    "semantic_sources_sha256": "c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563",
+    "semantic_terms": 8161872,
+    "source_rows_interned": 1910794,
+    "unexpressible_historical_output_component": -1,
+    "unknown_input_feature": 98872,
+    "validator_profile": "validator_v4_bounded",
+    "validator_semantics_version": 4,
+    "vocabulary_fit_primary_manifest_sha256": "b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d"
+  },
+  "status": "passed",
+  "training_performed": false,
+  "unchanged_v1_configs": {
+    "models/a1_factorized_imitation_compact_grouped__bounded_identity_v1_minocc100__node_id/config.json": "307cad1124427e7278a092cfa69eabeea5c2f5aa4456140888a430e479c81cea",
+    "models/b0_eswc_reproduction__bounded_identity_v1_minocc100__node_id/config.json": "3573e351c2f017d4193c003ce45cad2f65361f879caa1ec7a00e9fe76d8c4053",
+    "models/g0_globalfix_reference_v2__bounded_identity_v1_minocc100__node_id/config.json": "396fb44380d188118a96b8918bda9264a7be9c784edc8d98c3419e916325874a",
+    "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v1_minocc100__node_id/config.json": "c93f39d26f38591b9840b0d596ff528f905b335a23c5f51dcd50241301d928a3",
+    "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v1_minocc100__node_id/config.json": "4cdc272e966c020b8a1ea67973ece08cb085318d37071857b8828864587f0adb"
+  }
+}

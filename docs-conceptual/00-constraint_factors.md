@@ -1,9 +1,10 @@
 # Executable Constraint Factors and the Fidelity-Safety Gap
 
 This document is the canonical conceptual framing for the constraint-factors
-project. It records the current paper narrative: executable constraint factors
-are valuable because they improve historical repair imitation and reveal where
-imitation, symbolic safety, and non-vacuous repair quality diverge.
+project. The paper investigates whether executable constraint factors improve
+historical repair imitation and where imitation, symbolic safety, and
+non-vacuous repair quality diverge. Corrected empirical conclusions require the
+regenerated experiments.
 
 Implementation details, code-level boundaries, and run status belong in the
 [technical documentation](../docs-technical/README.md). The paper-facing system
@@ -13,7 +14,7 @@ mapping is maintained in the
 Sections 9--11 retain the pre-validator-rewrite empirical pattern only as
 historical hypothesis context. Their numbers and conclusions must not supply
 the manuscript. Current evaluation-population decisions are in
-[Validator-v3 evaluation and objective decisions](11_validator_v3_evaluation_and_objective_decisions.md),
+[the bounded-validation decision record](../reports/bounded_validator_identity_and_dataset_decisions.md),
 and new empirical claims are added only after the regenerated suite passes its
 acceptance gate.
 
@@ -130,19 +131,18 @@ Each instance includes:
 
 ### Paper benchmark slice
 
-The preprocessing pipeline can produce roughly 1.91M local repair instances for
-the full min-occurrence-100 corpus. The paper-facing benchmark is a deterministic
-stratified slice of roughly 1M instances rather than the full produced corpus.
+The parent population contains roughly 1.91M local repair instances with fixed
+train/validation/test assignments. The adopted core retains historical edits
+that change a checkable primary violation to satisfaction and are completely
+expressible by the frozen six-slot no-copy decoder. Use the entire eligible
+training pool, without another subsample. Broader verified held-out evaluation
+also retains unexpressible historical targets as a separate diagnostic stratum.
 
-The strata combine:
-
-- train/validation/test split;
-- primary constraint family;
-- local executable-constraint density.
-
-This keeps the benchmark computationally tractable while preserving the factor
-most directly tied to the paper's hypothesis: how local constraint density
-changes repair behavior.
+The [decision record](../reports/bounded_validator_identity_and_dataset_decisions.md)
+defines this conditioning and its limitations; the
+[evaluation protocol](08_corrected_evaluation_protocol.md) specifies per-family,
+historical-action, and base-preservation reporting. Counts and engineering
+artifacts are maintained in the generation reports rather than duplicated here.
 
 ### Locally applicable constraint set
 

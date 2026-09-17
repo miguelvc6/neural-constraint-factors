@@ -1,0 +1,43 @@
+2026-09-17 06:33:07,758 INFO [__main__]: Artifacts will be stored in models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id
+2026-09-17 06:33:07,758 INFO [__main__]: Starting experiment | dataset=cuda_smoke_20260917_minocc100 min_occurrance=100 encoding=node_id model=GIN log_level=INFO
+2026-09-17 06:33:07,847 INFO [modules.training_utils]: Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/train_graph_repr-eswc_passive-node_id.pkl.manifest.json | graph_count=256 profile=research_safe sharded=True
+2026-09-17 06:33:07,848 INFO [modules.training_utils]: Detected 4 shards for dataset data/processed/cuda_smoke_20260917_minocc100/train_graph_repr-eswc_passive-node_id.pkl
+2026-09-17 06:33:07,848 INFO [modules.training_utils]: Graph manifest detected at data/processed/cuda_smoke_20260917_minocc100/val_graph_repr-eswc_passive-node_id.pkl.manifest.json | graph_count=64 profile=research_safe sharded=True
+2026-09-17 06:33:07,849 INFO [modules.training_utils]: Detected 1 shards for dataset data/processed/cuda_smoke_20260917_minocc100/val_graph_repr-eswc_passive-node_id.pkl
+2026-09-17 06:33:07,882 INFO [__main__]: Detected node features | use_node_embeddings=True feature_dim=1 dtype=torch.int64 role_flags=enabled (types=8)
+2026-09-17 06:33:07,890 INFO [__main__]: Clearing num_factor_types=29 for passive constraint representation.
+2026-09-17 06:33:07,894 INFO [__main__]: Updated resolved experiment config at models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/config.json
+2026-09-17 06:33:14,936 INFO [__main__]: Selected compute device: cuda
+2026-09-17 06:33:14,937 INFO [__main__]: Encoder vocabulary size (graph nodes): 98873
+2026-09-17 06:33:15,444 INFO [__main__]: Model parameters | total=27336412 trainable=27336412
+2026-09-17 06:33:15,444 INFO [__main__]: Model dimensions | mp_hidden=128 head_hidden=128 branch_hidden=128
+2026-09-17 06:33:15,444 INFO [__main__]: Model regularisation | dropout=0.500 num_layers=2
+2026-09-17 06:33:15,444 INFO [__main__]: Role features | enabled=True num_role_types=8 embedding_dim=16
+2026-09-17 06:33:15,445 INFO [__main__]: Using device: cuda
+2026-09-17 06:33:15,445 INFO [__main__]: GPU: NVIDIA A30
+2026-09-17 06:33:15,446 INFO [modules.training_utils]: Initial GPU state | allocated=0.10 GB reserved=0.12 GB peak_allocated=0.10 GB peak_reserved=0.12 GB
+2026-09-17 06:33:15,446 INFO [__main__]: Automatic mixed precision enabled | dtype=bfloat16
+2026-09-17 06:33:15,446 INFO [__main__]: Train dataset is streaming; size will be determined lazily
+2026-09-17 06:33:15,447 INFO [__main__]: Validation dataset is streaming; size will be determined lazily
+2026-09-17 06:33:15,447 INFO [__main__]: Train loader settings | batch_size=256 num_workers=2 pin_memory=False persistent_workers=False prefetch_factor=1
+2026-09-17 06:33:15,447 INFO [__main__]: Val loader settings | batch_size=256 num_workers=2 pin_memory=False persistent_workers=False prefetch_factor=1
+2026-09-17 06:33:15,475 INFO [__main__]: CUDA batch prefetch enabled (env: TRAIN_CUDA_PREFETCH=1)
+2026-09-17 06:33:15,475 INFO [__main__]: Starting training loop for 1 epochs
+2026-09-17 06:33:15,477 INFO [__main__]: Epoch 1/1 started
+2026-09-17 06:33:17,398 INFO [__main__]: Epoch 1 train batch 1/1 (100%) | dt=2026-09-17 06:33:17 loss=7.4062 speed=1.92 s/it eta_epoch=00:00:00 all6_acc=0.00% slot_acc=0.39% factor_loss=n/a chooser_loss=n/a direct_safety_loss=n/a policy_loss=n/a
+2026-09-17 06:33:17,581 INFO [__main__]: Epoch 1 train batch 2/1 (100%) | dt=2026-09-17 06:33:17 loss=7.4062 speed=1.05 s/it eta_epoch=00:00:00 all6_acc=0.00% slot_acc=0.33% factor_loss=n/a chooser_loss=n/a direct_safety_loss=n/a policy_loss=n/a
+2026-09-17 06:33:18,046 INFO [__main__]: Epoch 1 val batch 1/1 (100%) | dt=2026-09-17 06:33:18 loss=7.3750 speed=2.20 it/s eta_epoch=00:00:00 all6_acc=0.00% slot_acc=0.00% factor_loss=n/a chooser_loss=n/a direct_safety_loss=n/a policy_loss=n/a
+2026-09-17 06:33:18,229 INFO [__main__]: Epoch 1 val batch 2/1 (100%) | dt=2026-09-17 06:33:18 loss=7.3906 speed=3.14 it/s eta_epoch=00:00:00 all6_acc=0.00% slot_acc=0.00% factor_loss=n/a chooser_loss=n/a direct_safety_loss=n/a policy_loss=n/a
+2026-09-17 06:33:18,230 INFO [__main__]: Epoch 1 samples | train=256 validation=64
+2026-09-17 06:33:18,231 INFO [__main__]: Val constraint metrics: distinct: loss=7.3948 acc_all6=0.00% acc_slot=0.00% (graphs=21); conflictWith: loss=7.3810 acc_all6=0.00% acc_slot=0.00% (graphs=7); type: loss=7.4107 acc_all6=0.00% acc_slot=0.00% (graphs=7)
+2026-09-17 06:33:18,443 INFO [__main__]: Epoch 1 summary | train_loss=7.4062 val_loss=7.3906 train_all6=0.00% val_all6=0.00% train_slot=0.33% val_slot=0.00%
+2026-09-17 06:33:18,443 INFO [__main__]: Epoch 1 stability | lr=0.0001 grad_norm_mean=0.3224 grad_norm_max=0.3231 param_norm=5025.6954 param_abs_max=5.6275 edit_logit_abs_max=train 998244352.0000/val 998244352.0000 factor_logit_abs_max=train 0.0000/val 0.0000 chooser_score_abs_max=train 0.0000/val 0.0000
+2026-09-17 06:33:18,444 INFO [modules.training_utils]: Epoch 1 post-epoch | allocated=0.32 GB reserved=1.22 GB peak_allocated=0.85 GB peak_reserved=1.22 GB
+2026-09-17 06:33:18,461 INFO [__main__]: Loaded best model with validation loss: 7.3906
+2026-09-17 06:33:18,462 INFO [modules.training_utils]: Training complete | allocated=0.32 GB reserved=1.22 GB peak_allocated=0.85 GB peak_reserved=1.22 GB
+2026-09-17 06:33:18,484 INFO [modules.training_utils]: Post-training state | allocated=0.18 GB reserved=0.74 GB peak_allocated=0.85 GB peak_reserved=1.22 GB
+2026-09-17 06:33:18,868 INFO [__main__]: Saved model checkpoint to models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth
+2026-09-17 06:33:18,869 INFO [__main__]: Persisted training history to models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.json
+2026-09-17 06:33:19,593 INFO [modules.training_utils]: Saved learning curves plot to models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.png
+2026-09-17 06:33:24,125 INFO [modules.training_utils]: Saved per-constraint learning curves to models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history_per_constraint
+2026-09-17 06:33:25,672 INFO [modules.training_utils]: Saved per-slot learning curves to models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history_per_slot

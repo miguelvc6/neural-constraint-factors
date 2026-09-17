@@ -11,6 +11,13 @@ data/
 kg_repairs/*
 logs/
 
+# Audit scripts recreate these local datasets, graph/checkpoint fixtures and
+# pytest scratch directories. Keep their scripts and result reports tracked.
+reports/semantic_audit_2026-09-16/evaluation_fixtures/
+reports/semantic_audit_2026-09-16/training_fixtures/
+reports/semantic_audit_2026-09-16/full_pytest/
+reports/semantic_audit_2026-09-16/training_pytest/
+
 # Track only the experiment artifacts used by the submitted paper. All other
 # runs stay available locally but are excluded from the release repository.
 models/*

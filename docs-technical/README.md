@@ -5,6 +5,8 @@ The current generation is documented in
 [completion report](../reports/identity_generation_summary.md) for verified
 counts and the [implementation log](../reports/implementation_and_validation_log.md)
 for execution history.
+The [execution guide](00_training_and_evaluation_execution_plan.md) covers the
+current CUDA preflight, complete suite and isolated training smoke checks.
 
 These documents cover repository structure, implementation, artifacts, and
 operating procedures:
@@ -17,9 +19,10 @@ operating procedures:
 - [Constraint labeler](05_constraint_labeler.md)
 - [Graph generation](06_graph.md)
 - [Training](07_train.md)
+- [Candidate actions and slot-sensitive scoring](15_candidate_action_semantics.md)
 - [Deletion-shortcut study](10_deletion_shortcut_study.md)
 - [Zenodo release preparation](11_zenodo_release.md)
-- [Validator semantics v3 and regeneration](12_validator_semantics_revision.md)
+- [Current validator semantics and regeneration](12_validator_semantics_revision.md)
 - [Validator-v3 verification record](13_validator_v3_verification.md)
 
 Research rationale belongs in the

@@ -25,14 +25,16 @@ names above.
 
 ## Installation
 
-Requirements are Python 3.12 and [uv](https://docs.astral.sh/uv/). A CUDA GPU is
-recommended for training the reported models.
+Requirements are Python 3.12 and [uv](https://docs.astral.sh/uv/). The paper-suite
+runner requires CUDA by default. The current environment supports the NVIDIA
+A30 through its installed CUDA-enabled PyTorch; GPU processes need access to
+the host's NVIDIA devices.
 
 ```bash
 uv sync --group dev --python 3.12
 ```
 
-## Validator-v3 smoke run
+## Symbolic pipeline smoke run
 
 The self-contained smoke fixture exercises label generation and factorized
 graph construction without consulting live Wikidata:
@@ -41,30 +43,35 @@ graph construction without consulting live Wikidata:
 uv run python tests/smoke_validator_v2_pipeline.py
 ```
 
-## Reproducing the reported experiment suite
+## Corrected dataset and experiment suite
 
-The paper uses `full_strat1m_minocc100`, `node_id` encoding, seed 42, validator
-semantics version 3, and a fixed Wikidata class hierarchy cut off at
-2018-07-01. Build that artifact first, then regenerate labels and both graph
-suites. Large generated inputs and checkpoints are intentionally not stored in
-Git.
+The corrected generation is `bounded_identity_v2_minocc100`, with lossless
+semantic identity, validator semantics version 4, `node_id` graph features,
+and a fixed Wikidata class hierarchy cut off at 2018-07-01. Its core contains
+verified historical fixes whose complete edits are expressible by the frozen
+six-slot decoder. Use the entire eligible training split without further sampling.
+Large generated inputs and checkpoints are intentionally not stored in Git.
+
+Follow the [identity generation guide](docs-technical/14_identity_generation.md)
+to rebuild authenticated sources, fit the training-only output vocabulary,
+generate rows and both graph representations, and run exhaustive acceptance
+checks. Then prepare the five comparison configurations:
 
 ```bash
-uv run python scripts/build_historical_class_hierarchy.py --seeds-only
-uv run python scripts/build_historical_class_hierarchy.py
-uv run python src/05_constraint_labeler.py --dataset full_strat1m --min-occurrence 100 --registry-dataset full --constraint-scope local --hierarchy data/static/wikidata-p279-2018-07-01.v2.json
-uv run python src/06_graph.py --dataset full_strat1m --min-occurrence 100 --encoding node_id --constraint-representation factorized --registry-dataset full --constraint-scope local --shard-size 200000 --use-torch-save --persistence-profile research_safe --overwrite atomic --hierarchy data/static/wikidata-p279-2018-07-01.v2.json
-uv run python src/06_graph.py --dataset full_strat1m --min-occurrence 100 --encoding node_id --constraint-representation eswc_passive --registry-dataset full --constraint-scope local --shard-size 10000 --use-torch-save --persistence-profile research_safe --overwrite atomic --use-unlabeled-interim --hierarchy data/static/wikidata-p279-2018-07-01.v2.json
-uv run python scripts/make_experiment_configs.py --variant full_strat1m_minocc100 --encoding node_id
-uv run python src/10_scheduler.py --paper-suite --dry-run
-uv run python src/10_scheduler.py --paper-suite
+PYTHONPATH=src uv run python scripts/make_experiment_configs.py --variant bounded_identity_v2_minocc100 --encoding node_id
+.venv/bin/python src/10_scheduler.py --paper-suite --dry-run
+.venv/bin/python src/10_scheduler.py --paper-suite --preflight-only
+.venv/bin/python src/10_scheduler.py --paper-suite
 ```
 
-The dry run prints exactly the five learned experiments and whether each will be
-trained or evaluated. Only the checksummed Direct--Passive checkpoint is
-retained; all factor-dependent systems are retrained. The scheduler also runs
-the four baselines, diagnostics, and acceptance checks. Paper values are updated
-only after that suite passes.
+All five comparisons require fresh training, including Direct--Passive, whose
+input topology changed with the identity correction. The current templates use
+seed 42; full corrected model experiments remain pending. Short CUDA integration
+checks are documented in the [readiness report](reports/training_readiness_2026-09-17.md).
+Table 1 and the methods
+describe the corrected contract, while existing empirical values are explicitly
+marked as predating it. See the [semantic changes](reports/symbolic_validator_semantics_changes.md)
+and [generation results](reports/identity_generation_summary.md).
 
 For individual training, evaluation, replay, and diagnostic commands, see the
 [execution guide](docs-technical/00_training_and_evaluation_execution_plan.md)
@@ -97,9 +104,9 @@ the allowlisted outputs.
 
 ## Paper and citation
 
-The paper source is [latex_paper/main.tex](latex_paper/main.tex), with the
-rendered manuscript at [latex_paper/main.pdf](latex_paper/main.pdf). Citation
-metadata is provided in [CITATION.cff](CITATION.cff).
+The paper source is [latex_paper/main.tex](latex_paper/main.tex). The corrected
+source has not yet been rendered to PDF. Citation metadata is provided in
+[CITATION.cff](CITATION.cff).
 
 ## Licensing
 

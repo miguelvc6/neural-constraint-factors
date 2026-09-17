@@ -1,0 +1,659 @@
+{
+  "by_action": {
+    "addition_only": {
+      "core": 499197,
+      "core_base_preserving": 499197,
+      "core_replacement": 0,
+      "parent": 951751,
+      "verified": 587650,
+      "verified_base_preserving": 587650,
+      "verified_replacement": 0
+    },
+    "deletion_only": {
+      "core": 677259,
+      "core_base_preserving": 311627,
+      "core_replacement": 0,
+      "parent": 833145,
+      "verified": 677259,
+      "verified_base_preserving": 311627,
+      "verified_replacement": 0
+    },
+    "paired": {
+      "core": 44250,
+      "core_base_preserving": 15250,
+      "core_replacement": 23179,
+      "parent": 125898,
+      "verified": 58220,
+      "verified_base_preserving": 25630,
+      "verified_replacement": 37092
+    }
+  },
+  "by_action_and_split": {
+    "test:addition_only": {
+      "core": 74845,
+      "core_base_preserving": 74845,
+      "core_replacement": 0,
+      "parent": 142874,
+      "verified": 88238,
+      "verified_base_preserving": 88238,
+      "verified_replacement": 0
+    },
+    "test:deletion_only": {
+      "core": 101662,
+      "core_base_preserving": 46900,
+      "core_replacement": 0,
+      "parent": 124940,
+      "verified": 101662,
+      "verified_base_preserving": 46900,
+      "verified_replacement": 0
+    },
+    "test:paired": {
+      "core": 6674,
+      "core_base_preserving": 2272,
+      "core_replacement": 3464,
+      "parent": 18806,
+      "verified": 8825,
+      "verified_base_preserving": 3867,
+      "verified_replacement": 5582
+    },
+    "train:addition_only": {
+      "core": 349492,
+      "core_base_preserving": 349492,
+      "core_replacement": 0,
+      "parent": 666095,
+      "verified": 411130,
+      "verified_base_preserving": 411130,
+      "verified_replacement": 0
+    },
+    "train:deletion_only": {
+      "core": 473907,
+      "core_base_preserving": 217814,
+      "core_replacement": 0,
+      "parent": 583248,
+      "verified": 473907,
+      "verified_base_preserving": 217814,
+      "verified_replacement": 0
+    },
+    "train:paired": {
+      "core": 31012,
+      "core_base_preserving": 10762,
+      "core_replacement": 16300,
+      "parent": 88212,
+      "verified": 40690,
+      "verified_base_preserving": 17989,
+      "verified_replacement": 25974
+    },
+    "val:addition_only": {
+      "core": 74860,
+      "core_base_preserving": 74860,
+      "core_replacement": 0,
+      "parent": 142782,
+      "verified": 88282,
+      "verified_base_preserving": 88282,
+      "verified_replacement": 0
+    },
+    "val:deletion_only": {
+      "core": 101690,
+      "core_base_preserving": 46913,
+      "core_replacement": 0,
+      "parent": 124957,
+      "verified": 101690,
+      "verified_base_preserving": 46913,
+      "verified_replacement": 0
+    },
+    "val:paired": {
+      "core": 6564,
+      "core_base_preserving": 2216,
+      "core_replacement": 3415,
+      "parent": 18880,
+      "verified": 8705,
+      "verified_base_preserving": 3774,
+      "verified_replacement": 5536
+    }
+  },
+  "by_family": {
+    "conflictWith": {
+      "core": 152970,
+      "core_base_preserving": 87558,
+      "core_replacement": 11269,
+      "parent": 201225,
+      "verified": 153675,
+      "verified_base_preserving": 88253,
+      "verified_replacement": 11962
+    },
+    "distinct": {
+      "core": 441214,
+      "core_base_preserving": 181148,
+      "core_replacement": 10250,
+      "parent": 456409,
+      "verified": 454400,
+      "verified_base_preserving": 190824,
+      "verified_replacement": 23435
+    },
+    "inverse": {
+      "core": 124782,
+      "core_base_preserving": 114478,
+      "core_replacement": 0,
+      "parent": 140349,
+      "verified": 124787,
+      "verified_base_preserving": 114478,
+      "verified_replacement": 0
+    },
+    "itemRequiresStatement": {
+      "core": 98502,
+      "core_base_preserving": 95732,
+      "core_replacement": 0,
+      "parent": 200000,
+      "verified": 166379,
+      "verified_base_preserving": 163606,
+      "verified_replacement": 0
+    },
+    "oneOf": {
+      "core": 2979,
+      "core_base_preserving": 0,
+      "core_replacement": 1647,
+      "parent": 13709,
+      "verified": 3016,
+      "verified_base_preserving": 0,
+      "verified_replacement": 1680
+    },
+    "single": {
+      "core": 105410,
+      "core_base_preserving": 58171,
+      "core_replacement": 0,
+      "parent": 239446,
+      "verified": 105434,
+      "verified_base_preserving": 58180,
+      "verified_replacement": 0
+    },
+    "symmetric": {
+      "core": 20525,
+      "core_base_preserving": 19462,
+      "core_replacement": 1,
+      "parent": 59652,
+      "verified": 20527,
+      "verified_base_preserving": 19462,
+      "verified_replacement": 1
+    },
+    "type": {
+      "core": 128153,
+      "core_base_preserving": 125063,
+      "core_replacement": 0,
+      "parent": 200002,
+      "verified": 128443,
+      "verified_base_preserving": 125349,
+      "verified_replacement": 0
+    },
+    "valueRequiresStatement": {
+      "core": 70949,
+      "core_base_preserving": 70196,
+      "core_replacement": 0,
+      "parent": 200001,
+      "verified": 91155,
+      "verified_base_preserving": 90401,
+      "verified_replacement": 0
+    },
+    "valueType": {
+      "core": 75222,
+      "core_base_preserving": 74266,
+      "core_replacement": 12,
+      "parent": 200001,
+      "verified": 75313,
+      "verified_base_preserving": 74354,
+      "verified_replacement": 14
+    }
+  },
+  "by_family_and_split": {
+    "test:conflictWith": {
+      "core": 23115,
+      "core_base_preserving": 13268,
+      "core_replacement": 1660,
+      "parent": 30184,
+      "verified": 23229,
+      "verified_base_preserving": 13376,
+      "verified_replacement": 1767
+    },
+    "test:distinct": {
+      "core": 66166,
+      "core_base_preserving": 27188,
+      "core_replacement": 1553,
+      "parent": 68462,
+      "verified": 68161,
+      "verified_base_preserving": 28670,
+      "verified_replacement": 3548
+    },
+    "test:inverse": {
+      "core": 18774,
+      "core_base_preserving": 17225,
+      "core_replacement": 0,
+      "parent": 21109,
+      "verified": 18777,
+      "verified_base_preserving": 17225,
+      "verified_replacement": 0
+    },
+    "test:itemRequiresStatement": {
+      "core": 14640,
+      "core_base_preserving": 14225,
+      "core_replacement": 0,
+      "parent": 29999,
+      "verified": 24994,
+      "verified_base_preserving": 24576,
+      "verified_replacement": 0
+    },
+    "test:oneOf": {
+      "core": 426,
+      "core_base_preserving": 0,
+      "core_replacement": 249,
+      "parent": 2056,
+      "verified": 445,
+      "verified_base_preserving": 0,
+      "verified_replacement": 265
+    },
+    "test:single": {
+      "core": 15795,
+      "core_base_preserving": 8716,
+      "core_replacement": 0,
+      "parent": 35917,
+      "verified": 15807,
+      "verified_base_preserving": 8721,
+      "verified_replacement": 0
+    },
+    "test:symmetric": {
+      "core": 3019,
+      "core_base_preserving": 2848,
+      "core_replacement": 0,
+      "parent": 8891,
+      "verified": 3021,
+      "verified_base_preserving": 2848,
+      "verified_replacement": 0
+    },
+    "test:type": {
+      "core": 19212,
+      "core_base_preserving": 18762,
+      "core_replacement": 0,
+      "parent": 30001,
+      "verified": 19270,
+      "verified_base_preserving": 18818,
+      "verified_replacement": 0
+    },
+    "test:valueRequiresStatement": {
+      "core": 10614,
+      "core_base_preserving": 10501,
+      "core_replacement": 0,
+      "parent": 30001,
+      "verified": 13584,
+      "verified_base_preserving": 13471,
+      "verified_replacement": 0
+    },
+    "test:valueType": {
+      "core": 11420,
+      "core_base_preserving": 11284,
+      "core_replacement": 2,
+      "parent": 30000,
+      "verified": 11437,
+      "verified_base_preserving": 11300,
+      "verified_replacement": 2
+    },
+    "train:conflictWith": {
+      "core": 106965,
+      "core_base_preserving": 61223,
+      "core_replacement": 7978,
+      "parent": 140857,
+      "verified": 107433,
+      "verified_base_preserving": 61691,
+      "verified_replacement": 8446
+    },
+    "train:distinct": {
+      "core": 308880,
+      "core_base_preserving": 126621,
+      "core_replacement": 7141,
+      "parent": 319486,
+      "verified": 318086,
+      "verified_base_preserving": 133378,
+      "verified_replacement": 16347
+    },
+    "train:inverse": {
+      "core": 87319,
+      "core_base_preserving": 80047,
+      "core_replacement": 0,
+      "parent": 98225,
+      "verified": 87319,
+      "verified_base_preserving": 80047,
+      "verified_replacement": 0
+    },
+    "train:itemRequiresStatement": {
+      "core": 69177,
+      "core_base_preserving": 67249,
+      "core_replacement": 0,
+      "parent": 140001,
+      "verified": 116381,
+      "verified_base_preserving": 114453,
+      "verified_replacement": 0
+    },
+    "train:oneOf": {
+      "core": 2123,
+      "core_base_preserving": 0,
+      "core_replacement": 1174,
+      "parent": 9596,
+      "verified": 2123,
+      "verified_base_preserving": 0,
+      "verified_replacement": 1174
+    },
+    "train:single": {
+      "core": 73699,
+      "core_base_preserving": 40732,
+      "core_replacement": 0,
+      "parent": 167612,
+      "verified": 73703,
+      "verified_base_preserving": 40734,
+      "verified_replacement": 0
+    },
+    "train:symmetric": {
+      "core": 14428,
+      "core_base_preserving": 13697,
+      "core_replacement": 1,
+      "parent": 41776,
+      "verified": 14428,
+      "verified_base_preserving": 13697,
+      "verified_replacement": 1
+    },
+    "train:type": {
+      "core": 89740,
+      "core_base_preserving": 87589,
+      "core_replacement": 0,
+      "parent": 140001,
+      "verified": 89913,
+      "verified_base_preserving": 87762,
+      "verified_replacement": 0
+    },
+    "train:valueRequiresStatement": {
+      "core": 49599,
+      "core_base_preserving": 49081,
+      "core_replacement": 0,
+      "parent": 140000,
+      "verified": 63808,
+      "verified_base_preserving": 63290,
+      "verified_replacement": 0
+    },
+    "train:valueType": {
+      "core": 52481,
+      "core_base_preserving": 51829,
+      "core_replacement": 6,
+      "parent": 140001,
+      "verified": 52533,
+      "verified_base_preserving": 51881,
+      "verified_replacement": 6
+    },
+    "val:conflictWith": {
+      "core": 22890,
+      "core_base_preserving": 13067,
+      "core_replacement": 1631,
+      "parent": 30184,
+      "verified": 23013,
+      "verified_base_preserving": 13186,
+      "verified_replacement": 1749
+    },
+    "val:distinct": {
+      "core": 66168,
+      "core_base_preserving": 27339,
+      "core_replacement": 1556,
+      "parent": 68461,
+      "verified": 68153,
+      "verified_base_preserving": 28776,
+      "verified_replacement": 3540
+    },
+    "val:inverse": {
+      "core": 18689,
+      "core_base_preserving": 17206,
+      "core_replacement": 0,
+      "parent": 21015,
+      "verified": 18691,
+      "verified_base_preserving": 17206,
+      "verified_replacement": 0
+    },
+    "val:itemRequiresStatement": {
+      "core": 14685,
+      "core_base_preserving": 14258,
+      "core_replacement": 0,
+      "parent": 30000,
+      "verified": 25004,
+      "verified_base_preserving": 24577,
+      "verified_replacement": 0
+    },
+    "val:oneOf": {
+      "core": 430,
+      "core_base_preserving": 0,
+      "core_replacement": 224,
+      "parent": 2057,
+      "verified": 448,
+      "verified_base_preserving": 0,
+      "verified_replacement": 241
+    },
+    "val:single": {
+      "core": 15916,
+      "core_base_preserving": 8723,
+      "core_replacement": 0,
+      "parent": 35917,
+      "verified": 15924,
+      "verified_base_preserving": 8725,
+      "verified_replacement": 0
+    },
+    "val:symmetric": {
+      "core": 3078,
+      "core_base_preserving": 2917,
+      "core_replacement": 0,
+      "parent": 8985,
+      "verified": 3078,
+      "verified_base_preserving": 2917,
+      "verified_replacement": 0
+    },
+    "val:type": {
+      "core": 19201,
+      "core_base_preserving": 18712,
+      "core_replacement": 0,
+      "parent": 30000,
+      "verified": 19260,
+      "verified_base_preserving": 18769,
+      "verified_replacement": 0
+    },
+    "val:valueRequiresStatement": {
+      "core": 10736,
+      "core_base_preserving": 10614,
+      "core_replacement": 0,
+      "parent": 30000,
+      "verified": 13763,
+      "verified_base_preserving": 13640,
+      "verified_replacement": 0
+    },
+    "val:valueType": {
+      "core": 11321,
+      "core_base_preserving": 11153,
+      "core_replacement": 4,
+      "parent": 30000,
+      "verified": 11343,
+      "verified_base_preserving": 11173,
+      "verified_replacement": 6
+    }
+  },
+  "by_split": {
+    "test": {
+      "core": 183181,
+      "core_base_preserving": 124017,
+      "core_replacement": 3464,
+      "parent": 286620,
+      "verified": 198725,
+      "verified_base_preserving": 139005,
+      "verified_replacement": 5582
+    },
+    "train": {
+      "core": 854411,
+      "core_base_preserving": 578068,
+      "core_replacement": 16300,
+      "parent": 1337555,
+      "verified": 925727,
+      "verified_base_preserving": 646933,
+      "verified_replacement": 25974
+    },
+    "val": {
+      "core": 183114,
+      "core_base_preserving": 123989,
+      "core_replacement": 3415,
+      "parent": 286619,
+      "verified": 198677,
+      "verified_base_preserving": 138969,
+      "verified_replacement": 5536
+    }
+  },
+  "changes_from_audit": [],
+  "dataset_manifest_sha256": "36ac45d15601be6d841066277d67405a2561a8424a68855cff03e9d07a13ec0f",
+  "executed_label_code": {
+    "scripts/build_identity_dataset.py": "data/interim/bounded_identity_v1_minocc100/source_snapshots/d9603efe7a2eacbf4d96a62c10a8eaec14cdddfe8b49ee15319a7fe8aa1b5000/scripts/build_identity_dataset.py",
+    "src/modules/class_hierarchy.py": "src/modules/class_hierarchy.py",
+    "src/modules/constraint_checkers.py": "src/modules/constraint_checkers.py",
+    "src/modules/constraint_identity.py": "src/modules/constraint_identity.py",
+    "src/modules/evidence_state.py": "src/modules/evidence_state.py",
+    "src/modules/identity_encoding.py": "src/modules/identity_encoding.py",
+    "src/modules/identity_pipeline.py": "src/modules/identity_pipeline.py",
+    "src/modules/reranker_eval.py": "src/modules/reranker_eval.py",
+    "src/modules/semantic_identity.py": "src/modules/semantic_identity.py"
+  },
+  "identity_contract": {
+    "evidence_policy": "bounded closed world on supplied role fact maps and explicit witness subjects",
+    "grounding_version": 1,
+    "hierarchy_sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4",
+    "input_features": 98873,
+    "input_vocabulary_sha256": "1bbc8cd77ba01a215e68594ffabc0e20e700d53cc27d55414d6c9fb28e8e242b",
+    "output_vocabulary_sha256": "76dfc40e235fb9c45b0c65a8ab7c52e90452018f304d9eb6de2f3a5c464db187",
+    "padding_and_absent_operation": 0,
+    "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+    "representation_version": 1,
+    "semantic_interner_sha256": "38d3c80503bda4319f627499991f50bf6e9d67c1fc1f1718e81ea75ffd287373",
+    "semantic_terms": 8162752,
+    "source_rows_interned": 1910794,
+    "unexpressible_historical_output_component": -1,
+    "unknown_input_feature": 98872,
+    "validator_profile": "audited_v3_bounded",
+    "validator_reference_revision": "018e2845de43bdb9480a1aa9a7791befb8b317ee"
+  },
+  "output_constant_support": {
+    "0": 50,
+    "1-9": 2584,
+    "10-99": 610,
+    ">=100": 274
+  },
+  "parent": {
+    "core": 1220706,
+    "membership_changed_from_audit": 0,
+    "outcomes_changed_from_audit": 0,
+    "previously_discarded": 955389,
+    "previously_sampled": 955405,
+    "primary_pre_violated": 1531774,
+    "rows": 1910794,
+    "verified_fix": 1323129
+  },
+  "primary_secondary_label_balance": {
+    "test:primary:post": {
+      "satisfied": 198725
+    },
+    "test:primary:pre": {
+      "violated": 198725
+    },
+    "test:secondary:post": {
+      "satisfied": 7957037,
+      "unknown": 1721835,
+      "violated": 230913
+    },
+    "test:secondary:pre": {
+      "satisfied": 7910380,
+      "unknown": 1640616,
+      "violated": 358789
+    },
+    "train:primary:post": {
+      "satisfied": 854411
+    },
+    "train:primary:pre": {
+      "violated": 854411
+    },
+    "train:secondary:post": {
+      "satisfied": 34938215,
+      "unknown": 7628020,
+      "violated": 986195
+    },
+    "train:secondary:pre": {
+      "satisfied": 34736862,
+      "unknown": 7253005,
+      "violated": 1562563
+    },
+    "val:primary:post": {
+      "satisfied": 198677
+    },
+    "val:primary:pre": {
+      "violated": 198677
+    },
+    "val:secondary:post": {
+      "satisfied": 7966705,
+      "unknown": 1721941,
+      "violated": 232383
+    },
+    "val:secondary:pre": {
+      "satisfied": 7919226,
+      "unknown": 1639864,
+      "violated": 361939
+    }
+  },
+  "runtime_inputs": [
+    {
+      "path": "data/interim/constraint_registry_bounded_identity_v1_minocc100.parquet",
+      "sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b"
+    },
+    {
+      "path": "data/static/wikidata-p279-2018-07-01.v2.json",
+      "sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4"
+    }
+  ],
+  "runtime_seconds": 654.3757770434022,
+  "sampling_performed": false,
+  "selected_raw_rows_verified": 1251813,
+  "splits": {
+    "test": {
+      "rows": 183181,
+      "sha256": "0aff87d9f7325d957a6790be51e0460ce8e2516d4dc3779f256bdff5612e4b96"
+    },
+    "test_unexpressible": {
+      "rows": 15544,
+      "sha256": "1e97d568b21368bd741b3d20e04148c58f0d56c7a1b59223552d88bd06a8c808"
+    },
+    "test_verified": {
+      "rows": 198725,
+      "sha256": "6cf0d22fee6d9497fd1925134d2108be6d7f097c2685e94ee23d071db8d59835"
+    },
+    "train": {
+      "rows": 854411,
+      "sha256": "e6551556cab42d503fdb4c5d5920b9e2b58350289f47d81b529001dbe6593b3a"
+    },
+    "val": {
+      "rows": 183114,
+      "sha256": "3209a80a64f7ad83a2769913b392d0afdd03b45d0d894950e6ebd478f222c733"
+    },
+    "val_unexpressible": {
+      "rows": 15563,
+      "sha256": "3a70a37b909744e5da66530a1ba966e9fe8a6ef8fdc93908b6b85d04aed1bc17"
+    },
+    "val_verified": {
+      "rows": 198677,
+      "sha256": "572908ad410ec790ccf03be85f7a011df905bbfeceb1749820040d1eb48bde74"
+    }
+  },
+  "training_performed": false,
+  "transitions": {
+    "satisfied->satisfied": 257572,
+    "satisfied->unknown": 207,
+    "satisfied->violated": 6,
+    "unknown->satisfied": 8347,
+    "unknown->unknown": 112888,
+    "violated->satisfied": 1323129,
+    "violated->unknown": 93412,
+    "violated->violated": 115233
+  },
+  "verifier_sha256": "21ab8d90c8dfcef6fa2204184c62c67e4e8baca4983b608c15f5ba41ae03fcde"
+}

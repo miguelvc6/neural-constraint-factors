@@ -1,0 +1,18 @@
+.................................                                        [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/torch_geometric/llm/utils/backend_utils.py:26
+  /home/mvazquez/fidelity-safety-gap-validator-work/.venv/lib/python3.12/site-packages/torch_geometric/llm/utils/backend_utils.py:26: DeprecationWarning: `torch_geometric.distributed` has been deprecated since 2.7.0 and will no longer be maintained. For distributed training, refer to our tutorials on distributed training at https://pytorch-geometric.readthedocs.io/en/latest/tutorial/distributed.html or cuGraph examples at https://github.com/rapidsai/cugraph-gnn/tree/main/python/cugraph-pyg/cugraph_pyg/examples
+    from torch_geometric.distributed import (
+
+.venv/lib/python3.12/site-packages/torch/jit/_script.py:1480
+.venv/lib/python3.12/site-packages/torch/jit/_script.py:1480
+  /home/mvazquez/fidelity-safety-gap-validator-work/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1480: DeprecationWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/test_runtime_identity_and_order.py::test_reranker_multiworker_predictions_return_in_context_order[2]
+tests/test_runtime_identity_and_order.py::test_reranker_multiworker_predictions_return_in_context_order[2]
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=1166438) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+33 passed, 5 warnings in 10.13s

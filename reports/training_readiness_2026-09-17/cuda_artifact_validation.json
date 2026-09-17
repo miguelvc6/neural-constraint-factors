@@ -1,0 +1,2487 @@
+{
+  "variant": "cuda_smoke_20260917_minocc100",
+  "paper_result": false,
+  "evaluation_splits": {
+    "test": {
+      "B0": {
+        "model_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+        "predictions_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "predictions_sha256": "219c86a43943c9014e57468fe5fac0f117e7c5510bf017b4d7c5c7f981f7211a",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "4674ca244b860e80d5fddbcf179bf5f97fc61c46dfc1b2aab4fec3b8d0a3fb6f",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 7.390625
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+            "sha256": "d6b7f59cd958656e9737724571987ed9bbf926b202d3186d70405855145256d1"
+          },
+          "predictions_manifest": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+            "sha256": "4f7b536242aa5ed089c4aa65448c5dde781d1e22d35145231f9e159f171d9531"
+          },
+          "per_constraint.csv": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/per_constraint.csv",
+            "sha256": "e5a557d64ac9bf8c6c581f5e76532dc1165eb77705fd3ccad7c7186f8b579384"
+          },
+          "historical_strata.csv": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/historical_strata.csv",
+            "sha256": "efd3974312f21c65670a0fb489b3adbee3a9f479226f667e423ff6b21c6363e1"
+          },
+          "config": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "0751569d3aa33ca1d5a95184114f5e5f6502ec03d69365ae3b6755e1244facf9"
+          },
+          "checkpoint": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "f3ea484671117d38311f637e6fd077b88219dcdb8d14f62aff02ddac26f9cff3"
+          },
+          "history": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "4674ca244b860e80d5fddbcf179bf5f97fc61c46dfc1b2aab4fec3b8d0a3fb6f"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 40,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 1084,
+            "value": 0.9525483304042179
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1084,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "A1": {
+        "model_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+        "predictions_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "predictions_sha256": "8023c5834756d593743e0c50ecb52e091345ceabf7b9cb121b73206f28193229",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "45e8057655d052068c02022711c19b78fa6307c55f1bdb997308b5e996aedc8e",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 7.53125
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+            "sha256": "dbef88b29037fdc902f648d6b0ba6119991e6e9141bfedfbb8ded16871f42bee"
+          },
+          "predictions_manifest": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+            "sha256": "352c80cc76801e0466bb6cbca8864624ec8d0497b7382f2363677bac3836e0d1"
+          },
+          "per_constraint.csv": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/per_constraint.csv",
+            "sha256": "e5a557d64ac9bf8c6c581f5e76532dc1165eb77705fd3ccad7c7186f8b579384"
+          },
+          "historical_strata.csv": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/historical_strata.csv",
+            "sha256": "efd3974312f21c65670a0fb489b3adbee3a9f479226f667e423ff6b21c6363e1"
+          },
+          "config": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "40cb594a83d72940ed015951132db6b7d0ddc77c4b958a1028842b0492ae3941"
+          },
+          "checkpoint": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "67c0f054db93ad601acf5d2ee2da7a48baeac4a5734502eecb288871b42a4d11"
+          },
+          "history": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "45e8057655d052068c02022711c19b78fa6307c55f1bdb997308b5e996aedc8e"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 40,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 1084,
+            "value": 0.9525483304042179
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1084,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "M1C": {
+        "model_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+        "predictions_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "predictions_sha256": "aa786fddbb166498ff6b23894aeb1c6fdf6fd75992f4cf932eb70db268997d36",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "f39d6bbba9fabae3a53419cdd1bf9897869625f9efad0027e69608a02d7cb37a",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 8.4375
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+            "sha256": "affc6529ca8c8c3e4f72bb38e4aec85cc7c15fb08732c8205f1d2d7ae56e8daf"
+          },
+          "predictions_manifest": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+            "sha256": "a92472d2bea33dde9431fa7a861684ac54cf0743a63f07264a3e9939e394f878"
+          },
+          "per_constraint.csv": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/per_constraint.csv",
+            "sha256": "39b47ea208fb2cdfca7f3d792f67fd3dfd7b59ccab00e2ff2e759a2fc71544ff"
+          },
+          "historical_strata.csv": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/historical_strata.csv",
+            "sha256": "ebc45d1972d29fbd42004651fb241946499b499cb4eafa37f25f5c5270e59e11"
+          },
+          "config": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "bc890b1055128af39c54613dd791d16c57b2d07e98f17eec6ffffb7fee5e1683"
+          },
+          "checkpoint": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "46bf5dd7a394b9018ddc33e8764ca8c8ac10e7d51e9813a28c53432475a4912d"
+          },
+          "history": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "f39d6bbba9fabae3a53419cdd1bf9897869625f9efad0027e69608a02d7cb37a"
+          }
+        },
+        "fidelity": {
+          "precision": 0.3,
+          "recall": 0.3,
+          "f1": 0.3
+        },
+        "mean_additions": 0.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1094,
+            "numerator": 20,
+            "value": 0.018281535648994516
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1094,
+            "numerator": 1067,
+            "value": 0.9753199268738574
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 19,
+            "value": 0.95
+          },
+          "sir": {
+            "denominator": 27,
+            "numerator": 2,
+            "value": 0.07407407407407407
+          },
+          "srr": {
+            "denominator": 1047,
+            "numerator": 1,
+            "value": 0.0009551098376313276
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 18,
+            "value": 0.9
+          }
+        }
+      },
+      "M1D": {
+        "model_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+        "predictions_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "predictions_sha256": "8023c5834756d593743e0c50ecb52e091345ceabf7b9cb121b73206f28193229",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "4bb6da872aea0acc1ac7ac885aacaaf0fc29adecbf3862a2af752ef1dab1ae42",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 8.5
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+            "sha256": "07d3b46840962f7760558e5a0728fade96f11c7efb9c6d4c8de9c8160e4604b6"
+          },
+          "predictions_manifest": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+            "sha256": "0e45b69ae639279591363ff95a94947704c098bc067a9cfcf0b1481316ff8ddd"
+          },
+          "per_constraint.csv": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/per_constraint.csv",
+            "sha256": "e5a557d64ac9bf8c6c581f5e76532dc1165eb77705fd3ccad7c7186f8b579384"
+          },
+          "historical_strata.csv": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/historical_strata.csv",
+            "sha256": "efd3974312f21c65670a0fb489b3adbee3a9f479226f667e423ff6b21c6363e1"
+          },
+          "config": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "31845b015b677325fa27172a14b01aeed85fa7039bb76923c7780366000cd1ff"
+          },
+          "checkpoint": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "4babd5fbf125ddeefc9921abc6b1c978f72e30a4c84be09087ea35c80f428257"
+          },
+          "history": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "4bb6da872aea0acc1ac7ac885aacaaf0fc29adecbf3862a2af752ef1dab1ae42"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 40,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 1084,
+            "value": 0.9525483304042179
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1084,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "G0": {
+        "model_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+        "predictions_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+        "predictions_sha256": "460cb4be9008ef44eebac8786b426a1c4e2413f540d7e781e222ed75fe76fdfd",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "a07b9c593d31caf43d86cb794ee2f3723c35781a82f04ac7888cd8b98bee515e",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": -0.8699532151222229
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/model.json",
+            "sha256": "f626537e32f9300c755926b987dec7093180d955c549c4eae160ceec43a25c8c"
+          },
+          "predictions_manifest": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+            "sha256": "7045ace027cc6f4bbf0aa2c5747807aeee3ab05a4f4315cfd7d86d9b7e89da90"
+          },
+          "per_constraint.csv": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/per_constraint.csv",
+            "sha256": "e5a557d64ac9bf8c6c581f5e76532dc1165eb77705fd3ccad7c7186f8b579384"
+          },
+          "historical_strata.csv": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/historical_strata.csv",
+            "sha256": "efd3974312f21c65670a0fb489b3adbee3a9f479226f667e423ff6b21c6363e1"
+          },
+          "config": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "65aeb6fd243317903c892a65a2ca466c7aa033bd48691499ac34efd19b15781a"
+          },
+          "checkpoint": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "567b570fe3457397bcab00c50240ac337b982d565febd0d27acf4dec3785c004"
+          },
+          "history": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "a07b9c593d31caf43d86cb794ee2f3723c35781a82f04ac7888cd8b98bee515e"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 40,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 1084,
+            "value": 0.9525483304042179
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1084,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "DFB": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline/predictions.parquet",
+        "predictions_sha256": "efb929df645a7f54e814b4dad3c6a2b1d5d930064d5b5e946d292b8db64a97cc",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline.json",
+            "sha256": "b922d2e530cf4683136b611a25e0ab3df6f47a42b48ce673e7bcf8c0fe082e41"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline/predictions.manifest.json",
+            "sha256": "05b5d8f09dfe89de0e71f87c3c23bac75448eaa94e6ecf14b6ca3581cb1ee44d"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline/per_constraint.csv",
+            "sha256": "39b47ea208fb2cdfca7f3d792f67fd3dfd7b59ccab00e2ff2e759a2fc71544ff"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-DeleteFocusBaseline/historical_strata.csv",
+            "sha256": "ebc45d1972d29fbd42004651fb241946499b499cb4eafa37f25f5c5270e59e11"
+          }
+        },
+        "fidelity": {
+          "precision": 0.3,
+          "recall": 0.3,
+          "f1": 0.3
+        },
+        "mean_additions": 0.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1094,
+            "numerator": 20,
+            "value": 0.018281535648994516
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1094,
+            "numerator": 1067,
+            "value": 0.9753199268738574
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 19,
+            "value": 0.95
+          },
+          "sir": {
+            "denominator": 27,
+            "numerator": 2,
+            "value": 0.07407407407407407
+          },
+          "srr": {
+            "denominator": 1047,
+            "numerator": 1,
+            "value": 0.0009551098376313276
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 18,
+            "value": 0.9
+          }
+        }
+      },
+      "AMB": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline/predictions.parquet",
+        "predictions_sha256": "2c92f2bc180ae2eb353865d30fee0eb955e615c472f12186143b45097934c11b",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline.json",
+            "sha256": "5258d7513962958497bdea569488c8a8d2b13fd08d387b98cc0582cfa4bd0482"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline/predictions.manifest.json",
+            "sha256": "0e6ca0c084a5e4f60da845e5b273f7e110aac6bc67e606e9cbafe25393f3188d"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline/per_constraint.csv",
+            "sha256": "b8f9f3b30e1b877815dd6993cae3194be51a30575fa5fe1df1a79aff5db8affa"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-AddMirrorBaseline/historical_strata.csv",
+            "sha256": "749ffaa98d22f072e9390a7c6480753cacc4459107da2d05b47d3adaa786ab49"
+          }
+        },
+        "fidelity": {
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.18181818181818182
+        },
+        "mean_additions": 0.1,
+        "mean_deletions": 0.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 2,
+            "value": 0.0017574692442882249
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 2,
+            "value": 0.1
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 2,
+            "value": 0.1
+          },
+          "local_satisfaction": {
+            "denominator": 1138,
+            "numerator": 1086,
+            "value": 0.9543057996485061
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 2,
+            "value": 0.1
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1084,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "CFM": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/predictions.parquet",
+        "predictions_sha256": "bb9a43e405afb6131e9b39a38d543aa211d26a7cd9ca7b3fc88f8163a594e5bb",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline.json",
+            "sha256": "19d1fadcf72278f96612c1dba8085eebcb4d0b3562cd2d3c6e452adb19deeb66"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/predictions.manifest.json",
+            "sha256": "a56cd6fd4cdb3cae37b51835f5c20382e05106922b26dea20a68244347463bba"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/per_constraint.csv",
+            "sha256": "bfc81b29934ded62edbbdccfcb75dd275dfb083039a1dcad3a66dd9c467099f8"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintFamilyMajorityBaseline/historical_strata.csv",
+            "sha256": "f82214128641c9d284f62c6dbb43966a7872dbf950873d03b3cd4ca7198ff65a"
+          }
+        },
+        "fidelity": {
+          "precision": 0.38095238095238093,
+          "recall": 0.4,
+          "f1": 0.3902439024390244
+        },
+        "mean_additions": 0.45,
+        "mean_deletions": 0.6,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 12,
+            "value": 0.6
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 12,
+            "value": 0.6
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1128,
+            "numerator": 19,
+            "value": 0.016843971631205674
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 21,
+            "value": 1.05
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 2,
+            "value": 0.1
+          },
+          "local_satisfaction": {
+            "denominator": 1128,
+            "numerator": 1093,
+            "value": 0.9689716312056738
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 12,
+            "value": 0.6
+          },
+          "sir": {
+            "denominator": 34,
+            "numerator": 7,
+            "value": 0.20588235294117646
+          },
+          "srr": {
+            "denominator": 1074,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 10,
+            "value": 0.5
+          }
+        }
+      },
+      "CDM": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/predictions.parquet",
+        "predictions_sha256": "e5a40ca1f843dc8d4cf58d04045e2d2c1ebbf0aa972aed43ae57081d4a3d456d",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c",
+        "row_identity_sha256": "e5476e2d4dd41b23fb8f64263b465680e6b7a76dd72c15f5766250fad6e1dafa",
+        "row_count": 20,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline.json",
+            "sha256": "975feb134740fc9def6b1e9e39bfd9e17767e4f0e952b0d225322623ecab3edc"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/predictions.manifest.json",
+            "sha256": "378544478e63fc102a69845e2707898b3872a78f0d9f535f8e1bcc72df355e3c"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/per_constraint.csv",
+            "sha256": "01c502195a81092557f0c1bda3474fd4e2388d5dcfd0ff2d9762ac793229bf1d"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/baseline-ConstraintDefinitionMajorityBaseline/historical_strata.csv",
+            "sha256": "4011d077733d4195ee67fb435ba5c2e3f44fa2fa9b2cbedeea088095a3873fcd"
+          }
+        },
+        "fidelity": {
+          "precision": 0.45,
+          "recall": 0.45,
+          "f1": 0.45
+        },
+        "mean_additions": 0.15,
+        "mean_deletions": 0.85,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 20,
+            "numerator": 16,
+            "value": 0.8
+          },
+          "deletes_base_action_rate": {
+            "denominator": 20,
+            "numerator": 16,
+            "value": 0.8
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1098,
+            "numerator": 19,
+            "value": 0.017304189435336976
+          },
+          "disruption": {
+            "denominator": 20,
+            "numerator": 20,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 20,
+            "numerator": 4,
+            "value": 0.2
+          },
+          "local_satisfaction": {
+            "denominator": 1098,
+            "numerator": 1070,
+            "value": 0.9744990892531876
+          },
+          "pfr": {
+            "denominator": 20,
+            "numerator": 19,
+            "value": 0.95
+          },
+          "sir": {
+            "denominator": 27,
+            "numerator": 1,
+            "value": 0.037037037037037035
+          },
+          "srr": {
+            "denominator": 1051,
+            "numerator": 1,
+            "value": 0.0009514747859181732
+          },
+          "vacuous_improvement": {
+            "denominator": 20,
+            "numerator": 14,
+            "value": 0.7
+          }
+        }
+      }
+    },
+    "test_verified": {
+      "B0": {
+        "model_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "predictions_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "predictions_sha256": "0d9ba2f910f31140d8e2aebedf9c85c755a289533ed4e7c9248760e0b622207f",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "4674ca244b860e80d5fddbcf179bf5f97fc61c46dfc1b2aab4fec3b8d0a3fb6f",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 7.390625
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+            "sha256": "be6e35cd28405f35da5e91ff85bb71750c1b35d552591368bf25c7e43011bc54"
+          },
+          "predictions_manifest": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+            "sha256": "5ae1d4500d77765ea8fb9937fc42d010e2151372aa6c2bf272a541ac4a5c529c"
+          },
+          "per_constraint.csv": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+            "sha256": "a7f7bd6ee9d6feb4680c8e74b950009a050371c5325096cefc61663b651339f9"
+          },
+          "historical_strata.csv": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv",
+            "sha256": "9f5d70be1bffa449ddfb78b6e025d4d10afb7c90a8443f3fce4246dd48988fbc"
+          },
+          "config": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "0751569d3aa33ca1d5a95184114f5e5f6502ec03d69365ae3b6755e1244facf9"
+          },
+          "checkpoint": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "f3ea484671117d38311f637e6fd077b88219dcdb8d14f62aff02ddac26f9cff3"
+          },
+          "history": {
+            "path": "models/b0_eswc_reproduction__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "4674ca244b860e80d5fddbcf179bf5f97fc61c46dfc1b2aab4fec3b8d0a3fb6f"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 60,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 1330,
+            "value": 0.9399293286219081
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 55,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1330,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "A1": {
+        "model_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "predictions_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "predictions_sha256": "2dc6cf24e99453c2f99996a45a655c4a9405699911c762518204445c0052a745",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "45e8057655d052068c02022711c19b78fa6307c55f1bdb997308b5e996aedc8e",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 7.53125
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+            "sha256": "8c9591c4e89a067edb3745442673ad452257bbc21a6d4420551ae182c5ddaf24"
+          },
+          "predictions_manifest": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+            "sha256": "6e4a90d590032cab42dbd84e1127788e02f70151f94d3607527191c1c3b9de7f"
+          },
+          "per_constraint.csv": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+            "sha256": "a7f7bd6ee9d6feb4680c8e74b950009a050371c5325096cefc61663b651339f9"
+          },
+          "historical_strata.csv": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv",
+            "sha256": "9f5d70be1bffa449ddfb78b6e025d4d10afb7c90a8443f3fce4246dd48988fbc"
+          },
+          "config": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "40cb594a83d72940ed015951132db6b7d0ddc77c4b958a1028842b0492ae3941"
+          },
+          "checkpoint": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "67c0f054db93ad601acf5d2ee2da7a48baeac4a5734502eecb288871b42a4d11"
+          },
+          "history": {
+            "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "45e8057655d052068c02022711c19b78fa6307c55f1bdb997308b5e996aedc8e"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 60,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 1330,
+            "value": 0.9399293286219081
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 55,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1330,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "M1C": {
+        "model_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "predictions_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "predictions_sha256": "1fe9e58344b4ee948fbe02ea31bb972c28977a1131cb930ee763521edbd9d4c4",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "f39d6bbba9fabae3a53419cdd1bf9897869625f9efad0027e69608a02d7cb37a",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 8.4375
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+            "sha256": "ae4cea9397fd54cb6cf7e85ab11b9c77dc5444bcf4e5495192cb2811ac9c4074"
+          },
+          "predictions_manifest": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+            "sha256": "c12492e128d974db4736590d37089a4a1a439bfce87ebc3c9862a329eb72f272"
+          },
+          "per_constraint.csv": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+            "sha256": "11a6f6fdf86fb9b09568c9a4e924c62befdeec0a00848b8c00d173bf1d33f63e"
+          },
+          "historical_strata.csv": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv",
+            "sha256": "f5a021b0c240b1506b3af430ea6e9b0f0bb52048e0d21b7ee06352c59544b53d"
+          },
+          "config": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "bc890b1055128af39c54613dd791d16c57b2d07e98f17eec6ffffb7fee5e1683"
+          },
+          "checkpoint": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "46bf5dd7a394b9018ddc33e8764ca8c8ac10e7d51e9813a28c53432475a4912d"
+          },
+          "history": {
+            "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "f39d6bbba9fabae3a53419cdd1bf9897869625f9efad0027e69608a02d7cb37a"
+          }
+        },
+        "fidelity": {
+          "precision": 0.36666666666666664,
+          "recall": 0.3055555555555556,
+          "f1": 0.3333333333333333
+        },
+        "mean_additions": 0.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1339,
+            "numerator": 30,
+            "value": 0.022404779686333084
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1339,
+            "numerator": 1295,
+            "value": 0.9671396564600448
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 29,
+            "value": 0.9666666666666667
+          },
+          "sir": {
+            "denominator": 44,
+            "numerator": 2,
+            "value": 0.045454545454545456
+          },
+          "srr": {
+            "denominator": 1265,
+            "numerator": 1,
+            "value": 0.0007905138339920949
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 28,
+            "value": 0.9333333333333333
+          }
+        }
+      },
+      "M1D": {
+        "model_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "predictions_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "predictions_sha256": "2dc6cf24e99453c2f99996a45a655c4a9405699911c762518204445c0052a745",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "4bb6da872aea0acc1ac7ac885aacaaf0fc29adecbf3862a2af752ef1dab1ae42",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": 8.5
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+            "sha256": "df13e8a14319c40e63aa84e732cc473e4303f55ecfd5571afec973f056885a09"
+          },
+          "predictions_manifest": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+            "sha256": "526a1022608ee1df7be3a283f4be70a2687622d1a3a2e7368d3c0dccfe9568d1"
+          },
+          "per_constraint.csv": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+            "sha256": "a7f7bd6ee9d6feb4680c8e74b950009a050371c5325096cefc61663b651339f9"
+          },
+          "historical_strata.csv": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv",
+            "sha256": "9f5d70be1bffa449ddfb78b6e025d4d10afb7c90a8443f3fce4246dd48988fbc"
+          },
+          "config": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "31845b015b677325fa27172a14b01aeed85fa7039bb76923c7780366000cd1ff"
+          },
+          "checkpoint": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "4babd5fbf125ddeefc9921abc6b1c978f72e30a4c84be09087ea35c80f428257"
+          },
+          "history": {
+            "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "4bb6da872aea0acc1ac7ac885aacaaf0fc29adecbf3862a2af752ef1dab1ae42"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 60,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 1330,
+            "value": 0.9399293286219081
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 55,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1330,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "G0": {
+        "model_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+        "predictions_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
+        "predictions_sha256": "02d90dd08a8b6abdcc124ebe93e084d47d3ca339975b793726cf4a78a0cba118",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": true,
+        "training": {
+          "history_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+          "history_sha256": "a07b9c593d31caf43d86cb794ee2f3723c35781a82f04ac7888cd8b98bee515e",
+          "epochs_run": 1,
+          "best_epoch": 1,
+          "best_validation_loss": -0.8699532151222229
+        },
+        "bound_artifacts": {
+          "model": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/model.json",
+            "sha256": "6b20d196ca64c85f92f9a60906ddd9a6f803c8d914bb9472c624fbca33a701bf"
+          },
+          "predictions_manifest": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/predictions.manifest.json",
+            "sha256": "61b8bbca1cba3e5896e7b617db259fb66bc19a951b25e7e440c777a72796065d"
+          },
+          "per_constraint.csv": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/per_constraint.csv",
+            "sha256": "a7f7bd6ee9d6feb4680c8e74b950009a050371c5325096cefc61663b651339f9"
+          },
+          "historical_strata.csv": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/splits/test_verified/historical_strata.csv",
+            "sha256": "9f5d70be1bffa449ddfb78b6e025d4d10afb7c90a8443f3fce4246dd48988fbc"
+          },
+          "config": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json",
+            "sha256": "65aeb6fd243317903c892a65a2ca466c7aa033bd48691499ac34efd19b15781a"
+          },
+          "checkpoint": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+            "sha256": "567b570fe3457397bcab00c50240ac337b982d565febd0d27acf4dec3785c004"
+          },
+          "history": {
+            "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/training_history.json",
+            "sha256": "a07b9c593d31caf43d86cb794ee2f3723c35781a82f04ac7888cd8b98bee515e"
+          }
+        },
+        "fidelity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "mean_additions": 1.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 60,
+            "value": 2.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 1330,
+            "value": 0.9399293286219081
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "sir": {
+            "denominator": 55,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1330,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "DFB": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/predictions.parquet",
+        "predictions_sha256": "f3c71683954a1ef41d9d3c8c94d9f8689a4089e7205f3380469ae4222061f08c",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline.json",
+            "sha256": "f94ec6fbe18233789e0909acdf65517b4a4e7cc54d5978b0f3223866df2375bf"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/predictions.manifest.json",
+            "sha256": "9ed56d89763926399f1a92f3246b616992812c3fdc31b641cf26f5d6d6ce42af"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/per_constraint.csv",
+            "sha256": "11a6f6fdf86fb9b09568c9a4e924c62befdeec0a00848b8c00d173bf1d33f63e"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-DeleteFocusBaseline/historical_strata.csv",
+            "sha256": "f5a021b0c240b1506b3af430ea6e9b0f0bb52048e0d21b7ee06352c59544b53d"
+          }
+        },
+        "fidelity": {
+          "precision": 0.36666666666666664,
+          "recall": 0.3055555555555556,
+          "f1": 0.3333333333333333
+        },
+        "mean_additions": 0.0,
+        "mean_deletions": 1.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1339,
+            "numerator": 30,
+            "value": 0.022404779686333084
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "local_satisfaction": {
+            "denominator": 1339,
+            "numerator": 1295,
+            "value": 0.9671396564600448
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 29,
+            "value": 0.9666666666666667
+          },
+          "sir": {
+            "denominator": 44,
+            "numerator": 2,
+            "value": 0.045454545454545456
+          },
+          "srr": {
+            "denominator": 1265,
+            "numerator": 1,
+            "value": 0.0007905138339920949
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 28,
+            "value": 0.9333333333333333
+          }
+        }
+      },
+      "AMB": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/predictions.parquet",
+        "predictions_sha256": "d969a2d0f2ffeef1feb29d6ec70c767ca577c4a766caf47fab94697418e292ce",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline.json",
+            "sha256": "2e736024b5ad0c3732edd05c12ea8023e620f073dca916b76751800e875933b0"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/predictions.manifest.json",
+            "sha256": "798b79bbf84937ac2c4e51767b460697ced6912a0fed447477ba52671250eeea"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/per_constraint.csv",
+            "sha256": "95c0bfe566d5994539d245afbe4d6860832248e315b848e6d350026781c5d2a0"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-AddMirrorBaseline/historical_strata.csv",
+            "sha256": "95102ceb9e28e5ed3866aa49ed4f4f90099d9cadde2e69fd75d0809103223abc"
+          }
+        },
+        "fidelity": {
+          "precision": 0.5,
+          "recall": 0.05555555555555555,
+          "f1": 0.09999999999999999
+        },
+        "mean_additions": 0.13333333333333333,
+        "mean_deletions": 0.0,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 4,
+            "value": 0.0028268551236749115
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 4,
+            "value": 0.13333333333333333
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 4,
+            "value": 0.13333333333333333
+          },
+          "local_satisfaction": {
+            "denominator": 1415,
+            "numerator": 1334,
+            "value": 0.942756183745583
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 4,
+            "value": 0.13333333333333333
+          },
+          "sir": {
+            "denominator": 55,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "srr": {
+            "denominator": 1330,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "CFM": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/predictions.parquet",
+        "predictions_sha256": "f02b35ec65a297a3eeb93382d77cb47285b53d59e1d02960adf800ee58ddc8ae",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline.json",
+            "sha256": "813efbe0918787f64e47106fbf03f637bf68e69577d7d785178103ac1adc2e55"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/predictions.manifest.json",
+            "sha256": "a38c65076bf694b838c613df6b0b6ff9cd5614e11a47baa878d9c692979e0349"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/per_constraint.csv",
+            "sha256": "0e6a61397b60c112977b2928a8322522fba76a74be9244dc251627cfab196726"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintFamilyMajorityBaseline/historical_strata.csv",
+            "sha256": "562af4220469f9039017c97fe8812534616a8a070193c13147c975eb768edbff"
+          }
+        },
+        "fidelity": {
+          "precision": 0.34375,
+          "recall": 0.3055555555555556,
+          "f1": 0.3235294117647059
+        },
+        "mean_additions": 0.5333333333333333,
+        "mean_deletions": 0.5333333333333333,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 16,
+            "value": 0.5333333333333333
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 16,
+            "value": 0.5333333333333333
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1395,
+            "numerator": 23,
+            "value": 0.016487455197132617
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 32,
+            "value": 1.0666666666666667
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 3,
+            "value": 0.1
+          },
+          "local_satisfaction": {
+            "denominator": 1395,
+            "numerator": 1338,
+            "value": 0.9591397849462365
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 16,
+            "value": 0.5333333333333333
+          },
+          "sir": {
+            "denominator": 51,
+            "numerator": 9,
+            "value": 0.17647058823529413
+          },
+          "srr": {
+            "denominator": 1315,
+            "numerator": 2,
+            "value": 0.001520912547528517
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 13,
+            "value": 0.43333333333333335
+          }
+        }
+      },
+      "CDM": {
+        "model_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline.json",
+        "predictions_path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/predictions.parquet",
+        "predictions_sha256": "a747e60dda4b81d1813afb9e08ba60639e77be9c984b17af9332876a94584562",
+        "dataset_variant": "cuda_smoke_20260917_minocc100",
+        "dataset_sha256": "b7d45ed1b3442ee53ebe71068ab1ec1f17c378a7291c346800233a9e4cb44bb9",
+        "row_identity_sha256": "b6f66dfc3ba31db0eb5e9ddc6a312e9d19df6a017749b688b5ba8309be315cd6",
+        "row_count": 30,
+        "hierarchy_content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+        "graph_checksums_verified": false,
+        "training": null,
+        "bound_artifacts": {
+          "model": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline.json",
+            "sha256": "cfd28100105ced06e2123df6dd07eebfdf87ebd22456fe7154acf9a15bb125fe"
+          },
+          "predictions_manifest": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/predictions.manifest.json",
+            "sha256": "c5b98e9616e6fd8d009e091f93525983db2833262412e525bb4a09688fcfca5f"
+          },
+          "per_constraint.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/per_constraint.csv",
+            "sha256": "daac344e15b01119d8c7e14209bd699348aa353dfd3cfe907a65f6223995d909"
+          },
+          "historical_strata.csv": {
+            "path": "models/baselines/cuda_smoke_20260917_minocc100/parquet/splits/test_verified/baseline-ConstraintDefinitionMajorityBaseline/historical_strata.csv",
+            "sha256": "e0cb803c76683703dd816216a7fe7622cdff60bfcd3d6e5138624f6fbb6cf825"
+          }
+        },
+        "fidelity": {
+          "precision": 0.4,
+          "recall": 0.3333333333333333,
+          "f1": 0.3636363636363636
+        },
+        "mean_additions": 0.16666666666666666,
+        "mean_deletions": 0.8333333333333334,
+        "paper_metrics": {
+          "base_deletion_rate": {
+            "denominator": 30,
+            "numerator": 23,
+            "value": 0.7666666666666667
+          },
+          "deletes_base_action_rate": {
+            "denominator": 30,
+            "numerator": 23,
+            "value": 0.7666666666666667
+          },
+          "delta_local_satisfaction": {
+            "denominator": 1355,
+            "numerator": 30,
+            "value": 0.02214022140221402
+          },
+          "disruption": {
+            "denominator": 30,
+            "numerator": 30,
+            "value": 1.0
+          },
+          "eppf": {
+            "denominator": 30,
+            "numerator": 7,
+            "value": 0.23333333333333334
+          },
+          "local_satisfaction": {
+            "denominator": 1355,
+            "numerator": 1311,
+            "value": 0.9675276752767528
+          },
+          "pfr": {
+            "denominator": 30,
+            "numerator": 29,
+            "value": 0.9666666666666667
+          },
+          "sir": {
+            "denominator": 44,
+            "numerator": 2,
+            "value": 0.045454545454545456
+          },
+          "srr": {
+            "denominator": 1281,
+            "numerator": 1,
+            "value": 0.00078064012490242
+          },
+          "vacuous_improvement": {
+            "denominator": 30,
+            "numerator": 21,
+            "value": 0.7
+          }
+        }
+      }
+    }
+  },
+  "core_acceptance": {
+    "train": {
+      "counts": {
+        "rows": 256,
+        "valid_rows": 256,
+        "failed_rows": 0,
+        "primary_recomputed": 256,
+        "primary_pre_checkable": 256,
+        "primary_pre_violated": 256,
+        "primary_post_checkable": 256,
+        "primary_post_satisfied": 256,
+        "edit_fully_applicable": 256,
+        "complete_operations": 256,
+        "v1_all_slots_legal": 256,
+        "v1_exact_historical_grounding": 256,
+        "stored_labels_consistent": 256,
+        "stored_core_membership_consistent": 256
+      },
+      "failure_examples": []
+    },
+    "val": {
+      "counts": {
+        "rows": 64,
+        "valid_rows": 64,
+        "failed_rows": 0,
+        "primary_recomputed": 64,
+        "primary_pre_checkable": 64,
+        "primary_pre_violated": 64,
+        "primary_post_checkable": 64,
+        "primary_post_satisfied": 64,
+        "edit_fully_applicable": 64,
+        "complete_operations": 64,
+        "v1_all_slots_legal": 64,
+        "v1_exact_historical_grounding": 64,
+        "stored_labels_consistent": 64,
+        "stored_core_membership_consistent": 64
+      },
+      "failure_examples": []
+    },
+    "test": {
+      "counts": {
+        "rows": 20,
+        "valid_rows": 20,
+        "failed_rows": 0,
+        "primary_recomputed": 20,
+        "primary_pre_checkable": 20,
+        "primary_pre_violated": 20,
+        "primary_post_checkable": 20,
+        "primary_post_satisfied": 20,
+        "edit_fully_applicable": 20,
+        "complete_operations": 20,
+        "v1_all_slots_legal": 20,
+        "v1_exact_historical_grounding": 20,
+        "stored_labels_consistent": 20,
+        "stored_core_membership_consistent": 20
+      },
+      "failure_examples": []
+    }
+  },
+  "sidecars": {
+    "A1": {
+      "h2_status": "partial",
+      "h2_unsupported": {
+        "post_gold_factor_semantics": "evaluation-safe compact forward omits post-gold logits because test gold edits may be absent from the train/validation compact target vocabulary"
+      },
+      "oracle_support": 20,
+      "bound_artifacts": {
+        "h2": {
+          "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/h2/h2_report.json",
+          "sha256": "a35857c86e7d8c8a46c3d6e326fc588e50184ed53976f5186ba3bad0007c614f"
+        },
+        "oracle": {
+          "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/oracle/oracle_summary.json",
+          "sha256": "4912895a84219578623c27859e6dcf8aedabb6a40349091204ed0ee1524486e0"
+        }
+      }
+    },
+    "M1C": {
+      "h2_status": "partial",
+      "h2_unsupported": {
+        "post_gold_factor_semantics": "evaluation-safe compact forward omits post-gold logits because test gold edits may be absent from the train/validation compact target vocabulary"
+      },
+      "oracle_support": 20,
+      "bound_artifacts": {
+        "h2": {
+          "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/h2/h2_report.json",
+          "sha256": "f19a001becc555dc4768de517ebd06af6ce0b07a75a9c1e7d2d4c4d812abe515"
+        },
+        "oracle": {
+          "path": "models/m1c_safe_factor_chooser_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/oracle/oracle_summary.json",
+          "sha256": "44d26a099849a6e13b7434bf652976156c95b8be9ed035fbf1f293bba5df1fa5"
+        }
+      }
+    },
+    "M1D": {
+      "h2_status": "partial",
+      "h2_unsupported": {
+        "post_gold_factor_semantics": "evaluation-safe compact forward omits post-gold logits because test gold edits may be absent from the train/validation compact target vocabulary"
+      },
+      "oracle_support": 20,
+      "bound_artifacts": {
+        "h2": {
+          "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/h2/h2_report.json",
+          "sha256": "71cfc82ede3b6f499f764149bd99f3882ffb79e2c575c3c30cb20ef98cccfe69"
+        },
+        "oracle": {
+          "path": "models/m1d_safe_factor_direct_compact_grouped__cuda_smoke_20260917_minocc100__node_id/evaluations/oracle/oracle_summary.json",
+          "sha256": "d58c743d773b99f074a6b6bfe391f54853724cdf569d21bf7ac6cf3fb6fbcbba"
+        }
+      }
+    }
+  },
+  "candidate_membership": {
+    "candidate_protocol": {
+      "include_gold": false,
+      "source": "heuristic_plus_proposal_topk",
+      "topk_proposal_candidates_used": true
+    },
+    "config": {
+      "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/config.json",
+      "sha256": "65aeb6fd243317903c892a65a2ca466c7aa033bd48691499ac34efd19b15781a"
+    },
+    "dataset_variant": "cuda_smoke_20260917_minocc100",
+    "hierarchy": {
+      "cache_schema_version": 2,
+      "content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+      "cutoff": "2018-07-01T00:00:00Z",
+      "parser_version": 2,
+      "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/static/wikidata-p279-2018-07-01.v2.json",
+      "schema_version": 2,
+      "sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4"
+    },
+    "inference": "A prediction absent from the reconstructed gold-excluded candidate set cannot be certified as an output of that candidate protocol.",
+    "mean_candidate_count": 80.0,
+    "membership_count": 20,
+    "membership_rate": 1.0,
+    "missing_examples": [],
+    "predictions": {
+      "manifest_path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.manifest.json",
+      "manifest_sha256": "7045ace027cc6f4bbf0aa2c5747807aeee3ab05a4f4315cfd7d86d9b7e89da90",
+      "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+      "sha256": "460cb4be9008ef44eebac8786b426a1c4e2413f540d7e781e222ed75fe76fdfd"
+    },
+    "proposal": {
+      "checkpoint": {
+        "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/checkpoint.pth",
+        "sha256": "67c0f054db93ad601acf5d2ee2da7a48baeac4a5734502eecb288871b42a4d11"
+      },
+      "config": {
+        "path": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id/config.json",
+        "sha256": "40cb594a83d72940ed015951132db6b7d0ddc77c4b958a1028842b0492ae3941"
+      },
+      "run_directory": "models/a1_factorized_imitation_compact_grouped__cuda_smoke_20260917_minocc100__node_id"
+    },
+    "row_count": 20,
+    "run_directory": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+    "schema_version": 3,
+    "semantic_contracts": {
+      "candidate_action_space_version": 2,
+      "candidate_objective_version": 2,
+      "effective_hierarchy_policy_version": 1,
+      "hierarchy_cache_schema_version": 2,
+      "hierarchy_parser_version": 2,
+      "hierarchy_schema_version": 2,
+      "identity_representation_version": 2,
+      "neural_action_encoding_version": 2,
+      "output_grounding_version": 1
+    },
+    "status": "ok",
+    "validator_semantics_version": 4
+  },
+  "deletion_diagnostic": {
+    "constraint_type_support": {
+      "conflictWith": 4,
+      "distinct": 5,
+      "inverse": 1,
+      "itemRequiresStatement": 3,
+      "oneOf": 1,
+      "single": 2,
+      "symmetric": 1,
+      "type": 1,
+      "valueRequiresStatement": 1,
+      "valueType": 1
+    },
+    "dataset_variant": "cuda_smoke_20260917_minocc100",
+    "encoding": "node_id",
+    "g0_run_directory": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id",
+    "hierarchy": {
+      "cache_schema_version": 2,
+      "content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+      "cutoff": "2018-07-01T00:00:00Z",
+      "parser_version": 2,
+      "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/static/wikidata-p279-2018-07-01.v2.json",
+      "schema_version": 2,
+      "sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4"
+    },
+    "min_occurrence": 100,
+    "overall": {
+      "dfb_paper_metrics": {
+        "base_deletion_rate": {
+          "denominator": 20,
+          "numerator": 20,
+          "value": 1.0
+        },
+        "deletes_base_action_rate": {
+          "denominator": 20,
+          "numerator": 20,
+          "value": 1.0
+        },
+        "delta_local_satisfaction": {
+          "denominator": 1094,
+          "numerator": 20,
+          "value": 0.018281535648994516
+        },
+        "disruption": {
+          "denominator": 20,
+          "numerator": 20,
+          "value": 1.0
+        },
+        "eppf": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "local_satisfaction": {
+          "denominator": 1094,
+          "numerator": 1067,
+          "value": 0.9753199268738574
+        },
+        "pfr": {
+          "denominator": 20,
+          "numerator": 19,
+          "value": 0.95
+        },
+        "sir": {
+          "denominator": 27,
+          "numerator": 2,
+          "value": 0.07407407407407407
+        },
+        "srr": {
+          "denominator": 1047,
+          "numerator": 1,
+          "value": 0.0009551098376313276
+        },
+        "vacuous_improvement": {
+          "denominator": 20,
+          "numerator": 18,
+          "value": 0.9
+        }
+      },
+      "g0_paper_metrics": {
+        "base_deletion_rate": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "deletes_base_action_rate": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "delta_local_satisfaction": {
+          "denominator": 1138,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "disruption": {
+          "denominator": 20,
+          "numerator": 40,
+          "value": 2.0
+        },
+        "eppf": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "local_satisfaction": {
+          "denominator": 1138,
+          "numerator": 1084,
+          "value": 0.9525483304042179
+        },
+        "pfr": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "sir": {
+          "denominator": 34,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "srr": {
+          "denominator": 1084,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "vacuous_improvement": {
+          "denominator": 20,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "metric_equivalent_rate": 0.0,
+      "prediction_exact_match_rate": 0.0,
+      "resolved_operation_equivalent_rate": 0.0,
+      "support": 20
+    },
+    "predictions": {
+      "path": "models/g0_globalfix_reference_v2__cuda_smoke_20260917_minocc100__node_id/evaluations/predictions.parquet",
+      "row_count": 20,
+      "sha256": "460cb4be9008ef44eebac8786b426a1c4e2413f540d7e781e222ed75fe76fdfd"
+    },
+    "schema_version": 3,
+    "semantic_contracts": {
+      "candidate_action_space_version": 2,
+      "candidate_objective_version": 2,
+      "effective_hierarchy_policy_version": 1,
+      "hierarchy_cache_schema_version": 2,
+      "hierarchy_parser_version": 2,
+      "hierarchy_schema_version": 2,
+      "identity_representation_version": 2,
+      "neural_action_encoding_version": 2,
+      "output_grounding_version": 1
+    },
+    "validator_semantics_version": 4
+  },
+  "label_audit": {
+    "hierarchy": {
+      "cache_schema_version": 2,
+      "content_sha256": "736b6176df16b3defe9b0fdb1b9d015f5b34ded6af00dd2e2edb05d1d1f16334",
+      "cutoff": "2018-07-01T00:00:00Z",
+      "parser_version": 2,
+      "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/static/wikidata-p279-2018-07-01.v2.json",
+      "schema_version": 2,
+      "sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4"
+    },
+    "identity_contract": {
+      "evidence_policy": "bounded closed world on supplied role fact maps and explicit witness subjects",
+      "grounding_version": 1,
+      "hierarchy_sha256": "2c331f662799715d5a2fda042061fa88c0922801c5dfa29601c029244ce1b1f4",
+      "input_features": 98873,
+      "input_vocabulary_sha256": "1bbc8cd77ba01a215e68594ffabc0e20e700d53cc27d55414d6c9fb28e8e242b",
+      "output_vocabulary_sha256": "bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2",
+      "padding_and_absent_operation": 0,
+      "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+      "representation_version": 2,
+      "semantic_interner_sha256": "196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca",
+      "semantic_sources_sha256": "c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563",
+      "semantic_terms": 8161872,
+      "source_rows_interned": 1910794,
+      "unexpressible_historical_output_component": -1,
+      "unknown_input_feature": 98872,
+      "validator_profile": "validator_v4_bounded",
+      "validator_semantics_version": 4,
+      "vocabulary_fit_primary_manifest_sha256": "b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d"
+    },
+    "label_manifest": {
+      "path": "data/interim/cuda_smoke_20260917_minocc100/label_manifest.json",
+      "sha256": "06988b4b39c5b44692438a97b375d16824f539b2ea9761160af772568fd3f786"
+    },
+    "labeled_directory": "data/interim/cuda_smoke_20260917_minocc100",
+    "mismatch_count": 0,
+    "mode": "read_only",
+    "schema_version": 2,
+    "semantic_contracts": {
+      "candidate_action_space_version": 2,
+      "candidate_objective_version": 2,
+      "effective_hierarchy_policy_version": 1,
+      "hierarchy_cache_schema_version": 2,
+      "hierarchy_parser_version": 2,
+      "hierarchy_schema_version": 2,
+      "identity_representation_version": 2,
+      "neural_action_encoding_version": 2,
+      "output_grounding_version": 1
+    },
+    "splits": {
+      "test": {
+        "by_constraint_family": {
+          "conflictWith": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 441,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 4
+          },
+          "distinct": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 291,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 5
+          },
+          "inverse": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 38,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "itemRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 52,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 3
+          },
+          "oneOf": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 54,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "single": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 118,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 2
+          },
+          "symmetric": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 178,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "type": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 98,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "valueRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 27,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "valueType": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 57,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          }
+        },
+        "overall": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 1354,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 20
+        },
+        "path": "data/interim/cuda_smoke_20260917_minocc100/df_test.parquet",
+        "sha256": "bf32dfb90723985a7d45ebde999f3571f5ddd8a27981c1277a32e3b35c98114c"
+      },
+      "train": {
+        "by_constraint_family": {
+          "conflictWith": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 2942,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 32
+          },
+          "distinct": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 3923,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 80
+          },
+          "inverse": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 1135,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 29
+          },
+          "itemRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 423,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 25
+          },
+          "oneOf": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 46,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 2
+          },
+          "single": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 1504,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 27
+          },
+          "symmetric": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 197,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 5
+          },
+          "type": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 1006,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 26
+          },
+          "valueRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 620,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 14
+          },
+          "valueType": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 1634,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 16
+          }
+        },
+        "overall": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 13430,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 256
+        },
+        "path": "data/interim/cuda_smoke_20260917_minocc100/df_train.parquet",
+        "sha256": "72dfad9a13dcc1859428816884bc5ab266e2b4cd1462891b155993cf72a66c2f"
+      },
+      "val": {
+        "by_constraint_family": {
+          "conflictWith": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 315,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 7
+          },
+          "distinct": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 965,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 21
+          },
+          "inverse": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 121,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 5
+          },
+          "itemRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 182,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 6
+          },
+          "oneOf": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 60,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 1
+          },
+          "single": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 185,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 4
+          },
+          "symmetric": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 115,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 2
+          },
+          "type": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 169,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 7
+          },
+          "valueRequiresStatement": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 270,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 6
+          },
+          "valueType": {
+            "factor_checkable_post_gold_drift": 0,
+            "factor_checkable_pre_drift": 0,
+            "factor_positions": 340,
+            "factor_satisfied_post_gold_drift": 0,
+            "factor_satisfied_pre_drift": 0,
+            "length_mismatches": 0,
+            "rows": 5
+          }
+        },
+        "overall": {
+          "factor_checkable_post_gold_drift": 0,
+          "factor_checkable_pre_drift": 0,
+          "factor_positions": 2722,
+          "factor_satisfied_post_gold_drift": 0,
+          "factor_satisfied_pre_drift": 0,
+          "length_mismatches": 0,
+          "rows": 64
+        },
+        "path": "data/interim/cuda_smoke_20260917_minocc100/df_val.parquet",
+        "sha256": "67d18a76183c456d6bd03888b1c783df250c37a8055196d166aad7d6e52bd1fd"
+      }
+    },
+    "validator_semantics_version": 4
+  },
+  "status": "passed"
+}

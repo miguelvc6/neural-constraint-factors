@@ -1,0 +1,420 @@
+{
+  "split_provenance": {
+    "actual_dataset": "df_val.parquet",
+    "requested_artifact_context_split": "val",
+    "recorded_top_level_split": "test",
+    "recorded_dataset_split": "test",
+    "pfr": {
+      "value": 1.0,
+      "numerator": 1,
+      "denominator": 1
+    },
+    "micro_f1": 1.0,
+    "correct_split_replay_error": "Prediction dataset identity does not match the requested evaluation dataset.",
+    "default_test_replay_preserves_slots": true,
+    "proper_val_artifact_default_replay_error": "Prediction dataset identity does not match the requested evaluation dataset."
+  },
+  "registry_drift": {
+    "expected_registry_sha256": "bf4d514bfbc3ed4a2a1cab8cb506dfd763a0b60006323879e1f8b066945400ed",
+    "actual_changed_registry_sha256": "749709b3d7ed09b2a7175609dec0a37ddf32342947423ccb093cf9bf32200de4",
+    "expected_definition": "P7 inverse property P8",
+    "changed_definition": "P7 inverse property P7",
+    "same_raw_candidate": [
+      12,
+      2,
+      10,
+      0,
+      0,
+      0
+    ],
+    "original_pfr": {
+      "value": 1.0,
+      "numerator": 1,
+      "denominator": 1
+    },
+    "changed_pfr": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 1
+    },
+    "original_primary_post": [
+      1
+    ],
+    "changed_primary_post": [
+      0
+    ],
+    "changed_manifest_still_claims_expected_registry": true,
+    "changed_manifest_matches_original_identity_contract": true
+  },
+  "independent_evaluation_checks": [
+    {
+      "case": "historical_reverse",
+      "slots": [
+        12,
+        2,
+        10,
+        0,
+        0,
+        0
+      ],
+      "outcome": "satisfied",
+      "pfr": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "del": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": true,
+        "grounding_statuses": [
+          "role",
+          "constant",
+          "role",
+          "absent",
+          "absent",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "noop",
+      "slots": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outcome": "violated",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "absent",
+          "absent",
+          "absent",
+          "absent",
+          "absent",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "delete_base",
+      "slots": [
+        0,
+        0,
+        0,
+        10,
+        11,
+        12
+      ],
+      "outcome": "satisfied",
+      "pfr": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "removed",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "absent",
+          "absent",
+          "absent",
+          "role",
+          "role",
+          "role"
+        ]
+      }
+    },
+    {
+      "case": "partial_base_deletion",
+      "slots": [
+        0,
+        0,
+        0,
+        10,
+        11,
+        0
+      ],
+      "outcome": "unknown",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "unknown",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 1,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "absent",
+          "absent",
+          "absent",
+          "role",
+          "role",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "missing_role",
+      "slots": [
+        13,
+        2,
+        10,
+        0,
+        0,
+        0
+      ],
+      "outcome": "unknown",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 1,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "missing_role",
+          "constant",
+          "role",
+          "absent",
+          "absent",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "input_UNK_is_not_output_identity",
+      "slots": [
+        20,
+        20,
+        20,
+        0,
+        0,
+        0
+      ],
+      "outcome": "unknown",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 1,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "illegal_class",
+          "illegal_class",
+          "illegal_class",
+          "absent",
+          "absent",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "wrong_inverse_property",
+      "slots": [
+        12,
+        1,
+        10,
+        0,
+        0,
+        0
+      ],
+      "outcome": "violated",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "role",
+          "constant",
+          "role",
+          "absent",
+          "absent",
+          "absent"
+        ]
+      }
+    },
+    {
+      "case": "delete_then_reinsert_base",
+      "slots": [
+        10,
+        11,
+        12,
+        10,
+        11,
+        12
+      ],
+      "outcome": "violated",
+      "pfr": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "eppf": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "base_preservation_outcome": "preserved",
+      "fidelity": {
+        "actions": {
+          "add": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1
+          },
+          "del": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "malformed_operations": 0,
+        "ungrounded_operations": 0,
+        "exact_semantic_action": false,
+        "grounding_statuses": [
+          "role",
+          "role",
+          "role",
+          "role",
+          "role",
+          "role"
+        ]
+      }
+    }
+  ],
+  "role_constant_semantic_parity_passed": true
+}

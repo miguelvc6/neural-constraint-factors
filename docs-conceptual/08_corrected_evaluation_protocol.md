@@ -1,6 +1,6 @@
 # Evaluation Protocol
 
-The reported comparison uses one regenerated validator-v3 generation. All
+The corrected comparison uses one regenerated validator-v4 bounded generation. All
 factor-derived labels, factorized graph wiring, factor-dependent checkpoints,
 predictions, and metrics share the same fixed semantics and 1 July 2018 class
 hierarchy. Stored graph tensors are training metadata; evaluation reconstructs
@@ -10,14 +10,17 @@ symbolic states and metric events from benchmark rows.
 
 The learned comparison contains Direct--Passive GNN, Direct--Factor GNN,
 Candidate--C, Candidate--DP, and Candidate--SR, plus four symbolic/statistical
-baselines. All training uses seed 42 and all sampled training rows. Only
-validator-dependent losses are masked for `unknown` instances. The passive
-checkpoint is reused because its input payload is unchanged; every
-factor-dependent system is retrained.
+baselines. Training uses the entire verified, completely expressible core
+training split without further sampling. The current configuration template
+uses seed 42; the corrected empirical study and uncertainty reporting remain
+to be run. Only validator-dependent losses are masked for `unknown` instances.
+Every comparison, including the passive model, requires retraining because
+the corrected identity representation changes input topology.
 
-The rationale for full-population training and the historical-fix diagnostic
-strata is specified in
-[Validator-v3 evaluation and objective decisions](11_validator_v3_evaluation_and_objective_decisions.md).
+The authoritative cohort and decoder decisions are in the
+[bounded-validation decision record](../reports/bounded_validator_identity_and_dataset_decisions.md).
+The [semantic changes report](../reports/symbolic_validator_semantics_changes.md)
+records the subsequent corrections and their scope.
 
 ## Symbolic evidence
 
@@ -60,7 +63,14 @@ Every aggregate reports a value, numerator, and denominator.
 - Vacuous Improvement records positive common-support change accompanied by
   base deletion.
 
-Historical fidelity is always reported on the full test split. Symbolic repair
-metrics use the definitely checkable, pre-edit violated primary population,
-with historical fix/non-fix/uncheckable status retained only as diagnostic
-strata.
+Historical fidelity is reported on the complete core test split and on the
+broader verified held-out population, with expressible and unexpressible strata
+shown separately. Core membership requires a checkable primary violation before
+the historical edit, satisfaction afterward, and complete-edit expressibility.
+The broader verified population retains historically unexpressible rows.
+Predicted unknown outcomes remain in the fixed primary-repair denominator;
+predictions are never removed according to whether they succeed.
+
+Report results by constraint family and historical action, with base-preservation
+analyses. Complete-edit representability is a property of the decoder language;
+it does not establish learned accuracy or candidate proposal recall.

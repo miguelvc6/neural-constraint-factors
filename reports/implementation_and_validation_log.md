@@ -135,3 +135,247 @@ Both verification reports bind the dataset manifest and executed verifier; the g
 No implementation or dataset-generation blocker remains. Model training, corrected prediction experiments, uncertainty estimates, and empirical manuscript replacement were not authorized and were not started. The original repository remained read-only. Finite tests and full artifact consistency checks do not claim global Wikidata validity, complete historical Wikibase equivalence, or universal validator correctness.
 
 Final repository checks passed: `git diff --check`; compilation of all **31 changed/new Python files**; local links in the completion report and technical guide/index; byte equality of each report with its generation-local copy; current verifier fingerprints in both completed audit reports; and presence of exactly five identity configurations with no model checkpoints. The technical index links the completion report. All generation and verification processes were observed at successful terminal exit before completion was declared.
+
+
+## Validator-v4 and identity-v2 correction (16 September 2026)
+
+The author approved the audit recommendations and requested regenerated artifacts,
+full-population verification against the decision record, and executable tests.
+Ranks, qualifiers, statement multiplicity, and snak-kind reconstruction remain
+outside the paper's scope. This section follows the completed v1 execution above;
+v1 measurements remain historical evidence, not the corrected generation.
+
+The implementation corrects strict subclass reachability, concrete datatype guards,
+constraint-scope parsing, property-entity exemptions, record-wide blank-node identity,
+Candidate-C slot ordering, paired candidate generation, actual runtime registry
+binding, prediction split metadata, and reranker row ordering. Semantic contracts
+now identify validator v4, identity representation v2, neural action encoding v2,
+and candidate action space v2. The output grounding version remains 1.
+
+The new generation is `bounded_identity_v2_minocc100`. Its stages rebuild semantic
+sources, intern lossless terms, verify historical primaries over every parent row,
+refit the existing V1 output policy on corrected verified parent-training rows,
+recompute labels, materialize the cohorts, and rebuild both graph representations.
+The frozen threshold-100 input vocabulary and parent split assignments are retained.
+The bootstrap interner is checksum-validated before primary verification, and the
+vocabulary fit must use the same bootstrap contract.
+
+The initial source rebuild failed because the local conflictWith training archive
+was zero bytes. Its authenticated reference copy was intact. The local copy was
+restored to 3,219,892,361 bytes and SHA-256
+`56918ceae029d4727709fd6a0817f14cf87d8fe377978129403cc4cb4b725a9e`.
+The investigation found no confirmed writer in collected tests or audit scripts;
+no cause is asserted. The builder now checks the size and checksum of every raw
+input before processing and caches each completed source chunk with its input and
+parser fingerprints. The failed log is preserved as
+`semantic_fixes_2026-09-16/sources.log`; the restarted run uses `sources_retry.log`.
+The reference repository was not modified.
+
+The acceptance tests independently reconstruct historical primary states and
+verify checkability, violated-to-satisfied transition, complete/applicable edits,
+legal output slots, exact historical grounding, stored labels and core membership.
+They scan every core train/val/test row when `IDENTITY_ACCEPTANCE_DATASET` is set;
+an explicitly missing dataset fails rather than silently skipping. Small adversarial
+fixtures run in the ordinary suite. The broader verified held-out cohorts deliberately
+include unexpressible historical edits and are not subject to the core's 100%
+expressibility condition. Population results are appended after the completed run.
+
+
+The restarted source stage completed all **27 chunks / 1,910,794 parent rows**
+in **217.91 s**. It reparsed **17,800** blank-bearing records and changed **17,747**
+serialized records. The completed interner has **8,161,872** semantic terms, with
+unchanged **98,873** input features. Primary-only verification then completed all
+parent rows in **456.47 s**: **1,323,361** violated-to-satisfied historical fixes,
+including **925,892** training rows. These outcomes were computed before fitting
+the corrected output vocabulary.
+
+A version-migration review caught two remaining v1-only readers before the graph
+build: artifact discovery ignored ordered manifests for v2, and the persisted
+verifier asserted graph representation version 1. Discovery now honors ordered
+shards for supported versions 1/2 and rejects unsupported declared versions;
+the verifier uses the current representation constant. Tests cover broader views
+that reuse core/unexpressible shards, their exact ordering, and malformed versions.
+The ordinary repository suite passed **305 tests**, with **7 skips** (3 full-data
+opt-ins, 3 CUDA-only checks, 1 sandbox multiprocessing check), in **11.79 s**.
+The final builder-input tests separately passed **9 tests** after the Arrow worker
+thread setting was fixed at one per labeling/primary worker. Population tests,
+row reconciliation, and persisted graph checks are recorded below when complete.
+
+
+Corrected V1 fitting completed on **925,892 verified training rows**. It retains
+**3,040 entity/value constants** and **479 predicate constants**, yielding full
+head domains of **3,045 / 483** classes. The sole added concrete constant relative
+to v1 is `wd:Q8837`; no constant was removed. This is a training-only refit under
+the existing policy, not a held-out vocabulary expansion. Final cohort counts
+must therefore include the refit's expressibility effects, rather than simply
+copy the earlier fixed-V1 counterfactual.
+
+The 40-row correctness pilot (four raw rows per family) completed in **12.26 s**.
+All **40 raw traces**, both graph representations, batch round trips, complete
+historical-grounding checks where expressible, final metric evaluation, and
+prediction persistence/replay passed. These raw diagnostic rows include non-fixes
+and unknowns; the pilot checks pipeline consistency, not that arbitrary parent
+history is a verified repair. Replay inputs are synthetic historical/no-op edits,
+not trained model outputs. Evidence: `semantic_fixes_2026-09-16/correctness_pilot.json`
+and its matching log. Full population acceptance remains separately required.
+
+
+The full label stage completed all **1,910,794** parent rows in **1,226.67 s**.
+Materialization then reached terminal exit **0**, writing core train/validation/test
+cohorts of **854,576 / 183,149 / 183,214** rows (**1,220,939 total**) and broader
+verified validation/test cohorts of **198,712 / 198,757** rows. Their separate
+unexpressible strata contain **15,563 / 15,543** rows. The selected unique population
+is **1,252,045** rows. All runtime registry/hierarchy input installation checks passed.
+The full row reconciliation, full-population acceptance tests, resource pilot, and
+graph generation were launched against the finalized manifest; completed results
+are recorded below.
+
+
+The uniform **1,024-row** resource pilot completed at terminal exit **0** in
+**54.49 s**, sampling the final selected population with seed
+20260916. All ten families were represented; every sampled primary independently
+recomputed as violated-to-satisfied. Both graph representations, PyG batch
+round trips, shared final evaluation, prediction persistence and replay passed.
+Peak RSS was **4,396,996 KiB**. The replay remains synthetic; no
+model predictions or optimizer updates were produced. Evidence:
+`semantic_fixes_2026-09-16/resource_pilot.json` and `resource_pilot.log`.
+
+
+The opt-in full-population acceptance suite reached terminal exit **0**:
+**20 passed in 228.81 s**, including all three production core splits and the
+17 fixture/model-domain checks. All **1,220,939 / 1,220,939** core instances
+(**100%**, zero failures) passed each of the eleven conditions. Per split:
+**854,576 train, 183,149 validation, 183,214 test**. Checks independently recomputed
+primary pre/post outcomes, full applicability, complete historical operations,
+six-slot legality and exact grounding, then reconciled cached labels/membership.
+Actual production vocabulary loading and GIN/GIN-pressure head capacity checks
+passed against the same frozen domain. This establishes representability, not
+learned prediction accuracy or learned candidate recall. The generation-local
+and `reports/identity_acceptance_tests.json` copies agree byte-for-byte.
+Evidence: `semantic_fixes_2026-09-16/acceptance.log`.
+
+
+The full row verifier completed at terminal exit **0** in **578.19 s**.
+All **1,910,794** parent ledger entries and **1,252,045**
+selected source records reconcile with their artifacts, split assignments, exact
+historical targets and complete primary/secondary label vectors. Source fields
+remain lossless. The report confirms **282** changed primary transitions,
+**240** changed verified memberships, and **3** changed complete-edit
+expressibility decisions relative to the prior audit. Corrected V1 support has
+**50** zero-support constants, **2,585** with 1–9 target occurrences, **610** with
+10–99, and **274** with at least 100. Current and generation-local row verification
+reports are byte-identical. Evidence: `identity_dataset_statistics.json` and
+`semantic_fixes_2026-09-16/rows.log`.
+
+
+The full stored-secondary-label comparison completed at terminal exit **0** in
+**696.98 s**. It authenticated both generations and decoded constraint IDs from
+their separate interners, then joined all training-core and verified held-out
+rows after merging core/unexpressible strata. The three diagnostic control tests
+had already passed, including changed integer IDs, stratum movement, definition
+changes, and rejection of unsorted source streams. No production code or dataset
+was modified by this study.
+
+Across **1,251,809 common selected rows**, it matched **63,383,019 secondary
+checks per state**. **3,886 rows** have changed secondary labels: **2,716 train,
+588 validation, and 582 test**. There are **3,887 pre-edit** and **3,883 post-edit**
+label changes, confined to type and value-type constraints. Type contributes
+three changes in each state; value-type contributes 3,884 pre and 3,880 post.
+Pre/post transitions are satisfied-to-violated **3,779 / 3,777**,
+satisfied-to-unknown **35 / 33**, and unknown-to-violated **73 / 73**.
+No common row changes its selected secondary definition set. The cohorts
+separately add **236** rows and remove **4**; two common held-out rows become
+expressible and remain matched rather than being counted as additions.
+
+This extends the primary-outcome audit: **0.3179% of retained training rows**
+have changed auxiliary supervision, while changed checks are **0.00613%** of
+the common secondary-check population. It does not measure trained-model
+performance or attribute individual changes to a specific fix. Evidence:
+[secondary-label impact](semantic_fixes_2026-09-16/secondary_label_impact.json),
+`semantic_fixes_2026-09-16/secondary_label_comparison.log`, and
+`semantic_fixes_2026-09-16/compare_secondary_labels.py`.
+
+
+Full graph generation reached terminal exit **0** after **2054.49 s**.
+All **2,450** shards passed construction checks and contain
+**2,504,090** physically stored graphs across
+passive and factorized representations, using **14,576,440,358 compressed bytes**.
+The broader views reuse the core and unexpressible shards in declared order.
+The separate full persisted reload audit was launched with 16 workers; configuration
+generation and actual configured-model smoke checks began in parallel.
+
+
+The canonical configuration generator completed at terminal exit **0** and
+created exactly **five v2 configs**. Every config matches the final identity
+contract, uses **3,045 entity** and **483 predicate** output classes, and uses
+the complete core validation split. Candidate caps remain **80**, and reranker
+prediction excludes injected gold. Hash comparison confirms all five v1 config
+files remain unchanged. Evidence:
+[configuration checks](semantic_fixes_2026-09-16/config_generation.json) and
+`semantic_fixes_2026-09-16/config_generation.log`.
+
+The actual configured-model CPU integration smoke completed at terminal exit
+**0** in **12.49 s**, using fresh random weights and real final graph shards.
+The first two training graphs pass single/batch forward parity, complete output
+mask checks and ordinary post-gold versus target-free edit-logit parity.
+Candidate-C and Candidate-SR pass packed/independent scoring parity, and the
+ordered post-gold projection distinguishes action swaps. The first actual
+`val_unexpressible` graph, source index **818**, contains a **-1** target slot.
+Every inference backbone returns identical legal logits with those targets
+present or removed; Candidate-SR's graph-encoding path also returns identical
+embeddings in both cases.
+
+Measured instantiated parameters are **27,336,412** for Direct--Passive,
+**48,587,863** each for Direct--Factor and Candidate--DP, **89,093,464** for
+Candidate--C, and **41,291,886** for Candidate--SR. Candidate--DP shares the
+checked Direct--Factor architecture; its objective is covered separately by
+unit tests. Candidate--SR's total excludes its separate proposal model. These
+counts do not establish parameter matching or predictive quality. No optimizer
+steps, parameter updates, checkpoint loading or checkpoint writes occurred.
+Evidence: [model smoke report](semantic_fixes_2026-09-16/model_config_smoke.md)
+and its linked JSON with graph, config and implementation fingerprints.
+
+
+The full persisted graph verifier reached terminal exit **0** in **222.53 s**.
+All **2,450** shards, **2,504,090** stored graphs and **14** ordered views passed
+checksum/reload, exact source/target/label alignment, feature/index range, unique
+storage and ordered row-group coverage checks. Physical totals are
+**1,481,722,947 nodes**, **2,174,153,002 edges**, and **14,576,440,358 compressed
+bytes (13.575 GiB)**. Current and generation-local graph reports are byte-identical.
+
+The generation summary was rendered from the passed row, graph and acceptance
+reports after reconciling all cohort counts and artifact identities. Section 14
+of `bounded_validator_identity_and_dataset_decisions.md` now records the approved
+implementation amendment, all eleven **100%** acceptance conditions, vocabulary
+and secondary-label changes, executable tests, artifact hashes, and actual-model
+smoke results. `symbolic_validator_semantics_changes.md` describes all implemented
+semantic and pipeline corrections and their measured exposure. No corrected
+empirical model result or optimizer run is claimed.
+
+
+Final repository checks passed: `git diff --check`, compilation of all **45**
+changed/new Python files, and local-link checks across **31** changed/new Markdown
+files. The row, graph, and acceptance report copies match their generation-local
+files byte-for-byte. Dataset/graph manifest hashes, every pinned labeling source
+hash, and the acceptance-code hash still match current files; all integration
+reports say passed. No temporary graph files remain, no dataset files are staged
+or changed in tracked Git paths, and no model training/checkpoint writes occurred.
+All generation, verification, and smoke processes were observed at successful
+terminal exit before completion was declared.
+
+## CUDA and paper-suite readiness follow-up — 2026-09-17
+
+The subsequent user request authorized readiness fixes and CUDA integration
+checks. The scheduler, diagnostics and final gates now target the completed
+identity-v2 population, require full core validation, and cover both core and
+broader verified test. This follow-up also fixes identity-aware candidate
+membership, semantic fidelity reconciliation, and Delete-Focus references in
+the deletion audit; it does not alter the completed dataset or validators.
+
+All five learned systems completed one isolated training epoch on the A30,
+saved/reloaded checkpoints, and evaluated both sampled cohorts. Four baselines
+and all required sidecar types also ran. The full-data preflight passed and the
+regression suite ran with GPU/device and multiprocessing access. Detailed scope,
+counts, commands, artifact bindings and limits are in the
+[readiness report](training_readiness_2026-09-17.md). These optimizer runs belong
+to the separate integration sample; full corrected paper training remains pending.

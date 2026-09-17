@@ -1,5 +1,13 @@
 # Validator-v3 Evaluation and Objective Decisions
 
+**Historical decision record.** The later
+[bounded-validation decision record](../reports/bounded_validator_identity_and_dataset_decisions.md)
+supersedes the unfiltered training/test population below: the adopted core is
+verified historical fixes intersected with complete-edit expressibility, with
+broader verified held-out evaluation. The current
+[evaluation protocol](08_corrected_evaluation_protocol.md) uses validator v4.
+The fixed hierarchy and objective distinctions described below remain applicable.
+
 The principal experiment continues to train on every sampled historical
 correction. We do not filter training rows according to whether the recorded
 edit satisfies the symbolic validator. Such a filter would condition the task

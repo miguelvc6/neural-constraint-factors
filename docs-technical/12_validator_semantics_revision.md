@@ -1,19 +1,25 @@
-# Validator Semantics v3 and Regeneration
+# Validator Semantics v4 and Regeneration
 
-The semantic profile in this document remains the bounded reference. Its older
+The semantic profile in this document is the bounded reference, corrected by
+the 16 September 2026 Wikidata comparison. The v4 changes are strict positive-
+length subclass paths, concrete non-entity target checks, correct constraint-
+scope intersection, and property-entity exceptions. Its older
 data-generation and checkpoint-reuse procedure is superseded by
 [Identity-preserving bounded generation](14_identity_generation.md): both graph
 representations must be rebuilt and every neural comparison, including the
 passive model, requires fresh training. No corrected model experiments have run.
 
-Validator semantics v3 corrects five defects found in the v2 audit and changes
+Validator semantics v3 corrected five defects found in the v2 audit and changed
 the Candidate--C and Candidate--DP primary objective. One parser, evidence-state
 builder, three-valued evaluator, and primary-identity contract are shared by
 label generation, candidate training, reranking, diagnostics, and evaluation.
 The outcomes remain `satisfied`, `violated`, and `unknown`.
 
-The neural architectures, six-slot edit language, splits, encoder vocabulary,
-candidate budgets, and configured coefficients are unchanged. Historical
+The six-slot edit language, split-assignment policy, and configured objective
+coefficients are unchanged. The v4 generation additionally corrects source
+blank-node identity; Candidate-C now preserves slot order, and candidate search
+includes bounded paired actions. Those changes require regenerated datasets
+and fresh model training. Historical
 post-edit satisfaction remains a diagnostic; it is neither ground truth nor an
 acceptance threshold.
 
@@ -23,13 +29,16 @@ Every new validator-dependent artifact must carry all of these identities:
 
 | Contract | Version |
 | --- | ---: |
-| validator semantics | 3 |
+| validator semantics | 4 |
 | hierarchy artifact schema | 2 |
 | hierarchy parser | 2 |
 | hierarchy cache schema | 2 |
 | effective hierarchy policy | 1 |
 | candidate objective | 2 |
 | prediction/evaluation schema | 3 |
+| identity representation | 2 |
+| neural action encoding | 2 |
+| candidate action space | 2 |
 
 `src/modules/semantic_versions.py` and
 `src/modules/semantics_provenance.py` are the canonical sources. Labels,
@@ -48,9 +57,10 @@ not make it compatible.
 | `P2305` | optional restricted value, or permitted one-of value |
 | `P2308` | permitted class |
 | `P2309=Q21503252` | instance: `P31/P279*` |
-| `P2309=Q21514624` | subclass: `P279*` |
+| `P2309=Q21514624` | subclass: `P279+` (at least one edge) |
 | `P2309=Q30208840` | union of instance and subclass |
-| `P2303` | exempt checked anchor |
+| `P2303` | exempt checked entity (`Q` or `P` identifier) |
+| `P4680` | checked statement scopes; intersect with main-value scope |
 
 The constrained property must have property-ID syntax before it is resolved;
 a resolvable item such as `Q1` is invalid. Missing, malformed, repeated-singular,
@@ -58,6 +68,21 @@ unsupported-scope, or unrepresentable mandatory parameters produce `unknown`.
 An unrepresentable `P2305` value invalidates the definition rather than silently
 broadening it. `P4155` makes single- and distinct-values definitions unknown
 because the benchmark does not retain the required qualifier separators.
+
+`P4680` uses `Q46466787` for main values, `Q46466783` for qualifiers, and
+`Q46466805` for references. A valid combination containing main values is
+checked on its main-value projection, including a main-plus-qualifier
+definition. A valid combination without main values is outside this graph's
+scope and yields unknown. Invalid identifiers invalidate the definition;
+`Q54828448` belongs to the separate `P5314` vocabulary and is not an alias.
+
+Inverse, symmetric, value-requires-statement, and value-type constraints reject
+a known concrete literal or non-entity IRI target as violated. `EvidenceState`
+receives term kinds from the same semantic decoder in label generation and
+candidate evaluation, and retains the resolver across edits and possible
+worlds. An item with no represented outgoing description remains unknown.
+Opaque blank nodes and special-snak spellings receive no invented datatype
+semantics; legacy states without a resolver remain conservative.
 
 Primary definitions bind to the focus subject and constrained property in the
 edited state. Secondary definitions bind to every represented occurrence of
@@ -98,6 +123,16 @@ cycles and raw, unencoded intermediate classes without extending the neural
 vocabulary. The background object is never mutated or copied per candidate,
 and no state-specific closure cache is shared across candidates. Hierarchy
 nodes remain symbolic evidence and are not neural graph inputs.
+
+The subclass branch requires an actual first effective `P279` edge. Equality
+between the checked entity and an allowed class alone is insufficient. A
+self-loop or a longer cycle back to an allowed class is a positive-length
+proof. The instance branch retains an actual first `P31` edge followed by
+reflexive `P279*` continuation. Thus deleting the only first-edge proof can
+remove subclass satisfaction even when the checked entity is itself an
+allowed class. This follows the inspected
+[`TypeCheckerHelper.php`](https://github.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/blob/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/TypeCheckerHelper.php)
+relation traversal.
 
 ## Unresolved edit contract
 
@@ -208,7 +243,12 @@ entry is preserved as `*.pre-parser-v2.json`. Schema-v1 artifacts are rejected.
 The cutoff is fixed external evidence, not a reconstruction at each benchmark
 edit's individual timestamp.
 
-## Non-destructive regeneration procedure
+## Historical v3 regeneration procedure
+
+The commands and run-status narrative below record the earlier v2-to-v3
+migration. They are not the current v4 dataset recipe. The v4 generation uses
+the identity-preserving workflow linked above and a separate dataset variant;
+old hash-bound labels, graphs, and model checkpoints cannot be reused.
 
 The v2 labels, factorized graphs, validator-derived evaluations, and all
 factor-dependent checkpoints are stale. The currently running factor model was

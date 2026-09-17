@@ -1,0 +1,838 @@
+{
+  "all_verified_touching_records": [
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "19d30a1925123436fb8c57adbbe1d427a05d29f19b5d6e07f6c8134bf0ac0976"
+        },
+        "primary_post_outcome": "satisfied",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": true
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": false,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1046420",
+        "del_object": "wd:Q5297467",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1046420"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "wd:Q5297467",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1046420"
+      },
+      "source_index": 848009,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:2038",
+      "split": "val",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    },
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "19d30a1925123436fb8c57adbbe1d427a05d29f19b5d6e07f6c8134bf0ac0976"
+        },
+        "primary_post_outcome": "satisfied",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": true
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": false,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1047604",
+        "del_object": "wd:Q344406",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1047604"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "wd:Q344406",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1047604"
+      },
+      "source_index": 850686,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:4715",
+      "split": "test",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    },
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "a58274b4af0b194cff8b65d16c19890c020abace8268920a21a949d876940f7e"
+        },
+        "primary_post_outcome": "violated",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": false
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": true,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1045190",
+        "del_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1045190"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1045190"
+      },
+      "source_index": 1825424,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11",
+      "split": "train",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    }
+  ],
+  "analysis": "single_constant_output_vocabulary_delta_on_corrected_verified_parent_rows",
+  "artifacts": {
+    "chunks": [
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/00-constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "e060eeb64814e4b45fb026fe6ac07fae3496166c3e7efad21ec38da32cc3b07b"
+        },
+        "rows": 161139,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/00-constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "4cc1e913357eed4f043c7b6261ec05f92640961c1fb4f60f7d4a08eb8680149d"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/01-constraint-corrections-distinct.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "45d8ec4c05ef00ef37ad9f83cd407247f9bbf32a4a9c934164519d3834728b9e"
+        },
+        "rows": 365029,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/01-constraint-corrections-distinct.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "08fee6374c976984d24a27103da4f8a94ede9e2b0261ce7b1aa6324ea0350220"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/02-constraint-corrections-inverse.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "b6ad6f15a3ddfd75f355546e64e13da6b6935d142a06f4a1ff7b37987799574f"
+        },
+        "rows": 160060,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/02-constraint-corrections-inverse.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "cd46e8f7a84a8a60b8209d868133b146ab495e58efc4623da366c2bc50ac09f3"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/03-constraint-corrections-itemRequiresStatement.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "be68eb26a5783393f85bc00a4a375e8ebf6d74250550f0aac78c417094de6401"
+        },
+        "rows": 159744,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/03-constraint-corrections-itemRequiresStatement.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "2d788a91fe6ca9d822930a928bab8f3b6b919f3d9633a54f138223ec880610d4"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "c9fec38833f45570226499f78198319e4f01f52a799c6694262cc713214190d1"
+        },
+        "rows": 11018,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "e18c9bf5ad2a1663d6cb39bb4497f57b8e8b1cbb8f09bf23ed3ea1cd7a0dc382"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/05-constraint-corrections-single.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "b7da73c9c84fb906ffb714a37d9a16ed5792265d73c05d8e13e1ace7651a3d5c"
+        },
+        "rows": 191718,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/05-constraint-corrections-single.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "b1da955840adf1a407e6aa4305efa0dfec6f8239a28b910288822324cc10621f"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/06-constraint-corrections-type.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "e5e44da645f26c10c21febeff1ed12283cb6ff78efd83676787f0f946b6a68e8"
+        },
+        "rows": 159983,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/06-constraint-corrections-type.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "6e06ff90e3fa230f97bc1c520e89ef699e279ea34dcd9866a26ab548fed2911f"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/07-constraint-corrections-valueRequiresStatement.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "d4791827d454875419cafcd8e825943d461a636f14ed63e761bf66eccf5f6e6e"
+        },
+        "rows": 160028,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/07-constraint-corrections-valueRequiresStatement.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "5db3b4a59bcbc0ae032a858e0110091b4825ecf5514aaf7a61ba3169f7ec5541"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/08-constraint-corrections-valueType.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "ea633c3164a7c3d60e201b700be9d88af24110803ada7f8a700081310be5879a"
+        },
+        "rows": 159941,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/08-constraint-corrections-valueType.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "533ada31da88c3886cfe4f94df228c48eceb3c537ef27357a45982ef26aee119"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/09-constraint-corrections-conflictWith.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "7c3d76ed4417aa74d747c387da51cb045600272fe0203679a99767a19690a17b"
+        },
+        "rows": 19998,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/09-constraint-corrections-conflictWith.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "f063bf7b3ce5a2f170c15f4dc3a48e5bd89ef213a5ff3167472c3dcc6b1e95d1"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/10-constraint-corrections-distinct.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "0a1fa021b4df1058bd830b91a3911f0c000fa5c21c9f8ad0bc8a0e4e53a3bb71"
+        },
+        "rows": 45784,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/10-constraint-corrections-distinct.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "e60662f31715b9a1c03b4d36c6ad4f60563efdd809d4764a0d868f71f836035b"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/11-constraint-corrections-inverse.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "9cbebaab6ab9524c3b2e2898a98b77a0e54ac615e8e506aee96e712c5102035f"
+        },
+        "rows": 19945,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/11-constraint-corrections-inverse.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "0b591d260778adf1e681067e77570eb6479f9466dc7f29b41d8f70520a693faa"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/12-constraint-corrections-itemRequiresStatement.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "505a75d3803a218fd9470146963c57cf85b72c44fbaa553872556570dbb632f9"
+        },
+        "rows": 20171,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/12-constraint-corrections-itemRequiresStatement.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "5768eb88ec274524041580e1f6bf7f88b0a81d18228edfe6526c7c34192da16a"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/13-constraint-corrections-oneOf.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "b90a9a37509f22e77144799d11093b6fd97de4f290ff9e91741ce9cb019e15c7"
+        },
+        "rows": 1366,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/13-constraint-corrections-oneOf.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "84f49ff3539ef72005ebe17d1b5de765c6f24eb8395398c822770e4c4d1ccb03"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/14-constraint-corrections-single.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "471b6db2de2a0959af3d2661a94e876c7c954f8fac3b877da8acff2a55e095d3"
+        },
+        "rows": 23775,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/14-constraint-corrections-single.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "f0f023051a441214b41d97f8b40b868b6ee55aec9f8c2776e592444488909929"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/15-constraint-corrections-type.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "ce9b57be2a1f01a0fcb848e0f0de5a38ea7a49184f66e0d4b0112d8f3d0ed96e"
+        },
+        "rows": 20084,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/15-constraint-corrections-type.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "41c1757c0228396168a969323757aec702ffa1ac643884717a473f97d1a3313f"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/16-constraint-corrections-valueRequiresStatement.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "72e5480831530047e6957f10e802d8f60cf2a91b8bf26d0febd7a6c56b09368c"
+        },
+        "rows": 19993,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/16-constraint-corrections-valueRequiresStatement.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "86de1e1fbcd0a0913a5b5c1afbeb24a30ba9d5e99bca6de876fe939fed54dc6e"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/17-constraint-corrections-valueType.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "96335e4ccc1d921a102efb68195df6ada1a725e57aab563612cd373a2d177e4b"
+        },
+        "rows": 19872,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/17-constraint-corrections-valueType.tsv.gz.full.dev.tsv.gz.parquet",
+          "sha256": "ffbc411a4668aa50dba4bdd87ff85f7b6598999bbd10e45afd0c7ad7419acee8"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/18-constraint-corrections-conflictWith.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "067c7cfb013f692849f47e12fc6608bcacf25c68f095255b014bf68c3aea4342"
+        },
+        "rows": 20088,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/18-constraint-corrections-conflictWith.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "0192c61d51153b5bfac24332a1506bf04be62e1fe00fb911bb04cb24e7f1dcde"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/19-constraint-corrections-distinct.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "b217cea249847f011419971e028d811afd473e3735e5869ed4fcf7c58d379f80"
+        },
+        "rows": 45596,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/19-constraint-corrections-distinct.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "2bbfbb2d5a22ee70d209dfe574f6de5ef7f79bd2aba81b1e5ebd9552e8f897d1"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/20-constraint-corrections-inverse.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "059961d1d195e0bfa29fd9b603e943905263f7c24fa53371fe2ccb6016152edf"
+        },
+        "rows": 19996,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/20-constraint-corrections-inverse.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "b633c7f049c747db301bb871693fc62c22839f72de33de007b9226e8cfde7184"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/21-constraint-corrections-itemRequiresStatement.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "a3eaa521de81f90c6ac6492e86bc34685784f6ee303f2d46d709b13b80f45995"
+        },
+        "rows": 20086,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/21-constraint-corrections-itemRequiresStatement.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "389d4388d22f6c9547249bf951d1334b509aa442963fe341770144978159c389"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "af46a4c8a345e9666fe31133869dfba660716b480edadcc9de010b6057136e71"
+        },
+        "rows": 1325,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "f586e1bc2e3e2be62ebb529e9ab2203439371861147dba565813d1d8cb647090"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/23-constraint-corrections-single.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "5b53fddff77a21a7406a379be1f1958741074e9c995a9479c79bb8b21ce5ad4b"
+        },
+        "rows": 23953,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/23-constraint-corrections-single.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "fbbf07d0125e3cc83dcabc3d10328f231d3e0a45f6d7da56a2ac3a4c87b2244b"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/24-constraint-corrections-type.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "1433ff7f1cdf6ed72ef94c713809ac7e83a537db5f4171d4a6a31dcb44e1c33d"
+        },
+        "rows": 19934,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/24-constraint-corrections-type.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "8ab75ab3a7ac4f97d411999e3025db3c9f3f93a13ab0e3aaf4396ad0a9b88ae2"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/25-constraint-corrections-valueRequiresStatement.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "4501e1d46bc3f73e9b1bd98cadedf32abfd6a7a522124fb63be78f699276aa39"
+        },
+        "rows": 19980,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/25-constraint-corrections-valueRequiresStatement.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "b14adb6e36d00ea59c6f7a13703ab08a3dbb367cf1460c9033474dd497994e69"
+        }
+      },
+      {
+        "primary_flags": {
+          "path": "data/interim/bounded_identity_v2_minocc100/primary_chunks/26-constraint-corrections-valueType.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "2d81e46d234ff15915173e7e36fd6483d3caedac2062249f271f584d955645d2"
+        },
+        "rows": 20188,
+        "source": {
+          "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/26-constraint-corrections-valueType.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "18f9ad106cccefd60eb799cf5e6cc727465e1bd4c56e54ffb1277dab2958bc79"
+        }
+      }
+    ],
+    "new_encoder": {
+      "path": "data/interim/bounded_identity_v2_minocc100/globalintencoder.txt",
+      "sha256": "196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca"
+    },
+    "new_identity_contract": {
+      "path": "data/interim/bounded_identity_v2_minocc100/identity_contract.json",
+      "sha256": "bb28ee19ee4f2b103dd63629208788cb361e214962409a3ceff1227302bdb445"
+    },
+    "new_output_vocabulary": {
+      "path": "data/interim/bounded_identity_v2_minocc100/target_vocabs.json",
+      "sha256": "bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2"
+    },
+    "old_identity_contract": {
+      "path": "data/interim/bounded_identity_v1_minocc100/identity_contract.json",
+      "sha256": "c81582f1f4df002d0e4cb6fdc2e17e43d18cdd6a14c2b9aff4a1273db5b0bedd"
+    },
+    "old_output_vocabulary": {
+      "path": "data/interim/bounded_identity_v1_minocc100/target_vocabs.json",
+      "sha256": "76dfc40e235fb9c45b0c65a8ab7c52e90452018f304d9eb6de2f3a5c464db187"
+    },
+    "primary_manifest": {
+      "path": "data/interim/bounded_identity_v2_minocc100/primary_manifest.json",
+      "sha256": "b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d"
+    },
+    "semantic_source_manifest": {
+      "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/manifest.json",
+      "sha256": "c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563"
+    }
+  },
+  "counts_by_split": {
+    "test": {
+      "parent_rows_scanned": 286620,
+      "parent_rows_touching_target": 2,
+      "verified_parent_rows_scanned": 198757,
+      "verified_parent_rows_touching_target": 1,
+      "verified_rows_with_target_as_nonrole_historical_constant": 1,
+      "verified_rows_with_target_in_historical_edit": 1,
+      "whole_edit_expressibility_old_to_new": {
+        "false->false": 0,
+        "false->true": 1,
+        "true->false": 0,
+        "true->true": 0
+      }
+    },
+    "train": {
+      "parent_rows_scanned": 1337555,
+      "parent_rows_touching_target": 4,
+      "verified_parent_rows_scanned": 925892,
+      "verified_parent_rows_touching_target": 1,
+      "verified_rows_with_target_as_nonrole_historical_constant": 1,
+      "verified_rows_with_target_in_historical_edit": 1,
+      "whole_edit_expressibility_old_to_new": {
+        "false->false": 0,
+        "false->true": 1,
+        "true->false": 0,
+        "true->true": 0
+      }
+    },
+    "val": {
+      "parent_rows_scanned": 286619,
+      "parent_rows_touching_target": 1,
+      "verified_parent_rows_scanned": 198712,
+      "verified_parent_rows_touching_target": 1,
+      "verified_rows_with_target_as_nonrole_historical_constant": 1,
+      "verified_rows_with_target_in_historical_edit": 1,
+      "whole_edit_expressibility_old_to_new": {
+        "false->false": 0,
+        "false->true": 1,
+        "true->false": 0,
+        "true->true": 0
+      }
+    }
+  },
+  "method": {
+    "fit_policy_unchanged": "Freeze the existing threshold-100 input feature vocabulary; choose true role aliases before constants; fit output membership once on verified parent training rows before core filtering.",
+    "global_delta_completeness": "All 1,910,794 parent records were projected and searched for Q8837 in the six roles or six historical slots. The only class-set change is Q8837, so other verified rows cannot change expressibility between these two payloads on the same corrected source.",
+    "no_v1_encoder_deserialized": true,
+    "primary_population": "Corrected semantic sources joined to completed validator_v4 primary flags by source_index, source_key and split; only verified_fix rows enter expressibility comparison.",
+    "scope": "Vocabulary capacity only; no candidate proposal recall, model accuracy, training, or numerical paper result is inferred.",
+    "touching_definition": "The target occurs in any of the six pre-edit roles or six historical edit slots.",
+    "training_origin": "Verified split=train record with target in historical entity slots, no equal pre-edit role, and a nonzero fixed input-feature ID distinct from UNK.",
+    "vocabulary_comparison": "Current v2 IdentityEncoder loaded once; old and new JSON payloads wrapped independently by current OutputVocabulary; encode_historical applied to exactly the same corrected roles and six historical slots.",
+    "whole_edit_expressibility": "Every one of the six encoded slots is not None, including absent-operation zeros."
+  },
+  "runtime_seconds": 23.80146031267941,
+  "status": "passed",
+  "target": "wd:Q8837",
+  "total_verified_whole_edit_expressibility_gains": 3,
+  "total_verified_whole_edit_expressibility_losses": 0,
+  "training_origin": {
+    "archived_primary_v3": {
+      "artifact": {
+        "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+        "sha256": "a58274b4af0b194cff8b65d16c19890c020abace8268920a21a949d876940f7e"
+      },
+      "primary_post_outcome": "violated",
+      "primary_pre_outcome": "violated",
+      "profile": "audited_v3_bounded",
+      "verified_fix": false
+    },
+    "assigned_split_explanation": "The stored parent split is authoritative. The training origin retains a historical filename containing .test.; its corrected semantic row and matched primary flag both have split=train. The two held-out gains have filenames containing .train. and assigned splits val and test.",
+    "blank_identity_after": {
+      "artifact": {
+        "path": "data/interim/bounded_identity_v2_minocc100/semantic_sources/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+        "sha256": "f586e1bc2e3e2be62ebb529e9ab2203439371861147dba565813d1d8cb647090"
+      },
+      "historical_del_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+      "role_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+      "subject_p59_values": [
+        "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0"
+      ]
+    },
+    "blank_identity_before": {
+      "artifact": {
+        "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/semantic_chunks/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+        "sha256": "c0ebc3f8b22db5d43382c739cd8f433d8386e86dace7cdcd875da0422911948e"
+      },
+      "historical_del_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+      "role_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+      "subject_p59_values": [
+        "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:description:0:f47d67e98344a222c91b34449aa6149d49407bb0"
+      ]
+    },
+    "reason_newly_eligible": "The training origin was violated->violated under archived v3 primary flags and violated->satisfied under current v4 flags. Its description blank node formerly had a separate :description:0 scope and differed from the role/deletion target. The corrected source uses one record scope, allowing the historical deletion to remove that fact.",
+    "source_keys": [
+      "constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11"
+    ],
+    "validation_or_test_targets_used_for_fit": false,
+    "verified_training_record_count": 1
+  },
+  "vocabulary_delta": {
+    "added_entity_class_id": 44810,
+    "added_entity_constants": [
+      "wd:Q8837"
+    ],
+    "fixed_input_feature_id": 44810,
+    "new_entity_constants": 3040,
+    "new_fingerprint": "f7d0e779af8015b06ce890fd43ff6259c8444433db80401cb568cbe5cd804374",
+    "new_verified_train_fit_rows": 925892,
+    "old_entity_constants": 3039,
+    "old_fingerprint": "19d5e48c202172be95ca9a050038a0fed988bf92ec94f32f3db4303e037985c8",
+    "old_verified_train_fit_rows": 925727,
+    "removed_entity_constants": [],
+    "unchanged_existing_entity_class_ids": true,
+    "unchanged_role_and_predicate_classes": true,
+    "unknown_input_feature_id": 98872
+  },
+  "whole_edit_expressibility_changes": [
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "19d30a1925123436fb8c57adbbe1d427a05d29f19b5d6e07f6c8134bf0ac0976"
+        },
+        "primary_post_outcome": "satisfied",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": true
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": false,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1046420",
+        "del_object": "wd:Q5297467",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1046420"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "wd:Q5297467",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1046420"
+      },
+      "source_index": 848009,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:2038",
+      "split": "val",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    },
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/04-constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz.parquet",
+          "sha256": "19d30a1925123436fb8c57adbbe1d427a05d29f19b5d6e07f6c8134bf0ac0976"
+        },
+        "primary_post_outcome": "satisfied",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": true
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": false,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1047604",
+        "del_object": "wd:Q344406",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1047604"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "wd:Q344406",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1047604"
+      },
+      "source_index": 850686,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:4715",
+      "split": "test",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    },
+    {
+      "archived_primary_v3": {
+        "artifact": {
+          "path": "data/provenance/identity_v1/audits/decoder_verified_fix_2026-09-16/profile_chunks/audited_v3_bounded/22-constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz.parquet",
+          "sha256": "a58274b4af0b194cff8b65d16c19890c020abace8268920a21a949d876940f7e"
+        },
+        "primary_post_outcome": "violated",
+        "primary_pre_outcome": "violated",
+        "profile": "audited_v3_bounded",
+        "verified_fix": false
+      },
+      "edit_applicable": true,
+      "eligible_training_origin": true,
+      "expressibility_changed": true,
+      "historical_edit": {
+        "add_object": "wd:Q8837",
+        "add_predicate": "wd:P59",
+        "add_subject": "wd:Q1045190",
+        "del_object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+        "del_predicate": "wd:P59",
+        "del_subject": "wd:Q1045190"
+      },
+      "new_encoded_historical_slots": [
+        74195,
+        74214,
+        44810,
+        74195,
+        74214,
+        74215
+      ],
+      "new_unexpressible_slots": [],
+      "new_whole_edit_expressible": true,
+      "old_encoded_historical_slots": [
+        74195,
+        74214,
+        null,
+        74195,
+        74214,
+        74215
+      ],
+      "old_unexpressible_slots": [
+        "add_object"
+      ],
+      "old_whole_edit_expressible": false,
+      "primary_post_outcome": "satisfied",
+      "primary_pre_outcome": "violated",
+      "roles": {
+        "object": "bnode:constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11:f47d67e98344a222c91b34449aa6149d49407bb0",
+        "other_object": "",
+        "other_predicate": "",
+        "other_subject": "",
+        "predicate": "wd:P59",
+        "subject": "wd:Q1045190"
+      },
+      "source_index": 1825424,
+      "source_key": "constraint-corrections-oneOf.tsv.gz.full.test.tsv.gz:11",
+      "split": "train",
+      "target_is_nonrole_historical_constant": true,
+      "target_matching_historical_slots": [
+        "add_object"
+      ],
+      "target_matching_role_names": [],
+      "verified_fix": true
+    }
+  ]
+}

@@ -1,0 +1,3408 @@
+{
+  "cohorts": [
+    "train",
+    "val_verified",
+    "test_verified"
+  ],
+  "new_generation": {
+    "constraint_identities_decoded": 23989,
+    "dataset": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v2_minocc100",
+    "dataset_manifest_sha256": "da49687fa12c0f33dec88fd2d477ba6f2985439981f679270ef38daef964f1a4",
+    "registry_path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/constraint_registry_bounded_identity_v2_minocc100.parquet",
+    "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+    "representation_version": 2,
+    "semantic_interner_sha256": "196132af709ceb119a4e43e621e79b6c1fe131abbec26871abc1bfdf8199baca"
+  },
+  "old_generation": {
+    "constraint_identities_decoded": 23989,
+    "dataset": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v1_minocc100",
+    "dataset_manifest_sha256": "36ac45d15601be6d841066277d67405a2561a8424a68855cff03e9d07a13ec0f",
+    "registry_path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/constraint_registry_bounded_identity_v1_minocc100.parquet",
+    "registry_sha256": "f263b5a33d9d49af971692e2d180bfd7b89d678625f0547682cee035af81ae4b",
+    "representation_version": 1,
+    "semantic_interner_sha256": "38d3c80503bda4319f627499991f50bf6e9d67c1fc1f1718e81ea75ffd287373"
+  },
+  "runtime_seconds": 696.9753130134195,
+  "scope": "stored secondary labels on common selected source rows; no symbolic reevaluation",
+  "script_sha256": "6798f679c9483f6a28cd4866398da3ea60ded67529aed2ca1911f7e46af4e19c",
+  "splits": {
+    "test_verified": {
+      "artifacts": [
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v1_minocc100/df_test_verified.parquet",
+          "rows": 198725,
+          "sha256": "6cf0d22fee6d9497fd1925134d2108be6d7f097c2685e94ee23d071db8d59835"
+        },
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v2_minocc100/df_test_verified.parquet",
+          "rows": 198757,
+          "sha256": "8102122dd8e171abc28bb978598d9b07bf5ff36e08c89d68bdb65fcae444cd4c"
+        }
+      ],
+      "changed_secondary_rows_by_primary_family": {
+        "conflictWith": 3,
+        "distinct": 1,
+        "inverse": 187,
+        "itemRequiresStatement": 3,
+        "single": 22,
+        "symmetric": 1,
+        "type": 344,
+        "valueType": 21
+      },
+      "common_row_expressibility_transitions": {
+        "False->False": 15543,
+        "False->True": 1,
+        "True->True": 183180
+      },
+      "examples": {
+        "added_rows": [
+          {
+            "primary_family": "oneOf",
+            "source_index": 850406,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:4435"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 852497,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:6526"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 876351,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:19362"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 879382,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:22393"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 881800,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:24811"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 885445,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:28456"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 888630,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:31641"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 888906,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:31917"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 890515,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:33526"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 904901,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:47912"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 911358,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:54369"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 919564,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:62575"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 924392,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:67403"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 927445,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:70456"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 931130,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:74141"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 937482,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:80493"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 937980,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:80991"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 941677,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:84688"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 944638,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:87649"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 945233,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:88244"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 964480,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:107491"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 964993,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:108004"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 970573,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:113584"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 989487,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:132498"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1003480,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:146491"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1007967,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:150978"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1028456,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:171467"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1031890,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:174901"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1040950,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:183961"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1639001,
+            "source_key": "constraint-corrections-single.tsv.gz.full.dev.tsv.gz:3078"
+          }
+        ],
+        "removed_rows": [
+          {
+            "primary_family": "single",
+            "source_index": 1035408,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:178419"
+          }
+        ],
+        "secondary_label_changes": [
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P462-A007ED00-7622-49DF-9BBB-0993C76DA97E",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 127510,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:127511"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P3259-7669D45C-B287-410B-A85E-7A4BE5D5B033",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 159964,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:159965"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "distinct",
+            "source_index": 176981,
+            "source_key": "constraint-corrections-distinct.tsv.gz.full.train.tsv.gz:15843"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "unknown"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527596,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1429"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527700,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1533"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527915,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1748"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529039,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2872"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529066,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2899"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529086,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2919"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 530012,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:3845"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 530053,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:3886"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 530872,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:4705"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 530940,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:4773"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "unknown"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 531323,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:5156"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 531638,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:5471"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 532062,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:5895"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 533527,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:7360"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 533841,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:7674"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535435,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:9268"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535480,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:9313"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 537201,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:11034"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 537601,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:11434"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 540093,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:13926"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 540104,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:13937"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 540609,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:14442"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 541517,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:15350"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 541873,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:15706"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 542717,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:16550"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 543493,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:17326"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 543525,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:17358"
+          }
+        ],
+        "secondary_selection_changes": []
+      },
+      "rows": {
+        "added": 33,
+        "common": 198724,
+        "common_with_changed_expressibility": 1,
+        "common_with_changed_primary_label": 0,
+        "common_with_changed_secondary_label": 582,
+        "common_with_changed_secondary_selection": 0,
+        "new": 198757,
+        "old": 198725,
+        "removed": 1
+      },
+      "secondary_outcomes": {
+        "post": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 3578714,
+              "transitions": {
+                "satisfied->satisfied": 3538972,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 31290,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 8452
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 1404031,
+              "transitions": {
+                "satisfied->satisfied": 1394371,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 8162,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1498
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 262193,
+              "transitions": {
+                "satisfied->satisfied": 2428,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 202013,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 57752
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 732121,
+              "transitions": {
+                "satisfied->satisfied": 647073,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 12934,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 72114
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 61368,
+              "transitions": {
+                "satisfied->satisfied": 17504,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 43680,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 184
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 1635071,
+              "transitions": {
+                "satisfied->satisfied": 1358280,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 264125,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 12666
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 46272,
+              "transitions": {
+                "satisfied->satisfied": 109,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 45926,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 237
+              }
+            },
+            "type": {
+              "changed_checks": 0,
+              "matched_checks": 1033812,
+              "transitions": {
+                "satisfied->satisfied": 942083,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 25087,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 66642
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 499390,
+              "transitions": {
+                "satisfied->satisfied": 8062,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 485854,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 5474
+              }
+            },
+            "valueType": {
+              "changed_checks": 582,
+              "matched_checks": 656750,
+              "transitions": {
+                "satisfied->satisfied": 47530,
+                "satisfied->unknown": 4,
+                "satisfied->violated": 570,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 602744,
+                "unknown->violated": 8,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 5894
+              }
+            }
+          },
+          "changed_checks": 582,
+          "matched_checks": 9909722,
+          "transitions": {
+            "satisfied->satisfied": 7956412,
+            "satisfied->unknown": 4,
+            "satisfied->violated": 570,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1721815,
+            "unknown->violated": 8,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 230913
+          }
+        },
+        "pre": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 3578714,
+              "transitions": {
+                "satisfied->satisfied": 3553028,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 45,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 25641
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 1404031,
+              "transitions": {
+                "satisfied->satisfied": 1401102,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1346,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1583
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 262193,
+              "transitions": {
+                "satisfied->satisfied": 3015,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 200746,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 58432
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 732121,
+              "transitions": {
+                "satisfied->satisfied": 636345,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1585,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 94191
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 61368,
+              "transitions": {
+                "satisfied->satisfied": 17515,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 43665,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 188
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 1635071,
+              "transitions": {
+                "satisfied->satisfied": 1365690,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 256095,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 13286
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 46272,
+              "transitions": {
+                "satisfied->satisfied": 133,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 45774,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 365
+              }
+            },
+            "type": {
+              "changed_checks": 0,
+              "matched_checks": 1033812,
+              "transitions": {
+                "satisfied->satisfied": 874445,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 12819,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 146548
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 499390,
+              "transitions": {
+                "satisfied->satisfied": 10252,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 482300,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 6838
+              }
+            },
+            "valueType": {
+              "changed_checks": 582,
+              "matched_checks": 656750,
+              "transitions": {
+                "satisfied->satisfied": 48229,
+                "satisfied->unknown": 4,
+                "satisfied->violated": 571,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 596222,
+                "unknown->violated": 7,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 11717
+              }
+            }
+          },
+          "changed_checks": 582,
+          "matched_checks": 9909722,
+          "transitions": {
+            "satisfied->satisfied": 7909754,
+            "satisfied->unknown": 4,
+            "satisfied->violated": 571,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1640597,
+            "unknown->violated": 7,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 358789
+          }
+        }
+      },
+      "secondary_vectors": {
+        "matched_secondary_definitions": 9909722,
+        "secondary_definitions_added_on_common_rows": 0,
+        "secondary_definitions_on_added_rows": 2353,
+        "secondary_definitions_on_removed_rows": 63,
+        "secondary_definitions_removed_on_common_rows": 0
+      },
+      "unmatched_rows_by_primary_family": {
+        "added": {
+          "oneOf": 4,
+          "single": 29
+        },
+        "removed": {
+          "single": 1
+        }
+      }
+    },
+    "train": {
+      "artifacts": [
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v1_minocc100/df_train.parquet",
+          "rows": 854411,
+          "sha256": "e6551556cab42d503fdb4c5d5920b9e2b58350289f47d81b529001dbe6593b3a"
+        },
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v2_minocc100/df_train.parquet",
+          "rows": 854576,
+          "sha256": "4451a71a442b46bb4597f1dd64d72c438154e17fcb841e14eb3d831bbef76e59"
+        }
+      ],
+      "changed_secondary_rows_by_primary_family": {
+        "conflictWith": 14,
+        "distinct": 3,
+        "inverse": 943,
+        "itemRequiresStatement": 2,
+        "oneOf": 2,
+        "single": 64,
+        "symmetric": 1,
+        "type": 1582,
+        "valueRequiresStatement": 1,
+        "valueType": 104
+      },
+      "common_row_expressibility_transitions": {
+        "True->True": 854410
+      },
+      "examples": {
+        "added_rows": [
+          {
+            "primary_family": "oneOf",
+            "source_index": 846670,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:699"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 850588,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:4617"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 851856,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:5885"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 852150,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:6179"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 853711,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:7740"
+          },
+          {
+            "primary_family": "oneOf",
+            "source_index": 855673,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:9702"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 859026,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:2037"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 860426,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:3437"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 864535,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:7546"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 865963,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:8974"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 871329,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:14340"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 871433,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:14444"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 872123,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:15134"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 879642,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:22653"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 880570,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:23581"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 882560,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:25571"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 887022,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:30033"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 887398,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:30409"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 887729,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:30740"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 891672,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:34683"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 892045,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:35056"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 892111,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:35122"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 894187,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:37198"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 896892,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:39903"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 898844,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:41855"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 900082,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:43093"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 900206,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:43217"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 901872,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:44883"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 902886,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:45897"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 905048,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:48059"
+          }
+        ],
+        "removed_rows": [
+          {
+            "primary_family": "single",
+            "source_index": 872826,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:15837"
+          }
+        ],
+        "secondary_label_changes": [
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 67978,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:67979"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P1454-EF037F37-C9BA-4851-8BF6-4B8C1F41F7A6",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 72215,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:72216"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P1435-7D1F4C2D-F621-4934-8F5B-965069F12AC6",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "satisfied"
+              },
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P3259-7669D45C-B287-410B-A85E-7A4BE5D5B033",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "unknown"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 82872,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:82873"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P3259-7669D45C-B287-410B-A85E-7A4BE5D5B033",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "unknown"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 92355,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:92356"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P306-3FB1A9B5-87CB-4E7E-AF59-CA2CFDC5A2D7",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 105516,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:105517"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P462-A007ED00-7622-49DF-9BBB-0993C76DA97E",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 136117,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:136118"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P306-3FB1A9B5-87CB-4E7E-AF59-CA2CFDC5A2D7",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 155139,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:155140"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P306-3FB1A9B5-87CB-4E7E-AF59-CA2CFDC5A2D7",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 155140,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:155141"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P3259-7669D45C-B287-410B-A85E-7A4BE5D5B033",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 158157,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:158158"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "distinct",
+            "source_index": 182232,
+            "source_key": "constraint-corrections-distinct.tsv.gz.full.train.tsv.gz:21094"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "distinct",
+            "source_index": 255358,
+            "source_key": "constraint-corrections-distinct.tsv.gz.full.train.tsv.gz:94220"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "distinct",
+            "source_index": 380954,
+            "source_key": "constraint-corrections-distinct.tsv.gz.full.train.tsv.gz:219816"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526293,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:126"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526330,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:163"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526858,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:691"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526983,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:816"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527095,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:928"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527144,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:977"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527421,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1254"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527836,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1669"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528107,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1940"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528150,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1983"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528170,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2003"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528442,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2275"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528678,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2511"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528799,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2632"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528908,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2741"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529103,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2936"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529307,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:3140"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 529334,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:3167"
+          }
+        ],
+        "secondary_selection_changes": []
+      },
+      "rows": {
+        "added": 166,
+        "common": 854410,
+        "common_with_changed_expressibility": 0,
+        "common_with_changed_primary_label": 0,
+        "common_with_changed_secondary_label": 2716,
+        "common_with_changed_secondary_selection": 0,
+        "new": 854576,
+        "old": 854411,
+        "removed": 1
+      },
+      "secondary_outcomes": {
+        "post": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 15517848,
+              "transitions": {
+                "satisfied->satisfied": 15331582,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 146217,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 40049
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 6349718,
+              "transitions": {
+                "satisfied->satisfied": 6304699,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 38126,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 6893
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 1206924,
+              "transitions": {
+                "satisfied->satisfied": 10943,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 926458,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 269523
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 3068669,
+              "transitions": {
+                "satisfied->satisfied": 2726304,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 59452,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 282913
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 266290,
+              "transitions": {
+                "satisfied->satisfied": 77978,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 187396,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 916
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 7321267,
+              "transitions": {
+                "satisfied->satisfied": 6097001,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1165786,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 58480
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 191375,
+              "transitions": {
+                "satisfied->satisfied": 527,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 189735,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1113
+              }
+            },
+            "type": {
+              "changed_checks": 3,
+              "matched_checks": 4552512,
+              "transitions": {
+                "satisfied->satisfied": 4165533,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 3,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 110807,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 276169
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 2207403,
+              "transitions": {
+                "satisfied->satisfied": 36828,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 2146797,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 23778
+              }
+            },
+            "valueType": {
+              "changed_checks": 2711,
+              "matched_checks": 2870356,
+              "transitions": {
+                "satisfied->satisfied": 184113,
+                "satisfied->unknown": 21,
+                "satisfied->violated": 2633,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 2657171,
+                "unknown->violated": 57,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 26361
+              }
+            }
+          },
+          "changed_checks": 2714,
+          "matched_checks": 43552362,
+          "transitions": {
+            "satisfied->satisfied": 34935508,
+            "satisfied->unknown": 21,
+            "satisfied->violated": 2636,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 7627945,
+            "unknown->violated": 57,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 986195
+          }
+        },
+        "pre": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 15517848,
+              "transitions": {
+                "satisfied->satisfied": 15400577,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 198,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 117073
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 6349718,
+              "transitions": {
+                "satisfied->satisfied": 6336049,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 6325,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 7344
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 1206924,
+              "transitions": {
+                "satisfied->satisfied": 13408,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 921007,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 272509
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 3068669,
+              "transitions": {
+                "satisfied->satisfied": 2696442,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 7813,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 364414
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 266290,
+              "transitions": {
+                "satisfied->satisfied": 78055,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 187289,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 946
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 7321267,
+              "transitions": {
+                "satisfied->satisfied": 6131469,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1128525,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 61273
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 191375,
+              "transitions": {
+                "satisfied->satisfied": 635,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 189064,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1676
+              }
+            },
+            "type": {
+              "changed_checks": 3,
+              "matched_checks": 4552512,
+              "transitions": {
+                "satisfied->satisfied": 3843932,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 3,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 55018,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 653559
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 2207403,
+              "transitions": {
+                "satisfied->satisfied": 46990,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 2130303,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 30110
+              }
+            },
+            "valueType": {
+              "changed_checks": 2714,
+              "matched_checks": 2870356,
+              "transitions": {
+                "satisfied->satisfied": 186596,
+                "satisfied->unknown": 22,
+                "satisfied->violated": 2634,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 2627387,
+                "unknown->violated": 58,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 53659
+              }
+            }
+          },
+          "changed_checks": 2717,
+          "matched_checks": 43552362,
+          "transitions": {
+            "satisfied->satisfied": 34734153,
+            "satisfied->unknown": 22,
+            "satisfied->violated": 2637,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 7252929,
+            "unknown->violated": 58,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 1562563
+          }
+        }
+      },
+      "secondary_vectors": {
+        "matched_secondary_definitions": 43552362,
+        "secondary_definitions_added_on_common_rows": 0,
+        "secondary_definitions_on_added_rows": 9713,
+        "secondary_definitions_on_removed_rows": 68,
+        "secondary_definitions_removed_on_common_rows": 0
+      },
+      "unmatched_rows_by_primary_family": {
+        "added": {
+          "oneOf": 7,
+          "single": 159
+        },
+        "removed": {
+          "single": 1
+        }
+      }
+    },
+    "val_verified": {
+      "artifacts": [
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v1_minocc100/df_val_verified.parquet",
+          "rows": 198677,
+          "sha256": "572908ad410ec790ccf03be85f7a011df905bbfeceb1749820040d1eb48bde74"
+        },
+        {
+          "path": "/home/mvazquez/fidelity-safety-gap-validator-work/data/interim/bounded_identity_v2_minocc100/df_val_verified.parquet",
+          "rows": 198712,
+          "sha256": "5464481b3d51e04a7e49c78345adf41c6159fba1b3feedf96efcd167b1a928b5"
+        }
+      ],
+      "changed_secondary_rows_by_primary_family": {
+        "conflictWith": 3,
+        "distinct": 2,
+        "inverse": 216,
+        "itemRequiresStatement": 2,
+        "single": 15,
+        "symmetric": 1,
+        "type": 333,
+        "valueType": 16
+      },
+      "common_row_expressibility_transitions": {
+        "False->False": 15562,
+        "False->True": 1,
+        "True->True": 183112
+      },
+      "examples": {
+        "added_rows": [
+          {
+            "primary_family": "oneOf",
+            "source_index": 853320,
+            "source_key": "constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:7349"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 867726,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:10737"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 872351,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:15362"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 873300,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:16311"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 880370,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:23381"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 880732,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:23743"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 884413,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:27424"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 892260,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:35271"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 895435,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:38446"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 898165,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:41176"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 900833,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:43844"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 909951,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:52962"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 912945,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:55956"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 922152,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:65163"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 922290,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:65301"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 924219,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:67230"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 927853,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:70864"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 930397,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:73408"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 932284,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:75295"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 962393,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:105404"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 963565,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:106576"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 974388,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:117399"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 981378,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:124389"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 989408,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:132419"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 996708,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:139719"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1004922,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:147933"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1015683,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:158694"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1016572,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:159583"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1036707,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:179718"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1044507,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:187518"
+          }
+        ],
+        "removed_rows": [
+          {
+            "primary_family": "single",
+            "source_index": 922927,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:65938"
+          },
+          {
+            "primary_family": "single",
+            "source_index": 1027539,
+            "source_key": "constraint-corrections-single.tsv.gz.full.train.tsv.gz:170550"
+          }
+        ],
+        "secondary_label_changes": [
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P512-FD131714-1E66-491E-9544-F59D862BA42E",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 2792,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:2793"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P462-A007ED00-7622-49DF-9BBB-0993C76DA97E",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "conflictWith",
+            "source_index": 124248,
+            "source_key": "constraint-corrections-conflictWith.tsv.gz.full.train.tsv.gz:124249"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "distinct",
+            "source_index": 243771,
+            "source_key": "constraint-corrections-distinct.tsv.gz.full.train.tsv.gz:82633"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "unknown",
+                "old_pre": "unknown"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526565,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:398"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 526793,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:626"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527286,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1119"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 527447,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:1280"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P306-3FB1A9B5-87CB-4E7E-AF59-CA2CFDC5A2D7",
+                "family": "valueType",
+                "new_post": "unknown",
+                "new_pre": "unknown",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 528327,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:2160"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 533817,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:7650"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 534679,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:8512"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535008,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:8841"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535249,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:9082"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535565,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:9398"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 535964,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:9797"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 536472,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:10305"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 536719,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:10552"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 537366,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:11199"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 538250,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:12083"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 539008,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:12841"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 539590,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:13423"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 539992,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:13825"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 541584,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:15417"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 542079,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:15912"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 542584,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:16417"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 542658,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:16491"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 547043,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:20876"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 548903,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:22736"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 549304,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:23137"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 550640,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:24473"
+          },
+          {
+            "changes": [
+              {
+                "constraint": "iri:http://www.wikidata.org/entity/statement/P196-53A04187-F8DF-40D7-8784-34E1F20871D3",
+                "family": "valueType",
+                "new_post": "violated",
+                "new_pre": "violated",
+                "old_post": "satisfied",
+                "old_pre": "satisfied"
+              }
+            ],
+            "primary_family": "inverse",
+            "source_index": 550705,
+            "source_key": "constraint-corrections-inverse.tsv.gz.full.train.tsv.gz:24538"
+          }
+        ],
+        "secondary_selection_changes": []
+      },
+      "rows": {
+        "added": 37,
+        "common": 198675,
+        "common_with_changed_expressibility": 1,
+        "common_with_changed_primary_label": 0,
+        "common_with_changed_secondary_label": 588,
+        "common_with_changed_secondary_selection": 0,
+        "new": 198712,
+        "old": 198677,
+        "removed": 2
+      },
+      "secondary_outcomes": {
+        "post": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 3585682,
+              "transitions": {
+                "satisfied->satisfied": 3545070,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 31810,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 8802
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 1406340,
+              "transitions": {
+                "satisfied->satisfied": 1396532,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 8225,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1583
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 261555,
+              "transitions": {
+                "satisfied->satisfied": 2407,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 201707,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 57441
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 732585,
+              "transitions": {
+                "satisfied->satisfied": 647126,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 13094,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 72365
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 61479,
+              "transitions": {
+                "satisfied->satisfied": 17341,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 43944,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 194
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 1637406,
+              "transitions": {
+                "satisfied->satisfied": 1359865,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 264733,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 12808
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 46447,
+              "transitions": {
+                "satisfied->satisfied": 102,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 46069,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 276
+              }
+            },
+            "type": {
+              "changed_checks": 0,
+              "matched_checks": 1034861,
+              "transitions": {
+                "satisfied->satisfied": 941958,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 25237,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 67666
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 498402,
+              "transitions": {
+                "satisfied->satisfied": 8089,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 485051,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 5262
+              }
+            },
+            "valueType": {
+              "changed_checks": 587,
+              "matched_checks": 656178,
+              "transitions": {
+                "satisfied->satisfied": 47564,
+                "satisfied->unknown": 8,
+                "satisfied->violated": 571,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 602041,
+                "unknown->violated": 8,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 5986
+              }
+            }
+          },
+          "changed_checks": 587,
+          "matched_checks": 9920935,
+          "transitions": {
+            "satisfied->satisfied": 7966054,
+            "satisfied->unknown": 8,
+            "satisfied->violated": 571,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1721911,
+            "unknown->violated": 8,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 232383
+          }
+        },
+        "pre": {
+          "by_constraint_family": {
+            "conflictWith": {
+              "changed_checks": 0,
+              "matched_checks": 3585682,
+              "transitions": {
+                "satisfied->satisfied": 3560290,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 37,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 25355
+              }
+            },
+            "distinct": {
+              "changed_checks": 0,
+              "matched_checks": 1406340,
+              "transitions": {
+                "satisfied->satisfied": 1403322,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1334,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 1684
+              }
+            },
+            "inverse": {
+              "changed_checks": 0,
+              "matched_checks": 261555,
+              "transitions": {
+                "satisfied->satisfied": 2906,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 200548,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 58101
+              }
+            },
+            "itemRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 732585,
+              "transitions": {
+                "satisfied->satisfied": 636448,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 1647,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 94490
+              }
+            },
+            "oneOf": {
+              "changed_checks": 0,
+              "matched_checks": 61479,
+              "transitions": {
+                "satisfied->satisfied": 17361,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 43918,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 200
+              }
+            },
+            "single": {
+              "changed_checks": 0,
+              "matched_checks": 1637406,
+              "transitions": {
+                "satisfied->satisfied": 1367293,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 256713,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 13400
+              }
+            },
+            "symmetric": {
+              "changed_checks": 0,
+              "matched_checks": 46447,
+              "transitions": {
+                "satisfied->satisfied": 130,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 45909,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 408
+              }
+            },
+            "type": {
+              "changed_checks": 0,
+              "matched_checks": 1034861,
+              "transitions": {
+                "satisfied->satisfied": 872290,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 12681,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 149890
+              }
+            },
+            "valueRequiresStatement": {
+              "changed_checks": 0,
+              "matched_checks": 498402,
+              "transitions": {
+                "satisfied->satisfied": 10346,
+                "satisfied->unknown": 0,
+                "satisfied->violated": 0,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 481420,
+                "unknown->violated": 0,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 6636
+              }
+            },
+            "valueType": {
+              "changed_checks": 588,
+              "matched_checks": 656178,
+              "transitions": {
+                "satisfied->satisfied": 48188,
+                "satisfied->unknown": 9,
+                "satisfied->violated": 571,
+                "unknown->satisfied": 0,
+                "unknown->unknown": 595627,
+                "unknown->violated": 8,
+                "violated->satisfied": 0,
+                "violated->unknown": 0,
+                "violated->violated": 11775
+              }
+            }
+          },
+          "changed_checks": 588,
+          "matched_checks": 9920935,
+          "transitions": {
+            "satisfied->satisfied": 7918574,
+            "satisfied->unknown": 9,
+            "satisfied->violated": 571,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1639834,
+            "unknown->violated": 8,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 361939
+          }
+        }
+      },
+      "secondary_vectors": {
+        "matched_secondary_definitions": 9920935,
+        "secondary_definitions_added_on_common_rows": 0,
+        "secondary_definitions_on_added_rows": 2247,
+        "secondary_definitions_on_removed_rows": 94,
+        "secondary_definitions_removed_on_common_rows": 0
+      },
+      "unmatched_rows_by_primary_family": {
+        "added": {
+          "oneOf": 2,
+          "single": 35
+        },
+        "removed": {
+          "single": 2
+        }
+      }
+    }
+  },
+  "total_rows": {
+    "added": 236,
+    "common": 1251809,
+    "common_with_changed_expressibility": 2,
+    "common_with_changed_primary_label": 0,
+    "common_with_changed_secondary_label": 3886,
+    "common_with_changed_secondary_selection": 0,
+    "new": 1252045,
+    "old": 1251813,
+    "removed": 4
+  },
+  "total_secondary_outcomes": {
+    "post": {
+      "by_constraint_family": {
+        "conflictWith": {
+          "changed_checks": 0,
+          "matched_checks": 22682244,
+          "transitions": {
+            "satisfied->satisfied": 22415624,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 209317,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 57303
+          }
+        },
+        "distinct": {
+          "changed_checks": 0,
+          "matched_checks": 9160089,
+          "transitions": {
+            "satisfied->satisfied": 9095602,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 54513,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 9974
+          }
+        },
+        "inverse": {
+          "changed_checks": 0,
+          "matched_checks": 1730672,
+          "transitions": {
+            "satisfied->satisfied": 15778,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1330178,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 384716
+          }
+        },
+        "itemRequiresStatement": {
+          "changed_checks": 0,
+          "matched_checks": 4533375,
+          "transitions": {
+            "satisfied->satisfied": 4020503,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 85480,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 427392
+          }
+        },
+        "oneOf": {
+          "changed_checks": 0,
+          "matched_checks": 389137,
+          "transitions": {
+            "satisfied->satisfied": 112823,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 275020,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 1294
+          }
+        },
+        "single": {
+          "changed_checks": 0,
+          "matched_checks": 10593744,
+          "transitions": {
+            "satisfied->satisfied": 8815146,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1694644,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 83954
+          }
+        },
+        "symmetric": {
+          "changed_checks": 0,
+          "matched_checks": 284094,
+          "transitions": {
+            "satisfied->satisfied": 738,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 281730,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 1626
+          }
+        },
+        "type": {
+          "changed_checks": 3,
+          "matched_checks": 6621185,
+          "transitions": {
+            "satisfied->satisfied": 6049574,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 3,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 161131,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 410477
+          }
+        },
+        "valueRequiresStatement": {
+          "changed_checks": 0,
+          "matched_checks": 3205195,
+          "transitions": {
+            "satisfied->satisfied": 52979,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 3117702,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 34514
+          }
+        },
+        "valueType": {
+          "changed_checks": 3880,
+          "matched_checks": 4183284,
+          "transitions": {
+            "satisfied->satisfied": 279207,
+            "satisfied->unknown": 33,
+            "satisfied->violated": 3774,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 3861956,
+            "unknown->violated": 73,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 38241
+          }
+        }
+      },
+      "changed_checks": 3883,
+      "matched_checks": 63383019,
+      "transitions": {
+        "satisfied->satisfied": 50857974,
+        "satisfied->unknown": 33,
+        "satisfied->violated": 3777,
+        "unknown->satisfied": 0,
+        "unknown->unknown": 11071671,
+        "unknown->violated": 73,
+        "violated->satisfied": 0,
+        "violated->unknown": 0,
+        "violated->violated": 1449491
+      }
+    },
+    "pre": {
+      "by_constraint_family": {
+        "conflictWith": {
+          "changed_checks": 0,
+          "matched_checks": 22682244,
+          "transitions": {
+            "satisfied->satisfied": 22513895,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 280,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 168069
+          }
+        },
+        "distinct": {
+          "changed_checks": 0,
+          "matched_checks": 9160089,
+          "transitions": {
+            "satisfied->satisfied": 9140473,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 9005,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 10611
+          }
+        },
+        "inverse": {
+          "changed_checks": 0,
+          "matched_checks": 1730672,
+          "transitions": {
+            "satisfied->satisfied": 19329,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1322301,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 389042
+          }
+        },
+        "itemRequiresStatement": {
+          "changed_checks": 0,
+          "matched_checks": 4533375,
+          "transitions": {
+            "satisfied->satisfied": 3969235,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 11045,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 553095
+          }
+        },
+        "oneOf": {
+          "changed_checks": 0,
+          "matched_checks": 389137,
+          "transitions": {
+            "satisfied->satisfied": 112931,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 274872,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 1334
+          }
+        },
+        "single": {
+          "changed_checks": 0,
+          "matched_checks": 10593744,
+          "transitions": {
+            "satisfied->satisfied": 8864452,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 1641333,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 87959
+          }
+        },
+        "symmetric": {
+          "changed_checks": 0,
+          "matched_checks": 284094,
+          "transitions": {
+            "satisfied->satisfied": 898,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 280747,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 2449
+          }
+        },
+        "type": {
+          "changed_checks": 3,
+          "matched_checks": 6621185,
+          "transitions": {
+            "satisfied->satisfied": 5590667,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 3,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 80518,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 949997
+          }
+        },
+        "valueRequiresStatement": {
+          "changed_checks": 0,
+          "matched_checks": 3205195,
+          "transitions": {
+            "satisfied->satisfied": 67588,
+            "satisfied->unknown": 0,
+            "satisfied->violated": 0,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 3094023,
+            "unknown->violated": 0,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 43584
+          }
+        },
+        "valueType": {
+          "changed_checks": 3884,
+          "matched_checks": 4183284,
+          "transitions": {
+            "satisfied->satisfied": 283013,
+            "satisfied->unknown": 35,
+            "satisfied->violated": 3776,
+            "unknown->satisfied": 0,
+            "unknown->unknown": 3819236,
+            "unknown->violated": 73,
+            "violated->satisfied": 0,
+            "violated->unknown": 0,
+            "violated->violated": 77151
+          }
+        }
+      },
+      "changed_checks": 3887,
+      "matched_checks": 63383019,
+      "transitions": {
+        "satisfied->satisfied": 50562481,
+        "satisfied->unknown": 35,
+        "satisfied->violated": 3779,
+        "unknown->satisfied": 0,
+        "unknown->unknown": 10533360,
+        "unknown->violated": 73,
+        "violated->satisfied": 0,
+        "violated->unknown": 0,
+        "violated->violated": 2283291
+      }
+    }
+  }
+}
