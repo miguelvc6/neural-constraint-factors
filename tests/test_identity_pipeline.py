@@ -66,7 +66,8 @@ def bridge(tmp_path):
         intern_record(encoder, raw)
         row = encode_record(raw, encoder, vocab, registry)
         evaluator = CandidateConstraintEvaluator(str(registry_path), encoder=encoder, assume_complete=True,
-                                                  constraint_scope="local", use_encoded_ids=True, hierarchy_path=None)
+                                                  constraint_scope="local", use_encoded_ids=True, hierarchy_path=None,
+                                                  identity_contract={"registry_sha256": __import__("hashlib").sha256(registry_path.read_bytes()).hexdigest()})
         return encoder, vocab, registry, row, evaluator
     return construct
 
@@ -300,6 +301,7 @@ def test_reranker_prediction_artifacts_preserve_partial_slots_and_replay(bridge,
     row = label_record(row, evaluator)
     enc.save(tmp_path / "globalintencoder.txt")
     (tmp_path / "identity_contract.json").write_text(json.dumps({"representation_version": 1,
+        "registry_sha256": evaluator.registry_identity["sha256"],
         "semantic_interner_sha256": hashlib.sha256((tmp_path / "globalintencoder.txt").read_bytes()).hexdigest()}))
     dataset = tmp_path / "df_test_verified.parquet"
     pd.DataFrame([row]).to_parquet(dataset)
@@ -311,9 +313,11 @@ def test_reranker_prediction_artifacts_preserve_partial_slots_and_replay(bridge,
     loaded_rows = module._load_parquet_rows(tmp_path, "test_verified")
     path = module._persist_identity_predictions(predictions, loaded_rows, evaluator,
         output_dir=tmp_path / "predictions/test_verified", dataset_path=dataset,
-        graph_path=tmp_path / "test_graph.pkl", config_path=None, checkpoint_path=None, dataset_variant="fixture")
+        graph_path=tmp_path / "test_graph.pkl", config_path=None, checkpoint_path=None, dataset_variant="fixture",
+        split="test_verified")
     slots, _ = load_and_validate_predictions(path, rows=[SimpleNamespace(**row)], dataset_path=dataset,
-        graph_paths=[], dataset_variant="fixture", hierarchy_identity=evaluator.hierarchy_identity)
+        graph_paths=[], dataset_variant="fixture", hierarchy_identity=evaluator.hierarchy_identity,
+        split="test_verified", registry_path=evaluator.registry_path)
     assert slots.tolist() == [[12, 0, 10, 0, 0, 0]]
     frame = pd.read_parquet(path)
     assert frame.iloc[0]["grounding_statuses"].tolist() == ["role", "absent", "role", "absent", "absent", "absent"]

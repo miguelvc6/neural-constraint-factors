@@ -29,7 +29,9 @@ os.environ.setdefault("TMPDIR", str(ROOT / "data/tmp"))
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from modules.identity_encoding import IdentityEncoder, OutputVocabulary, SEMANTIC_COLUMNS, SLOT_NAMES
+from modules.identity_encoding import IdentityEncoder, OutputVocabulary, SEMANTIC_COLUMNS, SLOT_NAMES, REPRESENTATION_VERSION, GROUNDING_VERSION
+from modules.identity_vocabulary import fit_output_vocabulary
+from modules.constraint_checkers import VALIDATOR_SEMANTICS_VERSION
 from modules.identity_pipeline import encode_record, intern_record, label_record, load_raw_registry, prepare_registry
 from modules.identity_graph_audit import audit_identity_graph
 from modules.semantic_identity import ROLE_NAMES, parse_raw_record, other_entity
@@ -59,7 +61,19 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def semantic_paths() -> list[Path]:
+def semantic_paths(dataset: Path | None = None) -> list[Path]:
+    if dataset is not None:
+        manifest = json.loads((dataset / "semantic_sources/manifest.json").read_text())
+        imported = json.loads((IMPORT / "import_manifest.json").read_text())
+        pinned = {item["path"]: item["sha256"] for item in imported["artifacts"].values()}
+        raw_pinned = {item["path"]: item["sha256"] for item in imported["raw_shards"]}
+        assert manifest["representation_version"] == REPRESENTATION_VERSION
+        assert manifest["parser_sha256"] == sha256(ROOT / "src/modules/semantic_identity.py")
+        for item in manifest["chunks"]:
+            assert item["source_sha256"] == pinned[item["source"]]
+            assert item["raw_sha256"] == raw_pinned[item["raw_source"]]
+            assert item["sha256"] == sha256(ROOT / item["path"])
+        return [ROOT / chunk["path"] for chunk in manifest["chunks"]]
     manifest = json.loads((AUDIT / "semantic_manifest.json").read_text())
     return [AUDIT / "semantic_chunks" / Path(chunk["path"]).name for chunk in manifest["chunks"]]
 
@@ -71,7 +85,110 @@ def records(path: Path):
         yield from batch.to_pylist()
 
 
-def make_encoder(rows, destination: Path):
+def _source_chunk(task):
+    """Reparse blank-bearing records from their actual TSV; copy others losslessly."""
+    source, destination = map(Path, task)
+    pa.set_cpu_count(1)
+    started = time.monotonic()
+    cache = destination.with_suffix(".source.json")
+    if cache.exists():
+        previous = json.loads(cache.read_text())
+        if (previous["parser_sha256"] == sha256(ROOT / "src/modules/semantic_identity.py")
+                and previous["source_sha256"] == sha256(source)
+                and previous["sha256"] == sha256(destination)
+                and previous["raw_sha256"] == sha256(ROOT / previous["raw_source"])):
+            return previous
+        raise ValueError(f"Source chunk resume mismatch: {destination}")
+    wanted = {}
+    for row in records(source):
+        values = (item for name in SEMANTIC_COLUMNS if name in row
+                  for item in (row[name] if isinstance(row[name], list) else [row[name]]))
+        if any(isinstance(value, str) and value.startswith("bnode:") for value in values) or any(
+                str(row.get(name, "")).startswith("bnode:") for name in SLOT_NAMES):
+            wanted[row["source_line"]] = row
+    raw_path = ROOT / "data/raw/full" / source.name.removesuffix(".parquet")
+    if wanted:
+        raw_path = ROOT / "data/raw/full" / next(iter(wanted.values()))["source_file"]
+    elif source.name.endswith(".parquet"):
+        raw_path = ROOT / "data/raw/full" / next(records(source))["source_file"]
+    corrected, changed = {}, 0
+    if wanted:
+        last = max(wanted)
+        with gzip.open(raw_path, "rt", encoding="utf-8") as handle:
+            for number, line in enumerate(handle, 1):
+                if number > last:
+                    break
+                if number not in wanted:
+                    continue
+                old = wanted[number]
+                parsed = parse_raw_record(line.rstrip("\n").split("\t"), source_key=old["source_key"])
+                assert parsed.compatible and parsed.roles == tuple(old[name] for name in ROLE_NAMES)
+                assert parsed.six_slots() == tuple(old[name] for name in SLOT_NAMES)
+                assert parsed.constraint_id == old["constraint_id"]
+                assert parsed.described_owners == set(old["described_owners"])
+                row = dict(old)
+                for prefix, owner in (("subject", parsed.roles[0]), ("object", parsed.roles[2]),
+                                      ("other_entity", other_entity(parsed.roles))):
+                    facts = parsed.facts_by_owner.get(owner, [])
+                    row[prefix + "_predicates"] = [p for p, _ in facts]
+                    row[prefix + "_objects"] = [o for _, o in facts]
+                corrected[number] = row
+                changed += row != old
+        assert len(corrected) == len(wanted), f"Raw records missing from {raw_path}: {sorted(set(wanted) - set(corrected))[:10]}"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    schema = pq.ParquetFile(source).schema_arrow
+    schema = pa.schema([schema.field(name) for name in RECORD_COLUMNS if name in schema.names])
+    temporary = destination.with_suffix(".tmp.parquet")
+    count, buffer = 0, []
+    with pq.ParquetWriter(temporary, schema, compression="zstd") as writer:
+        for row in records(source):
+            buffer.append(corrected.get(row["source_line"], row))
+            count += 1
+            if len(buffer) == 1024:
+                writer.write_table(pa.Table.from_pylist(buffer, schema=schema))
+                buffer.clear()
+        if buffer:
+            writer.write_table(pa.Table.from_pylist(buffer, schema=schema))
+    temporary.replace(destination)
+    result = {"path": str(destination.relative_to(ROOT)), "rows": count, "sha256": sha256(destination),
+            "size_bytes": destination.stat().st_size, "blank_rows_reparsed": len(wanted),
+            "records_changed": changed, "source": str(source.relative_to(ROOT)), "source_sha256": sha256(source),
+            "raw_source": str(raw_path.relative_to(ROOT)), "raw_sha256": sha256(raw_path),
+            "parser_sha256": sha256(ROOT / "src/modules/semantic_identity.py"),
+            "runtime_seconds": time.monotonic() - started}
+    write_json(cache, result)
+    return result
+
+
+def rebuild_sources(args):
+    destination = args.output / "semantic_sources"
+    manifest_path = destination / "manifest.json"
+    imported = json.loads((IMPORT / "import_manifest.json").read_text())
+    for item in imported["raw_shards"]:
+        raw = ROOT / item["path"]
+        if raw.stat().st_size != item["size_bytes"] or sha256(raw) != item["sha256"]:
+            raise ValueError(f"Raw source differs from authenticated input: {raw}")
+    if manifest_path.exists():
+        existing = json.loads(manifest_path.read_text())
+        assert existing["parser_sha256"] == sha256(ROOT / "src/modules/semantic_identity.py")
+        assert all(sha256(ROOT / item["path"]) == item["sha256"] for item in existing["chunks"])
+        print(json.dumps({"source_resume": True, "rows": existing["rows"]}), flush=True)
+        return
+    tasks = [(str(path), str(destination / path.name)) for path in semantic_paths()]
+    chunks, started = [], time.monotonic()
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        from concurrent.futures import as_completed
+        for future in as_completed([pool.submit(_source_chunk, task) for task in tasks]):
+            chunks.append(future.result())
+            print(json.dumps({"source_chunks": len(chunks), "rows": sum(item["rows"] for item in chunks)}), flush=True)
+    write_json(manifest_path, {"representation_version": REPRESENTATION_VERSION,
+        "parser_sha256": sha256(ROOT / "src/modules/semantic_identity.py"),
+        "rows": sum(item["rows"] for item in chunks), "blank_rows_reparsed": sum(item["blank_rows_reparsed"] for item in chunks),
+        "records_changed": sum(item["records_changed"] for item in chunks),
+        "chunks": sorted(chunks, key=lambda item: item["path"]), "runtime_seconds": time.monotonic() - started})
+
+
+def make_encoder(rows, destination: Path, vocabulary_payload=None):
     encoder = IdentityEncoder.from_feature_file(FEATURES)
     registry = prepare_registry(encoder, load_raw_registry(REGISTRY))
     hierarchy = json.loads(HIERARCHY.read_text())
@@ -84,17 +201,19 @@ def make_encoder(rows, destination: Path):
         interned_rows += 1
         if interned_rows % 100000 == 0:
             print(json.dumps({"interned_rows": interned_rows, "semantic_terms": len(encoder._encoding)}), flush=True)
-    encoder.output_vocab_payload = json.loads((FOLLOWUP / "verified_train_vocab.json").read_text())
+    # The empty bootstrap domain cannot influence historical semantic checks.
+    # The final domain is fitted after every parent's primary is re-evaluated.
+    encoder.output_vocab_payload = vocabulary_payload or fit_output_vocabulary([], encoder)
     encoder.freeze()
     destination.mkdir(parents=True, exist_ok=True)
     encoder.save(destination / "globalintencoder.txt")
     write_json(destination / "target_vocabs.json", encoder.output_vocab_payload)
     write_json(destination / "identity_contract.json", {
-        "representation_version": 1, "grounding_version": 1,
-        "validator_profile": "audited_v3_bounded", "validator_reference_revision": "018e2845de43bdb9480a1aa9a7791befb8b317ee",
+        "representation_version": REPRESENTATION_VERSION, "grounding_version": GROUNDING_VERSION,
+        "validator_profile": "validator_v4_bounded", "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION,
         "input_features": encoder.input_feature_count, "semantic_terms": len(encoder._encoding),
         "source_rows_interned": interned_rows,
-        "input_vocabulary_sha256": sha256(FEATURES), "output_vocabulary_sha256": sha256(FOLLOWUP / "verified_train_vocab.json"),
+        "input_vocabulary_sha256": sha256(FEATURES), "output_vocabulary_sha256": sha256(destination / "target_vocabs.json"),
         "semantic_interner_sha256": sha256(destination / "globalintencoder.txt"),
         "registry_sha256": sha256(REGISTRY), "hierarchy_sha256": sha256(HIERARCHY),
         "evidence_policy": "bounded closed world on supplied role fact maps and explicit witness subjects",
@@ -107,7 +226,119 @@ def make_encoder(rows, destination: Path):
 def make_evaluator(encoder):
     return CandidateConstraintEvaluator(str(REGISTRY), encoder=encoder, assume_complete=True,
                                         constraint_scope="local", use_encoded_ids=True,
-                                        hierarchy_path=HIERARCHY, require_hierarchy=True)
+                                        hierarchy_path=HIERARCHY, require_hierarchy=True,
+                                        identity_contract={"registry_sha256": sha256(REGISTRY)})
+
+
+def authenticated_identity(directory):
+    from modules.semantics_provenance import load_dataset_identity_contract
+    contract = load_dataset_identity_contract(directory)
+    if contract is None:
+        raise ValueError(f"Missing identity contract: {directory}")
+    for path, field in ((directory / "target_vocabs.json", "output_vocabulary_sha256"),
+                        (REGISTRY, "registry_sha256"), (HIERARCHY, "hierarchy_sha256")):
+        if sha256(path) != contract[field]:
+            raise ValueError(f"Generation input differs from identity contract: {path}")
+    return contract
+
+
+def code_identity():
+    return {str(path.relative_to(ROOT)): sha256(path) for path in
+            [Path(__file__).resolve(), *(ROOT / "src/modules" / name for name in
+             ("identity_encoding.py", "identity_pipeline.py", "identity_vocabulary.py", "semantic_identity.py",
+              "semantic_versions.py", "semantics_provenance.py", "evidence_state.py", "constraint_checkers.py", "constraint_identity.py",
+              "reranker_eval.py", "class_hierarchy.py"))]}
+
+
+def _primary_chunk(path_string):
+    path, ctx = Path(path_string), _CONTEXT
+    destination = ctx["output"] / "primary_chunks"
+    destination.mkdir(exist_ok=True)
+    manifest_path = destination / (path.stem + ".json")
+    inputs = {"source_sha256": sha256(path), "contract": ctx["contract"]}
+    if manifest_path.exists():
+        previous = json.loads(manifest_path.read_text())
+        if previous["inputs"] != inputs or sha256(ROOT / previous["output"]["path"]) != previous["output"]["sha256"]:
+            raise ValueError(f"Primary verification resume mismatch: {manifest_path}")
+        return previous
+    writer, counts = RowWriter(destination / path.name), Counter()
+    for record in records(path):
+        row = encode_record(record, ctx["encoder"], ctx["vocabulary"], ctx["registry"])
+        outcome = ctx["evaluator"].evaluate_historical(SimpleNamespace(**row),
+                    primary_factor_index=0, factor_constraint_ids=[row["constraint_id"]])
+        pre, post = outcome["pre_outcomes"][0], outcome["post_outcomes"][0]
+        fixed = pre == "violated" and post == "satisfied"
+        writer.add({"source_index": row["source_index"], "source_key": row["source_key"], "split": row["split"],
+                    "primary_pre_outcome": pre, "primary_post_outcome": post, "verified_fix": fixed,
+                    "edit_applicable": outcome["edit_applicable"]})
+        counts["rows"] += 1
+        counts[f"transition:{pre}->{post}"] += 1
+        counts["verified_train"] += fixed and row["split"] == "train"
+    result = {"inputs": inputs, "output": writer.finish(), "counts": dict(counts)}
+    write_json(manifest_path, result)
+    return result
+
+
+def primary_all(args):
+    pa.set_cpu_count(1)
+    bootstrap = authenticated_identity(args.output / "bootstrap")
+    encoder = IdentityEncoder.load(args.output / "bootstrap/globalintencoder.txt")
+    registry = prepare_registry(encoder, load_raw_registry(REGISTRY))
+    from modules.semantics_provenance import expected_semantic_contracts
+    contract = {"bootstrap_identity": bootstrap, "code": code_identity(),
+                "semantic_contracts": expected_semantic_contracts(),
+                "sources_sha256": sha256(args.output / "semantic_sources/manifest.json")}
+    _CONTEXT.update(encoder=encoder, registry=registry, vocabulary=OutputVocabulary(encoder.output_vocab_payload, encoder),
+                    evaluator=make_evaluator(encoder), output=args.output, contract=contract)
+    results, totals, started = [], Counter(), time.monotonic()
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        from concurrent.futures import as_completed
+        for future in as_completed([pool.submit(_primary_chunk, str(path)) for path in semantic_paths(args.output)]):
+            result = future.result()
+            results.append(result)
+            totals.update(result["counts"])
+            print(json.dumps({"primary_chunks": len(results), "rows": totals["rows"]}), flush=True)
+    write_json(args.output / "primary_manifest.json", {"contract": contract, "chunks": results,
+               "counts": dict(totals), "runtime_seconds": time.monotonic() - started})
+
+
+def prepare_verified_vocabulary(args):
+    primary = json.loads((args.output / "primary_manifest.json").read_text())
+    bootstrap = authenticated_identity(args.output / "bootstrap")
+    if bootstrap != primary["contract"]["bootstrap_identity"]:
+        raise ValueError("Bootstrap identity changed after primary verification")
+    encoder = IdentityEncoder.load(args.output / "bootstrap/globalintencoder.txt")
+    if primary["contract"]["code"] != code_identity():
+        raise ValueError("Validator/generation code changed after primary verification")
+    if primary["contract"]["sources_sha256"] != sha256(args.output / "semantic_sources/manifest.json"):
+        raise ValueError("Semantic sources changed after primary verification")
+    outputs = {Path(item["output"]["path"]).name: item["output"] for item in primary["chunks"]}
+    def fitting_rows():
+        for path in semantic_paths(args.output):
+            item = outputs[path.name]
+            outcome_path = ROOT / item["path"]
+            assert sha256(outcome_path) == item["sha256"]
+            flags = iter(pq.read_table(outcome_path).to_pylist())
+            for raw in records(path):
+                flag = next(flags)
+                assert (raw["source_index"], raw["source_key"]) == (flag["source_index"], flag["source_key"])
+                if flag["verified_fix"] and raw["split"] == "train":
+                    yield {**raw, "verified_fix": True}
+            assert next(flags, None) is None
+    encoder.output_vocab_payload = fit_output_vocabulary(fitting_rows(), encoder)
+    assert encoder.output_vocab_payload["fit_rows"] == primary["counts"]["verified_train"]
+    OutputVocabulary(encoder.output_vocab_payload, encoder)
+    encoder.save(args.output / "globalintencoder.txt")
+    write_json(args.output / "target_vocabs.json", encoder.output_vocab_payload)
+    contract = json.loads((args.output / "bootstrap/identity_contract.json").read_text())
+    contract.update(semantic_interner_sha256=sha256(args.output / "globalintencoder.txt"),
+                    output_vocabulary_sha256=sha256(args.output / "target_vocabs.json"),
+                    semantic_sources_sha256=sha256(args.output / "semantic_sources/manifest.json"),
+                    vocabulary_fit_primary_manifest_sha256=sha256(args.output / "primary_manifest.json"))
+    write_json(args.output / "identity_contract.json", contract)
+    print(json.dumps({"verified_train_fit_rows": encoder.output_vocab_payload["fit_rows"],
+                      "entity_constants": len(encoder.output_vocab_payload["entity_terms"]),
+                      "predicate_constants": len(encoder.output_vocab_payload["predicate_terms"])}), flush=True)
 
 
 def trace_raw(rows):
@@ -224,6 +455,8 @@ def _label_chunk(path_string):
     selected = RowWriter(output / (path.stem + ".selected.parquet"))
     reference_file = AUDIT / "profile_chunks/audited_v3_bounded" / path.name
     references = pq.read_table(reference_file, columns=["source_index", "pre_outcome", "post_outcome"]).to_pydict()
+    preliminary = pq.read_table(ctx["output"] / "primary_chunks" / path.name,
+            columns=["source_index", "primary_pre_outcome", "primary_post_outcome"]).to_pydict()
     codes = {"satisfied": 0, "violated": 1, "unknown": 2}
     counts = Counter()
     for position, record in enumerate(records(path)):
@@ -238,8 +471,8 @@ def _label_chunk(path_string):
         index = row["source_index"]
         assert references["source_index"][position] == index
         changed = (codes[pre], codes[post]) != (references["pre_outcome"][position], references["post_outcome"][position])
-        if row["target_expressible"] != bool(ctx["audit_expressible"][index]):
-            raise ValueError(f"Frozen V1 coverage disagrees with the authenticated audit: {row['source_key']}")
+        assert preliminary["source_index"][position] == index
+        assert (pre, post) == (preliminary["primary_pre_outcome"][position], preliminary["primary_post_outcome"][position])
         ledger.add({"source_index": index, "source_key": row["source_key"], "split": row["split"],
                     "parent_row": row["parent_row"], "existing_sample": row["existing_sample"],
                     "constraint_type": row["constraint_type"], "primary_pre_outcome": pre,
@@ -266,28 +499,23 @@ def _label_chunk(path_string):
 
 
 def label_all(args):
+    pa.set_cpu_count(1)
+    identity = authenticated_identity(args.output)
     encoder = IdentityEncoder.load(args.output / "globalintencoder.txt")
     registry = prepare_registry(encoder, load_raw_registry(REGISTRY))
     vocabulary = OutputVocabulary(encoder.output_vocab_payload, encoder)
-    audit = pq.read_table(FOLLOWUP / "row_level_followup.parquet", columns=["source_index", "A_V1"]).to_pydict()
-    if audit["source_index"] != list(range(len(audit["source_index"]))):
-        raise ValueError("Follow-up rows are not in canonical source order")
-    import_manifest = json.loads((IMPORT / "import_manifest.json").read_text())
-    hashes = {Path(item["path"]).name: item["sha256"] for item in import_manifest["artifacts"].values()
-              if "/semantic_chunks/" in item["path"]}
+    sources = json.loads((args.output / "semantic_sources/manifest.json").read_text())
+    hashes = {Path(item["path"]).name: item["sha256"] for item in sources["chunks"]}
     from modules.semantics_provenance import expected_semantic_contracts
-    code = {str(path.relative_to(ROOT)): sha256(path) for path in
-            [ROOT / "scripts/build_identity_dataset.py", *(ROOT / "src/modules" / name for name in
-             ("identity_encoding.py", "identity_pipeline.py", "semantic_identity.py", "evidence_state.py",
-              "constraint_checkers.py", "constraint_identity.py", "reranker_eval.py", "class_hierarchy.py"))]}
-    contract = {"identity": json.loads((args.output / "identity_contract.json").read_text()),
+    code = code_identity()
+    contract = {"identity": identity,
                 "semantic_contracts": expected_semantic_contracts(), "code": code}
     _CONTEXT.update(encoder=encoder, registry=registry, vocabulary=vocabulary, evaluator=make_evaluator(encoder),
-                    output=args.output, source_hashes=hashes, audit_expressible=audit["A_V1"], contract=contract)
+                    output=args.output, source_hashes=hashes, contract=contract)
     started, completed, total = time.monotonic(), [], Counter()
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context("fork")) as pool:
         from concurrent.futures import as_completed
-        futures = [pool.submit(_label_chunk, str(path)) for path in semantic_paths()]
+        futures = [pool.submit(_label_chunk, str(path)) for path in semantic_paths(args.output)]
         for future in as_completed(futures):
             result = future.result()
             completed.append(result)
@@ -369,9 +597,12 @@ def graphs_all(args):
     from modules.semantics_provenance import expected_semantic_contracts
     torch.set_num_threads(1)
     pa.set_cpu_count(1)
+    identity = authenticated_identity(args.output)
     encoder = IdentityEncoder.load(args.output / "globalintencoder.txt")
     registry = prepare_registry(encoder, load_raw_registry(REGISTRY))
     dataset = json.loads((args.output / "dataset_manifest.json").read_text())
+    if dataset["contract"]["identity"] != identity:
+        raise ValueError("Dataset manifest differs from the current identity contract")
     graph_output = (ROOT / "data/processed" / args.output.name).resolve()
     if not graph_output.is_relative_to(ROOT / "data/processed"):
         raise ValueError("Graph output escapes this checkout")
@@ -392,7 +623,7 @@ def graphs_all(args):
         for representation in ("eswc_passive", "factorized"):
             base = graph_output / graph_dataset_filename(split, "node_id", constraint_representation=representation)
             contract_path = base.with_suffix(base.suffix + ".build_contract.json")
-            contract = {"schema_version": 3, "identity_representation_version": 1, "split": split,
+            contract = {"schema_version": 3, "identity_representation_version": REPRESENTATION_VERSION, "split": split,
                         "source_parquet": dataset["splits"][split], "validator_provenance": provenance,
                         "constraint_representation": representation, "encoding": "node_id", "compression": "gzip-1",
                         "graph_builder_sha256": sha256(ROOT / "src/06_graph.py"),
@@ -425,14 +656,14 @@ def graphs_all(args):
             base = graph_output / graph_dataset_filename(split, "node_id", constraint_representation=representation)
             contract_path = base.with_suffix(base.suffix + ".build_contract.json")
             if split.endswith("_verified"):
-                write_json(contract_path, {"schema_version": 3, "identity_representation_version": 1,
+                write_json(contract_path, {"schema_version": 3, "identity_representation_version": REPRESENTATION_VERSION,
                             "source_parquet": dataset["splits"][split], "validator_provenance": provenance,
                             "parts": parts, "constraint_representation": representation})
             count = sum(r["graph_count"] for r in ordered)
             if count != dataset["splits"][split]["rows"]:
                 raise ValueError(f"Graph count differs from rows for {split}/{representation}")
             write_json(base.with_suffix(base.suffix + ".manifest.json"), {
-                "schema_version": 3, "identity_representation_version": 1, "validator_semantics_version": 3,
+                "schema_version": 3, "identity_representation_version": REPRESENTATION_VERSION, "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION,
                 "validator_provenance": provenance, "split": split, "constraint_representation": representation,
                 "persistence_profile": "research_safe", "sharded": True, "graph_count": count,
                 "ordered_shards": ordered, "build_contract": {"path": str(contract_path.relative_to(ROOT)),
@@ -446,13 +677,14 @@ def pilot(args):
     from torch_geometric.data import Batch
     started = time.monotonic()
     selected, counts = [], Counter()
-    paths = semantic_paths()
+    if args.source_dataset is None:
+        raise ValueError("Pilot requires --source-dataset with a completed training-only vocabulary fit")
+    paths = semantic_paths(args.source_dataset)
     if args.sample_size:
         import numpy as np
-        flags = pq.read_table(FOLLOWUP / "row_level_followup.parquet", columns=["F", "A_V1"])
-        verified, expressible = (flags[name].to_numpy() for name in ("F", "A_V1"))
-        splits = np.load(AUDIT / "source_to_split_code.npy", allow_pickle=False)
-        eligible = np.flatnonzero(verified & (expressible | (splits != 0)))
+        eligible = np.concatenate([pq.read_table(args.source_dataset / f"df_{split}.parquet",
+                          columns=["source_index"])["source_index"].to_numpy()
+                          for split in ("train", "val_verified", "test_verified")])
         chosen = np.sort(np.random.default_rng(20260916).choice(eligible, size=min(args.sample_size, len(eligible)), replace=False))
         for path in paths:
             file = pq.ParquetFile(path)
@@ -478,7 +710,8 @@ def pilot(args):
         if len(counts) == 10 and min(counts.values()) >= args.rows_per_family:
             break
     raw_checked = 0 if args.sample_size else trace_raw(selected)
-    encoder, registry = make_encoder(selected, args.output)
+    encoder, registry = make_encoder(selected, args.output,
+            json.loads((args.source_dataset / "target_vocabs.json").read_text()))
     vocabulary = OutputVocabulary(encoder.output_vocab_payload, encoder)
     evaluator = make_evaluator(encoder)
     builder = graph_builder()
@@ -535,9 +768,11 @@ def pilot(args):
     graph_paths = [args.output / "pilot_factorized.pt"]
     prediction_path, _, _ = write_prediction_artifacts(args.output / "historical_replay", frame,
         config_path=None, checkpoint_path=None, dataset_path=dataset_path, graph_paths=graph_paths,
-        dataset_variant=args.output.name, hierarchy_identity=evaluator.hierarchy_identity)
+        dataset_variant=args.output.name, hierarchy_identity=evaluator.hierarchy_identity,
+        registry_path=REGISTRY, split="pilot")
     replay, _ = load_and_validate_predictions(prediction_path, rows=rows, dataset_path=dataset_path,
-        graph_paths=graph_paths, dataset_variant=args.output.name, hierarchy_identity=evaluator.hierarchy_identity)
+        graph_paths=graph_paths, dataset_variant=args.output.name, hierarchy_identity=evaluator.hierarchy_identity,
+        registry_path=REGISTRY, split="pilot")
     assert torch.equal(replay, predictions)
     for index, row in enumerate(rows):
         details = evaluator.evaluate_full(row, candidate_slots=replay[index].tolist())
@@ -557,20 +792,27 @@ def pilot(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=["pilot", "prepare", "label", "materialize", "graphs"], required=True)
+    parser.add_argument("--stage", choices=["sources", "intern", "primary", "pilot", "prepare", "label", "materialize", "graphs"], required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rows-per-family", type=int, default=4)
     parser.add_argument("--sample-size", type=int, default=0)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--row-groups-per-shard", type=int, default=2)
+    parser.add_argument("--source-dataset", type=Path, help="Completed generation supplying a pilot's frozen output vocabulary")
     args = parser.parse_args()
     args.output = args.output.resolve()
     if not args.output.is_relative_to(ROOT / "data"):
         raise ValueError("Generation outputs must stay under this repository's data directory")
-    if args.stage == "pilot":
+    if args.stage == "sources":
+        rebuild_sources(args)
+    elif args.stage == "intern":
+        make_encoder((row for path in semantic_paths(args.output) for row in records(path)), args.output / "bootstrap")
+    elif args.stage == "primary":
+        primary_all(args)
+    elif args.stage == "pilot":
         pilot(args)
     elif args.stage == "prepare":
-        make_encoder((row for path in semantic_paths() for row in records(path)), args.output)
+        prepare_verified_vocabulary(args)
     elif args.stage == "label":
         label_all(args)
     elif args.stage == "materialize":

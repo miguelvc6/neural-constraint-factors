@@ -207,14 +207,24 @@ def _file_identity(path: Path | None) -> dict[str, Any] | None:
 
 
 def _identity_contract(dataset_path: Path) -> dict | None:
-    path = dataset_path.parent / "identity_contract.json"
-    if not path.exists():
+    from modules.semantics_provenance import load_dataset_identity_contract
+    return load_dataset_identity_contract(dataset_path)
+
+
+def _runtime_registry(identity_contract: dict | None, registry_path: Path | None) -> dict | None:
+    from modules.semantics_provenance import validate_runtime_registry
+    if registry_path is None:
+        if identity_contract is not None:
+            raise ValueError("Identity prediction artifacts require the actual runtime registry")
         return None
-    contract = json.loads(path.read_text())
-    encoder_path = dataset_path.parent / "globalintencoder.txt"
-    if contract.get("semantic_interner_sha256") != sha256_file(encoder_path):
-        raise ValueError("Dataset semantic interner differs from its identity contract")
-    return contract
+    identity = validate_runtime_registry(registry_path, identity_contract)
+    identity["path"] = repository_relative_path(Path(registry_path))
+    return identity
+
+
+def _validate_identity_split(dataset_path: Path, split: str, contract: dict | None) -> None:
+    if contract is not None and dataset_path.stem.startswith("df_") and dataset_path.stem != f"df_{split}":
+        raise ValueError("Identity prediction split does not match the dataset artifact name")
 
 
 def write_prediction_artifacts(
@@ -230,7 +240,13 @@ def write_prediction_artifacts(
     source_predictions_path: Path | None = None,
     validator_semantics_version: int = VALIDATOR_SEMANTICS_VERSION,
     hierarchy_identity: dict[str, Any] | None = None,
+    registry_path: Path | None = None,
 ) -> tuple[Path, Path, dict[str, Any]]:
+    identity_contract = _identity_contract(dataset_path)
+    if "representation_version" in frame.columns and identity_contract is None:
+        raise ValueError("Identity predictions lack the dataset identity contract")
+    _validate_identity_split(dataset_path, split, identity_contract)
+    registry_identity = _runtime_registry(identity_contract, registry_path)
     output_dir.mkdir(parents=True, exist_ok=True)
     predictions_path = output_dir / "predictions.parquet"
     manifest_path = output_dir / "predictions.manifest.json"
@@ -245,7 +261,8 @@ def write_prediction_artifacts(
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "validator_semantics_version": int(validator_semantics_version),
         "semantic_contracts": expected_semantic_contracts(),
-        "identity_contract": _identity_contract(dataset_path),
+        "identity_contract": identity_contract,
+        "runtime_registry": registry_identity,
         "hierarchy": hierarchy_identity or {"content_sha256": "fixture-no-hierarchy"},
         "row_count": len(frame),
         "split": split,
@@ -263,8 +280,6 @@ def write_prediction_artifacts(
         "predictions": _file_identity(predictions_path),
     }
     source_predictions = _file_identity(source_predictions_path)
-    if "representation_version" in frame.columns and manifest["identity_contract"] is None:
-        raise ValueError("Identity predictions lack the dataset identity contract")
     if source_predictions is not None:
         manifest["source_predictions"] = source_predictions
     atomic_write_json(manifest_path, manifest)
@@ -281,6 +296,7 @@ def load_and_validate_predictions(
     split: str = "test",
     validator_semantics_version: int = VALIDATOR_SEMANTICS_VERSION,
     hierarchy_identity: dict[str, Any] | None = None,
+    registry_path: Path | None = None,
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     predictions_path = Path(predictions_path)
     if predictions_path.suffix.lower() != ".parquet":
@@ -298,8 +314,16 @@ def load_and_validate_predictions(
         raise ValueError("Prediction replay crosses validator semantics versions.")
     if manifest.get("semantic_contracts") != expected_semantic_contracts():
         raise ValueError("Prediction replay crosses semantic contract versions.")
-    if manifest.get("identity_contract") != _identity_contract(dataset_path):
+    identity_contract = _identity_contract(dataset_path)
+    if manifest.get("identity_contract") != identity_contract:
         raise ValueError("Prediction replay crosses semantic identity or vocabulary contracts.")
+    _validate_identity_split(dataset_path, split, identity_contract)
+    current_registry = _runtime_registry(identity_contract, registry_path)
+    recorded_registry = manifest.get("runtime_registry")
+    if current_registry is not None and (
+        not recorded_registry or recorded_registry.get("sha256") != current_registry["sha256"]
+    ):
+        raise ValueError("Prediction replay crosses runtime constraint registry identities.")
     recorded_hierarchy = manifest.get("hierarchy") or {}
     recorded_hierarchy_checksum = recorded_hierarchy.get("content_sha256")
     if not recorded_hierarchy_checksum:
@@ -328,7 +352,8 @@ def load_and_validate_predictions(
     if actual_identity != expected_identity:
         raise ValueError("Prediction row ordering or row identity does not match the evaluation dataset.")
     dataset_manifest = manifest.get("dataset") or {}
-    if dataset_manifest.get("variant") != dataset_variant or dataset_manifest.get("split") != split:
+    if (manifest.get("split") != split or dataset_manifest.get("variant") != dataset_variant
+            or dataset_manifest.get("split") != split):
         raise ValueError("Prediction dataset identity does not match the requested evaluation dataset.")
     if dataset_manifest.get("row_identity_sha256") != _json_identity(actual_identity):
         raise ValueError("Prediction row-identity checksum is invalid.")

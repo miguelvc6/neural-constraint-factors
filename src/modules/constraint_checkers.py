@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared parser and three-valued symbolic validator (semantics version 3)."""
+"""Shared parser and three-valued symbolic validator (semantics version 4)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Callable, Dict, Iterable, List, Mapping, Sequence, Set, Tuple
 
 
-VALIDATOR_SEMANTICS_VERSION = 3
+VALIDATOR_SEMANTICS_VERSION = 4
 P2303 = "P2303"
 P2305 = "P2305"
 P2306 = "P2306"
@@ -22,9 +22,8 @@ SELECTOR_BY_ITEM = {
     "Q21514624": "subclass",
     "Q30208840": "either",
 }
-# The expanded July-2018 registry uses the Q548... identifier. Q46466787
-# is the later canonical item used by the current constraint documentation.
-MAIN_VALUE_SCOPE_ITEMS = {"Q54828448", "Q46466787"}
+MAIN_VALUE_SCOPE_ITEM = "Q46466787"
+CONSTRAINT_SCOPE_ITEMS = {MAIN_VALUE_SCOPE_ITEM, "Q46466783", "Q46466805"}
 SUPPORTED_FAMILIES = frozenset(
     {
         "conflictWith",
@@ -81,6 +80,46 @@ def normalize_item_id(raw: str | None) -> str | None:
     return None
 
 
+def semantic_term_kind(raw: str | None) -> str | None:
+    """Classify explicit term syntax without guessing opaque or special values."""
+    if raw is None:
+        return None
+    value = str(raw).strip()
+    if value.startswith("lit:"):
+        return "literal"
+    if value.startswith("iri:"):
+        return "iri"
+    if value.startswith("bnode:") or value.startswith("_:"):
+        return "blank"
+    if value.startswith("wd:"):
+        value = value[3:]
+    entity_alias = value.replace("https://www.wikidata.org/", "http://www.wikidata.org/", 1)
+    if normalize_item_id(entity_alias) or normalize_property_id(entity_alias):
+        return "entity"
+    if value.startswith(('"', "'")):
+        return "literal"
+    if value.strip("<>").startswith(("http://", "https://")):
+        return "iri"
+    return None
+
+
+def make_term_kind_resolver(
+    decode: Callable[[int], str | None] | None = None,
+) -> Callable[[int], str | None]:
+    """Use lossless decoder metadata when available; legacy unknowns stay unknown."""
+    def resolve(value: int) -> str | None:
+        if isinstance(value, str):
+            return semantic_term_kind(value)
+        if decode is None or not value:
+            return None
+        try:
+            return semantic_term_kind(decode(value))
+        except (KeyError, ValueError, TypeError, IndexError):
+            return None
+
+    return resolve
+
+
 @dataclass(frozen=True)
 class UnresolvedEdit:
     """A requested edit that could not be projected into bounded evidence."""
@@ -121,6 +160,10 @@ class EvidenceState:
     applied_deletions: frozenset[Tuple[int, int, int]] = frozenset()
     edit_events: Tuple[EvidenceEditEvent, ...] = ()
     edit_base_state: "EvidenceState | None" = field(default=None, compare=False, repr=False)
+    term_kind: Callable[[int], str | None] | None = field(default=None, compare=False, repr=False)
+
+    def known_nonentity(self, value: int) -> bool:
+        return self.term_kind is not None and self.term_kind(value) in {"literal", "iri"}
 
     def entity_in_scope(self, entity_id: int) -> bool:
         return entity_id in self.facts_by_entity
@@ -238,20 +281,25 @@ def parse_constraint_instance(
         raw_values.setdefault(predicate, []).append(obj)
 
     scopes = raw_values.get(P4680, [])
-    if scopes and any(scope not in MAIN_VALUE_SCOPE_ITEMS for scope in scopes):
+    if any(scope not in CONSTRAINT_SCOPE_ITEMS for scope in scopes):
+        return _invalid(base, "unsupported P4680 constraint scope")
+    if scopes and MAIN_VALUE_SCOPE_ITEM not in scopes:
         return _invalid(base, "constraint scope is not representable by main-value triples")
 
     def resolved_items(
         parameter: str,
         *,
         property_values: bool = False,
+        entity_values: bool = False,
         unresolved_is_error: bool = True,
     ) -> tuple[set[int], str | None]:
         resolved: set[int] = set()
         for raw in raw_values.get(parameter, []):
             if property_values and normalize_property_id(raw) is None:
                 return set(), f"{parameter} requires a property value"
-            if not property_values and normalize_item_id(raw) is None:
+            if entity_values and not (normalize_item_id(raw) or normalize_property_id(raw)):
+                return set(), f"{parameter} requires an entity value"
+            if not property_values and not entity_values and normalize_item_id(raw) is None:
                 return set(), f"{parameter} requires an item value"
             value = resolve_id(raw)
             if not value:
@@ -274,7 +322,7 @@ def parse_constraint_instance(
     classes, error = resolved_items(P2308)
     if error:
         return _invalid(base, error)
-    exceptions, error = resolved_items(P2303, unresolved_is_error=False)
+    exceptions, error = resolved_items(P2303, entity_values=True, unresolved_is_error=False)
     if error:
         return _invalid(base, error)
 
@@ -345,6 +393,7 @@ class ClassHierarchyProtocol:
         *,
         state: EvidenceState | None = None,
         p279_predicate: int = 0,
+        allow_identity: bool = True,
     ) -> ValidationOutcome:  # pragma: no cover
         raise NotImplementedError
 
@@ -399,14 +448,13 @@ def _type_relation(
 
     checks: list[ValidationOutcome] = []
     if selector in {"subclass", "either"}:
-        if entity in allowed:
-            return ValidationOutcome.SATISFIED
         checks.append(
             hierarchy.reachable(
                 entity,
                 allowed,
                 state=state,
                 p279_predicate=constraint.p279_predicate,
+                allow_identity=False,
             )
             if hierarchy is not None
             else ValidationOutcome.UNKNOWN
@@ -561,6 +609,10 @@ def _evaluate_without_unresolved(
     for subject, value in occurrences:
         if state.edit_unknown(subject, prop):
             results.append(ValidationOutcome.UNKNOWN)
+        elif family in {"inverse", "symmetric", "valueRequiresStatement", "valueType"} and state.known_nonentity(value):
+            # A concrete non-entity cannot own a Wikidata statement. This is a
+            # datatype violation, not a missing local description of an item.
+            results.append(ValidationOutcome.VIOLATED)
         elif family == "oneOf":
             results.append(ValidationOutcome.SATISFIED if value in constraint.allowed_items else ValidationOutcome.VIOLATED)
         elif family == "valueRequiresStatement":

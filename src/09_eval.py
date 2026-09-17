@@ -35,6 +35,7 @@ from tqdm.autonotebook import tqdm
 from modules.baselines import evaluate_baselines
 from modules.candidates import (
     CandidateConfig,
+    CandidateCoverage,
     batch_topk_candidate_triples,
     build_candidates,
     score_candidates_from_logits,
@@ -74,7 +75,8 @@ from modules.repair_eval import (
     load_violation_contexts,
 )
 from modules.reranker_eval import CandidateConstraintEvaluator
-from modules.semantics_provenance import expected_semantic_contracts
+from modules.semantics_provenance import (expected_semantic_contracts, load_dataset_identity_contract,
+                                         validate_runtime_registry)
 from modules.training_utils import load_graph_dataset
 from modules.policy import (
     POLICY_NAMES,
@@ -396,6 +398,7 @@ def _maybe_prepare_global_support(
         variant_dir = f"{variant_dir}{suffix}"
 
     interim_base = Path("data/interim") / variant_dir
+    runtime_identity = load_dataset_identity_contract(interim_base)
     encoder_path = interim_base / "globalintencoder.txt"
     registry_candidates = []
     if registry_dataset:
@@ -415,7 +418,7 @@ def _maybe_prepare_global_support(
 
     if registry_path is None:
         message = f"Constraint registry not found for candidates: {', '.join(dict.fromkeys(registry_candidates))}."
-        if strict:
+        if strict or runtime_identity is not None:
             raise RuntimeError(
                 message + " Strict global metrics require the registry; rebuild interim data or disable strict mode."
             )
@@ -423,17 +426,18 @@ def _maybe_prepare_global_support(
         return None
     if not encoder_path.exists():
         message = f"Global encoder not found at {encoder_path}."
-        if strict:
+        if strict or runtime_identity is not None:
             raise RuntimeError(
                 message + " Strict global metrics require the encoder; rebuild interim data or disable strict mode."
             )
         logging.warning("%s Skipping global metrics.", message)
         return None
 
+    validate_runtime_registry(registry_path, runtime_identity)
     try:
         rows = load_global_eval_rows(interim_base, split)
     except FileNotFoundError as exc:
-        if strict:
+        if strict or runtime_identity is not None:
             raise RuntimeError(
                 f"Global eval rows unavailable at {interim_base}: {exc}. "
                 "Strict global metrics require parquet rows with factor fields."
@@ -442,11 +446,14 @@ def _maybe_prepare_global_support(
         return None
 
     encoder = load_pipeline_encoder(encoder_path)
+    if getattr(encoder, "representation_version", None) is not None and runtime_identity is None:
+        raise ValueError("Identity evaluation requires its dataset identity contract")
     encoder.freeze()
 
     try:
         evaluator = CandidateConstraintEvaluator(
             str(registry_path),
+            identity_contract=runtime_identity,
             encoder=encoder,
             assume_complete=True,
             constraint_scope=constraint_scope,
@@ -454,7 +461,7 @@ def _maybe_prepare_global_support(
             require_hierarchy=True,
         )
     except Exception as exc:
-        if strict:
+        if strict or runtime_identity is not None:
             raise RuntimeError(
                 "Failed to construct constraint evaluator for strict global metrics. "
                 "Verify registry format and encoder compatibility."
@@ -580,6 +587,7 @@ def eval(
     if precomputed_predictions is None and model is not None:
         model.eval()
     predictions, targets = [], []
+    coverage = CandidateCoverage()
     output_logged = False
     for data in tqdm(test_loader, desc="Test Batches"):
         batch_graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
@@ -650,6 +658,7 @@ def eval(
                         strict=policy_support.filter_strict,
                         none_class=NONE_CLASS_INDEX,
                     )
+                    coverage.update(candidates_filtered, graph.y)
                     if chooser_support is not None:
                         candidate_tensor = torch.tensor(candidates_filtered, dtype=torch.long, device=logits.device)
                         scores = model.score_candidates(graph_emb[idx], candidate_tensor)
@@ -690,6 +699,7 @@ def eval(
                     )
                     if not candidates:
                         raise RuntimeError("Chooser produced an empty evaluation candidate set.")
+                    coverage.update(candidates, graph.y)
                     candidate_groups.append(candidates)
                     packed_candidates.extend(candidates)
                     packed_graph_index.extend([idx] * len(candidates))
@@ -733,6 +743,7 @@ def eval(
                     )
                     if not candidates:
                         raise RuntimeError("Direct-safety evaluation produced an empty candidate set.")
+                    coverage.update(candidates, graph.y)
                     candidate_groups.append(candidates)
                     packed_candidates.extend(candidates)
                     packed_graph_index.extend([idx] * len(candidates))
@@ -889,6 +900,8 @@ def eval(
                 action_metrics["fn"],
             )
 
+    if policy_support is not None or chooser_support is not None or direct_safety_support is not None:
+        results["candidate_coverage"] = coverage.as_dict()
     return results
 
 
@@ -972,6 +985,8 @@ def _run_and_save(
         dataset_path=artifact_context["dataset_path"],
         graph_paths=artifact_context.get("graph_paths", []),
         dataset_variant=str(artifact_context["dataset_variant"]),
+        split=str(artifact_context.get("split", "test")),
+        registry_path=artifact_context.get("registry_path"),
         source_predictions_path=artifact_context.get("source_predictions_path"),
         hierarchy_identity=artifact_context.get("hierarchy_identity"),
     )
@@ -1962,6 +1977,8 @@ def main():
                     dataset_path=global_support.dataset_path,
                     graph_paths=graph_paths,
                     dataset_variant=variant,
+                    split=args.split,
+                    registry_path=global_support.evaluator.registry_path,
                     hierarchy_identity=global_support.evaluator.hierarchy_identity,
                 )
                 logging.info("H2 normal predictions loaded from validated schema-v3 replay: %s", predictions_path)
@@ -2013,6 +2030,8 @@ def main():
                 dataset_path=global_support.dataset_path,
                 graph_paths=graph_paths,
                 dataset_variant=variant,
+                split=args.split,
+                registry_path=global_support.evaluator.registry_path,
                 hierarchy_identity=global_support.evaluator.hierarchy_identity,
             )
             logging.info("Loaded and validated schema-v3 predictions from %s", args.predictions)
@@ -2060,6 +2079,8 @@ def main():
                         item.path for item in discover_graph_artifacts(test_graph_path)
                     ],
                     "dataset_variant": variant,
+                    "split": args.split,
+                    "registry_path": global_support.evaluator.registry_path,
                     "source_predictions_path": source_predictions_path,
                     "hierarchy_identity": global_support.evaluator.hierarchy_identity,
                 }
@@ -2218,6 +2239,8 @@ def main():
                 dataset_path=global_support.dataset_path,
                 graph_paths=[],
                 dataset_variant=variant,
+                split=args.split,
+                registry_path=global_support.evaluator.registry_path,
                 hierarchy_identity=global_support.evaluator.hierarchy_identity,
             )
             _write_historical_strata(

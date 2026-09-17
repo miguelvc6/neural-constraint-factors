@@ -10,6 +10,8 @@ import torch
 from torch.utils.data import IterableDataset, get_worker_info
 from torch_geometric.data import Data
 
+from modules.semantic_versions import IDENTITY_REPRESENTATION_VERSION
+
 ROLE_NONE = 0
 ROLE_SUBJECT = 1  # 0b001
 ROLE_PREDICATE = 2  # 0b010
@@ -633,7 +635,10 @@ def discover_graph_artifacts(path: Path) -> list[GraphArtifactInfo]:
     if manifest_path.exists():
         import json
         manifest = json.loads(manifest_path.read_text())
-        if manifest.get("identity_representation_version") == 1:
+        if "identity_representation_version" in manifest:
+            version = manifest["identity_representation_version"]
+            if type(version) is not int or version not in {1, IDENTITY_REPRESENTATION_VERSION}:
+                raise ValueError(f"Unsupported identity graph representation version: {version!r}")
             root = Path(__file__).resolve().parents[2]
             for item in manifest["ordered_shards"]:
                 shard = (root / item["path"]).resolve()

@@ -43,7 +43,8 @@ from modules.evaluation_artifacts import (
 from modules.models import BaseGraphModel, build_model
 from modules.repair_eval import ConstraintRepairHeuristics, ViolationContext, load_violation_contexts
 from modules.reranker_eval import CandidateConstraintEvaluator
-from modules.semantics_provenance import validate_graph_semantics
+from modules.semantics_provenance import (load_dataset_identity_contract, validate_graph_semantics,
+                                         validate_runtime_registry)
 from modules.semantic_versions import CANDIDATE_OBJECTIVE_VERSION
 from modules.policy import POLICY_NAMES, derive_policy_label
 from modules.training_utils import (
@@ -3322,6 +3323,12 @@ def main():
 
     # Load and freeze int encoder
     interim_path = Path("data/interim/") / dataset_variant
+    runtime_identity = load_dataset_identity_contract(interim_path)
+    if runtime_identity != semantics_provenance.get("identity"):
+        raise ValueError("Training dataset identity differs from graph provenance")
+    if runtime_identity is not None:
+        registry_path = _resolve_constraint_registry_path(model_cfg.dataset_variant)
+        semantics_provenance["runtime_registry"] = validate_runtime_registry(registry_path, runtime_identity)
     encoder = load_pipeline_encoder(interim_path / "globalintencoder.txt")
     encoder.freeze()
 
@@ -3432,6 +3439,7 @@ def main():
         registry_path = _resolve_constraint_registry_path(model_cfg.dataset_variant)
         evaluator = CandidateConstraintEvaluator(
             str(registry_path),
+            identity_contract=runtime_identity,
             encoder=encoder,
             assume_complete=True,
             constraint_scope="local",
@@ -3504,6 +3512,7 @@ def main():
         registry_path = _resolve_constraint_registry_path(model_cfg.dataset_variant)
         evaluator = CandidateConstraintEvaluator(
             str(registry_path),
+            identity_contract=runtime_identity,
             encoder=encoder,
             assume_complete=True,
             constraint_scope="local",

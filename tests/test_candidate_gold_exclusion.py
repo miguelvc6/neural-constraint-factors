@@ -67,7 +67,7 @@ def test_build_candidates_does_not_read_or_force_gold_when_excluded() -> None:
 
     assert gold_index is None
     assert gold not in candidates
-    assert candidates == [(1, 2, 3, 0, 0, 0), (0, 0, 0, 4, 5, 6)]
+    assert candidates == [(1, 2, 3, 0, 0, 0), (0, 0, 0, 4, 5, 6), (1, 2, 3, 4, 5, 6)]
 
 
 def test_build_candidates_does_not_access_graph_target_when_excluded() -> None:
@@ -87,7 +87,7 @@ def test_build_candidates_does_not_access_graph_target_when_excluded() -> None:
     )
 
     assert gold_index is None
-    assert candidates == [(1, 2, 3, 0, 0, 0), (0, 0, 0, 4, 5, 6)]
+    assert candidates == [(1, 2, 3, 0, 0, 0), (0, 0, 0, 4, 5, 6), (1, 2, 3, 4, 5, 6)]
 
 
 def test_build_candidates_includes_gold_and_returns_its_index_for_training() -> None:

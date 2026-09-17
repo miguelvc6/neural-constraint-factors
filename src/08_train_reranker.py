@@ -45,7 +45,7 @@ from modules.repair_eval import ConstraintRepairHeuristics, ViolationContext, lo
 from modules.candidates import CandidateConfig, batch_topk_candidate_triples, build_candidates
 from modules.reranker import CandidateReranker, RerankerConfig, build_reranker
 from modules.reranker_eval import CandidateConstraintEvaluator
-from modules.semantics_provenance import validate_graph_semantics
+from modules.semantics_provenance import load_dataset_identity_contract, validate_graph_semantics
 from modules.training_utils import (
     load_graph_dataset,
     placeholder_ids_from_encoder,
@@ -603,7 +603,7 @@ def _candidate_slots_to_actions(candidate: Sequence[int]) -> dict[str, list[int]
 
 
 def _persist_identity_predictions(predictions, rows, evaluator, *, output_dir, dataset_path,
-                                  graph_path, config_path, checkpoint_path, dataset_variant):
+                                  graph_path, config_path, checkpoint_path, dataset_variant, split):
     from modules.evaluation_artifacts import build_predictions_frame, write_prediction_artifacts
     from modules.repair_eval import RepairSample, evaluate_global_repair_samples
     slots = torch.tensor([prediction["add"] + prediction["del"] for prediction in predictions], dtype=torch.long)
@@ -615,7 +615,8 @@ def _persist_identity_predictions(predictions, rows, evaluator, *, output_dir, d
     paths = write_prediction_artifacts(output_dir, frame, config_path=config_path,
         checkpoint_path=checkpoint_path, dataset_path=dataset_path,
         graph_paths=[item.path for item in discover_graph_artifacts(graph_path)],
-        dataset_variant=dataset_variant, hierarchy_identity=evaluator.hierarchy_identity)
+        dataset_variant=dataset_variant, split=split, hierarchy_identity=evaluator.hierarchy_identity,
+        registry_path=evaluator.registry_path)
     return paths[0]
 
 
@@ -641,10 +642,15 @@ def _predict_reranker_edits(
     device: torch.device,
     cfg: RerankerTrainingConfig,
     batch_size: int | None = None,
+    candidate_coverage: dict[str, Any] | None = None,
 ) -> list[dict[str, list[int]]]:
+    from modules.candidates import CandidateCoverage
     model.eval()
     proposal_model.eval()
-    predictions: list[dict[str, list[int]]] = []
+    if len(contexts) != len(rows):
+        raise ValueError("Reranker prediction contexts and rows differ in length")
+    predictions: list[dict[str, list[int]] | None] = [None] * len(rows)
+    coverage = CandidateCoverage()
 
     loader = DataLoader(
         data,
@@ -668,10 +674,14 @@ def _predict_reranker_edits(
         graphs = batch.to_data_list()
 
         candidate_groups: list[list[tuple[int, int, int, int, int, int]]] = []
+        context_indices: list[int] = []
         packed_candidates: list[tuple[int, int, int, int, int, int]] = []
         packed_graph_index: list[int] = []
         for idx, graph in enumerate(graphs):
             context_index = int(getattr(graph, "context_index"))
+            if not 0 <= context_index < len(rows):
+                raise ValueError("Reranker prediction context_index is outside the dataset")
+            context_indices.append(context_index)
             context = contexts[context_index]
             row = rows[context_index]
             candidates, _ = _build_candidates(
@@ -688,6 +698,8 @@ def _predict_reranker_edits(
             )
             if not candidates:
                 raise RuntimeError("Reranker prediction produced an empty candidate set.")
+            if not cfg.prediction_include_gold:
+                coverage.update(candidates, graph.y)
             candidate_groups.append(candidates)
             packed_candidates.extend(candidates)
             packed_graph_index.extend([idx] * len(candidates))
@@ -698,14 +710,21 @@ def _predict_reranker_edits(
             graph_emb, candidate_tensor, graph_index_tensor
         ).detach().cpu()
         offset = 0
-        for candidates in candidate_groups:
+        for context_index, candidates in zip(context_indices, candidate_groups):
             next_offset = offset + len(candidates)
             best_idx = int(torch.argmax(packed_scores[offset:next_offset]).item())
             best_candidate = _candidate_to_slots(candidates[best_idx])
-            predictions.append(_candidate_slots_to_actions(best_candidate))
+            if predictions[context_index] is not None:
+                raise ValueError("Reranker prediction repeats a context_index")
+            predictions[context_index] = _candidate_slots_to_actions(best_candidate)
             _ = evaluator  # keep evaluator in signature for future diagnostics
             offset = next_offset
 
+    if any(prediction is None for prediction in predictions):
+        raise ValueError("Reranker prediction omitted one or more dataset rows")
+    if candidate_coverage is not None:
+        candidate_coverage.update(coverage.as_dict() if not cfg.prediction_include_gold else {
+            "unavailable_reason": "prediction_include_gold is enabled"})
     return predictions
 
 
@@ -903,6 +922,9 @@ def main() -> None:
         constraint_representation=model_cfg.constraint_representation,
     )
     semantics_provenance = validate_graph_semantics([train_path, val_path])
+    runtime_identity = load_dataset_identity_contract(interim_path)
+    if runtime_identity != semantics_provenance.get("identity"):
+        raise ValueError("Reranker dataset identity differs from graph provenance")
 
     train_data = load_graph_dataset(train_path)
     val_data = load_graph_dataset(val_path)
@@ -958,6 +980,7 @@ def main() -> None:
 
     evaluator = CandidateConstraintEvaluator(
         str(registry_path),
+        identity_contract=runtime_identity,
         encoder=encoder if use_encoded_ids else None,
         assume_complete=training_cfg.assume_complete_entity_facts,
         constraint_scope=training_cfg.constraint_scope,
@@ -1078,6 +1101,7 @@ def main() -> None:
         "train_graph": repository_relative_path(train_path),
         "validation_graph": repository_relative_path(val_path),
         **semantics_provenance,
+        "runtime_registry": evaluator.registry_identity,
     }
     if args.predict_only:
         checkpoint_path = get_checkpoint_path(run_dir)
@@ -1226,6 +1250,7 @@ def main() -> None:
                         else:
                             raise
                     model.to(device)
+                candidate_coverage: dict[str, Any] = {}
                 predictions = _predict_reranker_edits(
                     model=model,
                     proposal_model=proposal_model,
@@ -1237,7 +1262,11 @@ def main() -> None:
                     device=device,
                     cfg=training_cfg,
                     batch_size=args.prediction_batch_size,
+                    candidate_coverage=candidate_coverage,
                 )
+                coverage_path = run_dir / "reranker_predictions" / args.prediction_split / "candidate_coverage.json"
+                coverage_path.parent.mkdir(parents=True, exist_ok=True)
+                atomic_write_json(coverage_path, candidate_coverage)
                 pred_path = run_dir / ("reranker_predictions.json" if args.prediction_split == "test" else
                                        f"reranker_predictions_{args.prediction_split}.json")
                 if getattr(encoder, "representation_version", None) is not None:
@@ -1245,7 +1274,8 @@ def main() -> None:
                         output_dir=run_dir / "reranker_predictions" / args.prediction_split,
                         dataset_path=interim_path / f"df_{args.prediction_split}.parquet",
                         graph_path=test_path, config_path=args.experiment_config,
-                        checkpoint_path=get_checkpoint_path(run_dir), dataset_variant=dataset_variant)
+                        checkpoint_path=get_checkpoint_path(run_dir), dataset_variant=dataset_variant,
+                        split=args.prediction_split)
                 elif training_cfg.save_last_checkpoint:
                     atomic_write_json(pred_path, predictions)
                 else:

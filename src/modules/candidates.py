@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from heapq import heappop, heappush
+from itertools import zip_longest
 from typing import Iterable, Sequence
 
 import torch
@@ -11,6 +13,7 @@ from .repair_eval import ConstraintRepairHeuristics, ViolationContext
 
 NUM_SLOTS = 6
 NONE_CLASS_INDEX = 0
+CANDIDATE_GENERATION = "bounded_paired_v2"
 
 
 @dataclass(frozen=True)
@@ -21,6 +24,103 @@ class CandidateConfig:
     heuristic_max_values: int = 3
     include_gold: bool = True
     max_candidates_total: int = 80
+
+    def __post_init__(self) -> None:
+        if self.max_candidates_total < 1:
+            raise ValueError("max_candidates_total must be positive")
+        if self.topk_per_slot < 1 or self.heuristic_max_values < 1:
+            raise ValueError("Per-slot and heuristic value limits must be positive")
+        if self.topk_candidates < 0 or self.heuristic_max_candidates < 0:
+            raise ValueError("Candidate source limits must be nonnegative")
+
+
+def candidate_action(slots: Sequence[int]) -> str:
+    """Classify the requested edit, retaining incomplete operation requests."""
+    add = [int(value) != NONE_CLASS_INDEX for value in slots[:3]]
+    delete = [int(value) != NONE_CLASS_INDEX for value in slots[3:]]
+    if (any(add) and not all(add)) or (any(delete) and not all(delete)):
+        return "partial"
+    if all(add) and all(delete):
+        return "paired"
+    if all(add):
+        return "add_only"
+    if all(delete):
+        return "delete_only"
+    return "noop"
+
+
+@dataclass
+class CandidateCoverage:
+    """Observe label-blind inference sets after construction, without changing them.
+
+    Exact target inclusion is separate from whether a candidate is a symbolic
+    fix. Unexpressible labels (negative slots) are outside the exact denominator.
+    Training sets with gold injection must never be passed to this accumulator.
+    """
+
+    rows: int = 0
+    expressible_rows: int = 0
+    exact_gold_present: int = 0
+    candidate_count_total: int = 0
+    candidate_count_min: int | None = None
+    candidate_count_max: int = 0
+    rows_with_paired_candidates: int = 0
+    candidate_count_by_action: dict[str, int] = field(default_factory=dict)
+    by_gold_action: dict[str, dict[str, int]] = field(default_factory=dict)
+
+    def update(self, candidates: Sequence[Sequence[int]], gold_slots: Sequence[int] | torch.Tensor) -> None:
+        if isinstance(gold_slots, torch.Tensor):
+            gold_slots = gold_slots.detach().cpu().reshape(-1).tolist()
+        gold = tuple(int(value) for value in gold_slots)
+        if len(gold) != NUM_SLOTS:
+            raise ValueError(f"Expected gold_slots length {NUM_SLOTS}, got {len(gold)}")
+        candidate_set = {tuple(int(value) for value in candidate) for candidate in candidates}
+        if any(len(candidate) != NUM_SLOTS for candidate in candidate_set):
+            raise ValueError("Coverage candidates must each contain six slots")
+        count = len(candidate_set)
+        expressible = all(value >= 0 for value in gold)
+        exact = expressible and gold in candidate_set
+        self.rows += 1
+        self.expressible_rows += int(expressible)
+        self.exact_gold_present += int(exact)
+        self.candidate_count_total += count
+        self.candidate_count_min = count if self.candidate_count_min is None else min(self.candidate_count_min, count)
+        self.candidate_count_max = max(self.candidate_count_max, count)
+        actions = [candidate_action(candidate) for candidate in candidate_set]
+        self.rows_with_paired_candidates += int("paired" in actions)
+        for action in actions:
+            self.candidate_count_by_action[action] = self.candidate_count_by_action.get(action, 0) + 1
+        action = candidate_action(gold) if expressible else "unexpressible"
+        bucket = self.by_gold_action.setdefault(action, {"rows": 0, "expressible_rows": 0, "exact_gold_present": 0})
+        bucket["rows"] += 1
+        bucket["expressible_rows"] += int(expressible)
+        bucket["exact_gold_present"] += int(exact)
+
+    def as_dict(self) -> dict[str, object]:
+        def fraction(numerator: int, denominator: int) -> float | None:
+            return numerator / denominator if denominator else None
+
+        return {
+            "candidate_generation": CANDIDATE_GENERATION,
+            "coverage_scope": "exact_target_in_label_blind_inference_set",
+            "rows": self.rows,
+            "expressible_rows": self.expressible_rows,
+            "exact_gold_present": self.exact_gold_present,
+            "exact_gold_coverage": fraction(self.exact_gold_present, self.expressible_rows),
+            "candidate_count_total": self.candidate_count_total,
+            "candidate_count_min": self.candidate_count_min,
+            "candidate_count_max": self.candidate_count_max,
+            "candidate_count_mean": fraction(self.candidate_count_total, self.rows),
+            "rows_with_paired_candidates": self.rows_with_paired_candidates,
+            "candidate_count_by_action": dict(sorted(self.candidate_count_by_action.items())),
+            "by_gold_action": {
+                action: {
+                    **bucket,
+                    "exact_gold_coverage": fraction(bucket["exact_gold_present"], bucket["expressible_rows"]),
+                }
+                for action, bucket in sorted(self.by_gold_action.items())
+            },
+        }
 
 
 def gold_candidate(graph: Data) -> tuple[int, int, int, int, int, int]:
@@ -59,7 +159,7 @@ def _select_values(
         return []
     unique = []
     seen: set[int] = set()
-    for value in values:
+    for value in sorted(value for value in values if value is not None):
         if value in (none_class, None):
             continue
         if value in placeholder_ids:
@@ -82,6 +182,8 @@ def _instantiate_patterns(
     max_candidates: int,
 ) -> list[tuple[int, int, int]]:
     candidates: list[tuple[int, int, int]] = []
+    if max_candidates <= 0:
+        return candidates
     for pattern in patterns:
         subj_vals = _select_values(pattern.subjects, placeholder_ids=placeholder_ids, none_class=none_class, max_values=max_values)
         pred_vals = _select_values(pattern.predicates, placeholder_ids=placeholder_ids, none_class=none_class, max_values=max_values)
@@ -105,6 +207,8 @@ def _topk_triples_from_logits(
     topk_per_slot: int,
     slot_allowed_ids: tuple[torch.Tensor | None, torch.Tensor | None, torch.Tensor | None] | None = None,
 ) -> list[tuple[int, int, int]]:
+    if topk_triples <= 0:
+        return []
     slot_vals = []
     slot_ids = []
     for local_idx, slot in enumerate(slots):
@@ -118,28 +222,24 @@ def _topk_triples_from_logits(
                 allowed = allowed.to(device=logits.device)
             if allowed.dtype != torch.long:
                 allowed = allowed.to(dtype=torch.long)
-            if allowed.numel() >= topk_per_slot and allowed.numel() > 0:
+            if allowed.numel() > 0:
                 restricted = logits[slot].index_select(0, allowed)
                 k = max(1, min(topk_per_slot, restricted.size(0)))
                 vals_local, idx_local = torch.topk(restricted, k=k)
                 ids = allowed.index_select(0, idx_local)
                 vals = vals_local
             else:
-                # Preserve legacy behavior when the allowed-id set is too small:
-                # old logic would still return top-k over full vocabulary.
-                k = max(1, min(topk_per_slot, logits.size(-1)))
-                vals, ids = torch.topk(logits[slot], k=k)
+                return []
         slot_vals.append(vals.cpu())
         slot_ids.append(ids.cpu())
     if len(slot_vals) != 3:
         return []
-    k_combos = min(len(slot_vals[0]), len(slot_vals[1]), len(slot_vals[2]))
-    if k_combos <= 0:
+    if any(len(values) == 0 for values in slot_vals):
         return []
     combos: list[tuple[float, int, int, int]] = []
-    for i in range(k_combos):
-        for j in range(k_combos):
-            for k in range(k_combos):
+    for i in range(len(slot_vals[0])):
+        for j in range(len(slot_vals[1])):
+            for k in range(len(slot_vals[2])):
                 score = float(slot_vals[0][i] + slot_vals[1][j] + slot_vals[2][k])
                 combos.append((score, int(slot_ids[0][i]), int(slot_ids[1][j]), int(slot_ids[2][k])))
     combos.sort(key=lambda x: x[0], reverse=True)
@@ -184,6 +284,55 @@ def batch_topk_candidate_triples(
     return triples_for(0), triples_for(3)
 
 
+def _interleave(*groups):
+    """Give bounded sources/action shapes turns before any can fill the cap."""
+    for values in zip_longest(*groups):
+        for value in values:
+            if value is not None:
+                yield value
+
+
+def _ranked_pairs(
+    add_triples: Sequence[tuple[int, int, int]],
+    del_triples: Sequence[tuple[int, int, int]],
+    proposal_logits: torch.Tensor,
+    *,
+    limit: int,
+) -> list[tuple[int, int, int, int, int, int]]:
+    """Best-first Cartesian search over complete, bounded atomic proposals.
+
+    The six-slot score is additive, so exploring adjacent indices of sorted
+    add/delete pools returns the highest-scoring pairs without materializing
+    the entire product. Partial requests remain in the single-action pools.
+    """
+    logits = proposal_logits.detach().cpu()
+
+    def rank(triples, offset):
+        ranked = []
+        for triple in triples:
+            if not all(value != NONE_CLASS_INDEX for value in triple):
+                continue
+            score = sum(float(logits[offset + slot, value]) for slot, value in enumerate(triple))
+            ranked.append((score, triple))
+        return sorted(ranked, key=lambda item: item[0], reverse=True)
+
+    adds, deletes = rank(add_triples, 0), rank(del_triples, 3)
+    if not adds or not deletes or limit <= 0:
+        return []
+    heap = [(-(adds[0][0] + deletes[0][0]), 0, 0)]
+    visited = {(0, 0)}
+    result = []
+    while heap and len(result) < limit:
+        _, add_index, delete_index = heappop(heap)
+        result.append(adds[add_index][1] + deletes[delete_index][1])
+        for next_add, next_delete in ((add_index + 1, delete_index), (add_index, delete_index + 1)):
+            if next_add >= len(adds) or next_delete >= len(deletes) or (next_add, next_delete) in visited:
+                continue
+            visited.add((next_add, next_delete))
+            heappush(heap, (-(adds[next_add][0] + deletes[next_delete][0]), next_add, next_delete))
+    return result
+
+
 def build_candidates(
     *,
     graph: Data | None = None,
@@ -206,15 +355,18 @@ def build_candidates(
     precomputed_add_topk: Sequence[tuple[int, int, int]] | None = None,
     precomputed_del_topk: Sequence[tuple[int, int, int]] | None = None,
 ) -> tuple[list[tuple[int, int, int, int, int, int]], int | None]:
-    candidates: list[tuple[int, int, int, int, int, int]] = []
+    """Build the same bounded proposal space in training and inference.
+
+    Proposal and heuristic triples alternate within each action pool. Add-only,
+    delete-only, and paired requests then alternate under one shared total cap.
+    Training can inject one missing supervised target by replacing the final
+    generated entry; labels never influence generated proposals or pair ranks.
+    """
     gold = (
         _coerce_gold_candidate(graph=graph, gold_slots=gold_slots)
         if cfg.include_gold
         else None
     )
-
-    if gold is not None:
-        candidates.append(gold)
 
     candidate_map = heuristics.candidates_for(context)
     add_triples = _instantiate_patterns(
@@ -235,7 +387,7 @@ def build_candidates(
     if vocabulary is not None:
         # Heuristic patterns describe semantic triples; decoder logits describe
         # frozen role/constant references. Project only pre-state candidates,
-        # using the existing budgets and without adding historical edits.
+        # without adding historical edits to these pools.
         from modules.semantic_identity import ROLE_NAMES
         roles = [vocabulary.encoder.decode(getattr(context, name)) for name in ROLE_NAMES]
 
@@ -251,9 +403,6 @@ def build_candidates(
 
         add_triples = output_triples(add_triples, 0)
         del_triples = output_triples(del_triples, 3)
-    candidates.extend(candidate_from_triple(triple, action="add") for triple in add_triples)
-    candidates.extend(candidate_from_triple(triple, action="delete") for triple in del_triples)
-
     if precomputed_add_topk is None:
         add_slots = (0, 1, 2)
         add_topk = _topk_triples_from_logits(
@@ -266,7 +415,7 @@ def build_candidates(
             else None,
         )
     else:
-        add_topk = [(int(s), int(p), int(o)) for s, p, o in precomputed_add_topk]
+        add_topk = [(int(s), int(p), int(o)) for s, p, o in precomputed_add_topk[:cfg.topk_candidates]]
 
     if precomputed_del_topk is None:
         del_slots = (3, 4, 5)
@@ -280,18 +429,47 @@ def build_candidates(
             else None,
         )
     else:
-        del_topk = [(int(s), int(p), int(o)) for s, p, o in precomputed_del_topk]
+        del_topk = [(int(s), int(p), int(o)) for s, p, o in precomputed_del_topk[:cfg.topk_candidates]]
 
-    candidates.extend(candidate_from_triple(triple, action="add") for triple in add_topk)
-    candidates.extend(candidate_from_triple(triple, action="delete") for triple in del_topk)
+    allowed_sets = (
+        tuple(None if allowed is None else set(allowed.detach().cpu().tolist()) for allowed in slot_allowed_ids)
+        if slot_allowed_ids is not None
+        else None
+    )
+
+    def valid_candidate(candidate):
+        if any(value < 0 or value >= num_target_ids for value in candidate):
+            return False
+        if vocabulary is not None and any(value not in vocabulary.allowed[slot] for slot, value in enumerate(candidate)):
+            return False
+        if allowed_sets is not None:
+            for slot, value in enumerate(candidate):
+                allowed = allowed_sets[slot]
+                if allowed is not None and value not in allowed:
+                    return False
+        return True
+
+    def atomic_pool(proposals, heuristic_triples, action):
+        result, seen_triples = [], set()
+        for triple in _interleave(proposals, heuristic_triples):
+            if triple in seen_triples or not valid_candidate(candidate_from_triple(triple, action=action)):
+                continue
+            seen_triples.add(triple)
+            result.append(triple)
+        return result
+
+    add_pool = atomic_pool(add_topk, add_triples, "add")
+    delete_pool = atomic_pool(del_topk, del_triples, "delete")
+    paired = _ranked_pairs(add_pool, delete_pool, proposal_logits, limit=cfg.max_candidates_total)
+    candidates = _interleave(
+        (candidate_from_triple(triple, action="add") for triple in add_pool),
+        (candidate_from_triple(triple, action="delete") for triple in delete_pool),
+        paired,
+    )
 
     deduped: list[tuple[int, int, int, int, int, int]] = []
     seen: set[tuple[int, int, int, int, int, int]] = set()
     for cand in candidates:
-        if any(v < 0 or v >= num_target_ids for v in cand):
-            continue
-        if vocabulary is not None and any(value not in vocabulary.allowed[slot] for slot, value in enumerate(cand)):
-            continue
         if cand in seen:
             continue
         seen.add(cand)
@@ -302,12 +480,13 @@ def build_candidates(
     if gold is None:
         return deduped, None
 
-    if any(v < 0 or v >= num_target_ids for v in gold):
-        raise ValueError("Gold candidate contains out-of-range ids for target vocabulary.")
-    if vocabulary is not None and any(value not in vocabulary.allowed[slot] for slot, value in enumerate(gold)):
-        raise ValueError("Gold candidate is outside the frozen V1 output vocabulary")
+    if not valid_candidate(gold):
+        raise ValueError("Gold candidate is outside the allowed target vocabulary")
     if gold not in seen:
-        deduped.insert(0, gold)
+        if len(deduped) == cfg.max_candidates_total:
+            deduped[-1] = gold
+        else:
+            deduped.append(gold)
     return deduped, deduped.index(gold)
 
 

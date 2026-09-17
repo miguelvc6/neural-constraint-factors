@@ -751,6 +751,14 @@ class BaseGraphModel(nn.Module, ABC):
                 gold_embedding_rows,
                 self._factor_state_dim,
             )
+        # Preserve action and slot identity for the post-edit auxiliary heads.
+        # Averaging six shared embeddings makes reversals and ADD/DELETE swaps
+        # indistinguishable, even when their symbolic outcomes differ.
+        self._gold_edit_projection = (
+            nn.Linear(6 * self._factor_state_dim, self._factor_state_dim)
+            if self._gold_edit_embeddings is not None
+            else None
+        )
         self._policy_enabled = bool(enable_policy_choice)
         self._policy_num_classes = int(policy_num_classes)
         if self._policy_enabled:
@@ -813,7 +821,7 @@ class BaseGraphModel(nn.Module, ABC):
         device = next(self.parameters()).device
         candidate_emb = nn.Embedding(self.num_target_ids, self._head_hidden).to(device)
         chooser_head = nn.Sequential(
-            nn.Linear(self._head_hidden * 2, self._head_hidden),
+            nn.Linear(self._head_hidden * 7, self._head_hidden),
             nn.ReLU(),
             nn.Linear(self._head_hidden, 1),
         ).to(device)
@@ -832,7 +840,7 @@ class BaseGraphModel(nn.Module, ABC):
         candidate_emb = self._candidate_id_embeddings(
             candidates.clamp(min=0, max=self.num_target_ids - 1)
         )
-        candidate_repr = candidate_emb.mean(dim=1)
+        candidate_repr = candidate_emb.flatten(start_dim=1)
         if graph_emb.dim() == 1:
             graph_emb = graph_emb.view(1, -1)
         graph_expand = graph_emb.expand(candidate_repr.size(0), -1)
@@ -876,7 +884,7 @@ class BaseGraphModel(nn.Module, ABC):
         candidate_emb = self._candidate_id_embeddings(
             candidates.clamp(min=0, max=self.num_target_ids - 1)
         )
-        candidate_repr = candidate_emb.mean(dim=1)
+        candidate_repr = candidate_emb.flatten(start_dim=1)
         graph_expand = graph_emb.index_select(0, candidate_graph_index)
         joint = torch.cat([graph_expand, candidate_repr], dim=-1)
         return self._chooser_head(joint).squeeze(-1)
@@ -1011,7 +1019,8 @@ class BaseGraphModel(nn.Module, ABC):
             # checkpoints. Compact mode is deliberately strict because its
             # sparse lookup cannot represent arbitrary stable ids.
             embedding_ids = target_ids.clamp(min=0, max=self.num_target_ids - 1)
-        edit_emb = self._gold_edit_embeddings(embedding_ids).mean(dim=1)
+        edit_emb = self._gold_edit_embeddings(embedding_ids).flatten(start_dim=1)
+        edit_emb = self._gold_edit_projection(edit_emb)
         return edit_emb.index_select(0, factor_graph_index)
 
     def _compute_factor_outputs(

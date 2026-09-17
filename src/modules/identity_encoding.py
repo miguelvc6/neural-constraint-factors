@@ -14,9 +14,10 @@ import re
 from typing import Any, Iterable, Mapping, Sequence
 
 from modules.semantic_identity import ROLE_NAMES, canonical_term
+from modules.semantic_versions import IDENTITY_REPRESENTATION_VERSION, OUTPUT_GROUNDING_VERSION
 
-REPRESENTATION_VERSION = 1
-GROUNDING_VERSION = 1
+REPRESENTATION_VERSION = IDENTITY_REPRESENTATION_VERSION
+GROUNDING_VERSION = OUTPUT_GROUNDING_VERSION
 SEMANTIC_COLUMNS = (
     "constraint_id", *ROLE_NAMES,
     "subject_predicates", "subject_objects", "object_predicates", "object_objects",

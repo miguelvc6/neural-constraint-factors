@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import importlib.util
+import gzip
+import io
+import json
 import pickle
 import sys
 import tempfile
 from pathlib import Path
 
 import torch
+import pytest
 from torch_geometric.data import Data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +19,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from modules.data_encoders import GraphStreamDataset, graph_dataset_filename
+from modules.semantic_versions import IDENTITY_REPRESENTATION_VERSION
 from modules.training_utils import load_graph_dataset
 
 
@@ -69,6 +74,42 @@ def test_load_graph_dataset_streams_torch_shards() -> None:
 
     assert context_indices == [0, 1, 2]
     assert labels == [1, 2, 3]
+
+
+@pytest.mark.parametrize("version", [1, IDENTITY_REPRESENTATION_VERSION])
+def test_identity_verified_view_preserves_ordered_core_and_unexpressible_shards(tmp_path, monkeypatch, version):
+    import modules.data_encoders as data_encoders
+    monkeypatch.setattr(data_encoders, "__file__", str(tmp_path / "src/modules/data_encoders.py"))
+    processed = tmp_path / "data/processed/fixture"
+    processed.mkdir(parents=True)
+    core = processed / "z_core.pt.gz"
+    unexpressible = processed / "a_unexpressible.pt"
+    buffer = io.BytesIO()
+    torch.save([_make_graph(20, "single"), _make_graph(21, "single")], buffer)
+    core.write_bytes(gzip.compress(buffer.getvalue()))
+    torch.save([_make_graph(-1, "single")], unexpressible)
+    base = processed / graph_dataset_filename("test_verified", "node_id")
+    # A matching legacy glob must not replace the manifest's broader view.
+    torch.save([_make_graph(999, "single")], base.with_name(f"{base.stem}-shard000.pt"))
+    manifest = {"identity_representation_version": version, "graph_count": 3,
+                "ordered_shards": [{"path": str(path.relative_to(tmp_path)),
+                                    "size_bytes": path.stat().st_size} for path in (core, unexpressible)]}
+    base.with_suffix(base.suffix + ".manifest.json").write_text(json.dumps(manifest))
+    artifacts = data_encoders.discover_graph_artifacts(base)
+    assert [artifact.path for artifact in artifacts] == [core, unexpressible]
+    graphs = list(load_graph_dataset(base))
+    assert [int(graph.y[0, 0]) for graph in graphs] == [20, 21, -1]
+    assert [int(graph.context_index) for graph in graphs] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("version", [0, IDENTITY_REPRESENTATION_VERSION + 1, "2", None, True])
+def test_unsupported_declared_identity_version_does_not_fall_back_to_globs(tmp_path, version):
+    base = tmp_path / graph_dataset_filename("test", "node_id")
+    _write_torch_shards(base, [[_make_graph(999, "single")]])
+    base.with_suffix(base.suffix + ".manifest.json").write_text(json.dumps({
+        "identity_representation_version": version, "graph_count": 1, "ordered_shards": []}))
+    with pytest.raises(ValueError, match="Unsupported identity graph representation version"):
+        load_graph_dataset(base)
 
 
 def test_eval_accepts_sharded_test_split_without_monolith() -> None:

@@ -1,4 +1,4 @@
-"""Fixed-cutoff Wikidata P279 evidence with semantics-v3 state overlays."""
+"""Fixed-cutoff Wikidata P279 evidence with state-local edit overlays."""
 
 from __future__ import annotations
 
@@ -84,6 +84,7 @@ class ClassHierarchy:
         *,
         state: "EvidenceState | None" = None,
         p279_predicate: int = 0,
+        allow_identity: bool = True,
     ) -> ValidationOutcome:
         """Traverse background parents plus a state-local overlay.
 
@@ -92,10 +93,12 @@ class ClassHierarchy:
         all other background edges remain visible.  Completeness is assessed
         per direct adjacency, so a known path is sufficient for satisfaction
         while a negative requires every visited adjacency to be complete.
+        ``allow_identity=False`` requires at least one edge (P279+) for a
+        subclass selector. Instance continuation keeps reflexive P279*.
         """
 
         targets = {int(value) for value in ancestors}
-        if child in targets:
+        if allow_identity and child in targets:
             return ValidationOutcome.SATISFIED
         deleted = set(getattr(state, "applied_deletions", frozenset())) if state is not None else set()
 

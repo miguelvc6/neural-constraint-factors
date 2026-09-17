@@ -280,6 +280,7 @@ def test_compact_gold_embedding_matches_full_table_for_reachable_ids() -> None:
             0, compact.gold_edit_class_ids
         )
     )
+    compact._gold_edit_projection.load_state_dict(full._gold_edit_projection.state_dict())
     targets = torch.tensor(
         [[0, 5, 7, 2, 0, 7], [2, 0, 0, 7, 5, 2]],
         dtype=torch.long,

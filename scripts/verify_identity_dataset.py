@@ -20,7 +20,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from build_identity_dataset import (ROOT, IMPORT, AUDIT, FOLLOWUP, REGISTRY, HIERARCHY,
-    IdentityEncoder, OutputVocabulary, SLOT_NAMES, ROLE_NAMES, SEMANTIC_COLUMNS,
+    IdentityEncoder, OutputVocabulary, SLOT_NAMES, ROLE_NAMES, SEMANTIC_COLUMNS, REPRESENTATION_VERSION,
     load_raw_registry, prepare_registry, records, semantic_paths, sha256, write_json)
 
 
@@ -158,7 +158,9 @@ def verify_rows(dataset, workers=8):
             pre, post = row["primary_pre_outcome"], row["primary_post_outcome"]
             assert row["verified_fix"] == (pre == "violated" and post == "satisfied")
             assert row["core_eligible"] == (row["verified_fix"] and row["target_expressible"])
-            assert row["target_expressible"] == audit_expressible[index]
+            # The output policy is refitted after corrected primary verification;
+            # old V1 membership is a comparison, never an acceptance condition.
+            parent["expressibility_changed_from_audit"] += int(row["target_expressible"] != audit_expressible[index])
             core[index], verified[index] = row["core_eligible"], row["verified_fix"]
             parent["rows"] += 1
             parent["previously_sampled" if row["existing_sample"] else "previously_discarded"] += 1
@@ -184,7 +186,7 @@ def verify_rows(dataset, workers=8):
     assert seen.all() and parent["rows"] == total
 
     # Check each selected row against authenticated lossless source fields.
-    source_paths = {path.stem: path for path in semantic_paths()}
+    source_paths = {path.stem: path for path in semantic_paths(dataset)}
     source_hashes = {Path(chunk["outputs"][0]["path"]).name.removesuffix(".outcomes.parquet"):
                      chunk["inputs"]["semantic_sha256"] for chunk in labels["chunks"]}
     _ROW_CONTEXT.update(encoder=encoder, vocabulary=vocabulary, verified=verified, core=core,
@@ -220,7 +222,7 @@ def verify_rows(dataset, workers=8):
         for constant in vocabulary.payload[payload_key]:
             count = support[(kind, constant["encoder_id"])]
             histogram["0" if count == 0 else "1-9" if count < 10 else "10-99" if count < 100 else ">=100"] += 1
-    report = {"identity_contract": identity, "parent": dict(parent), "transitions": dict(transitions),
+    report = {"status": "passed", "identity_contract": identity, "parent": dict(parent), "transitions": dict(transitions),
         "by_family": {k: dict(v) for k,v in family.items()}, "by_action": {k: dict(v) for k,v in action.items()},
         "by_split": {k: dict(v) for k,v in split.items()}, "splits": split_identities,
         "by_family_and_split": {k: dict(v) for k,v in family_split.items()},
@@ -253,7 +255,7 @@ def verify_graph_shard(task):
     graphs = _torch_load_trusted(path)
     assert len(graphs) == len(rows) == item["graph_count"]
     for row, graph in zip(rows, graphs):
-        assert graph.representation_version == 1 and graph.source_key == row["source_key"]
+        assert graph.representation_version == REPRESENTATION_VERSION and graph.source_key == row["source_key"]
         assert int(graph.source_index) == row["source_index"]
         assert int(graph.shape_id) == row["constraint_id"]
         assert graph.focus_triple.tolist() == [row[name] for name in ("subject", "predicate", "object")]
@@ -340,7 +342,7 @@ def verify_graphs(dataset, workers):
             count += 1
             if count % 100 == 0 or count == len(tasks):
                 print(json.dumps({"persisted_graph_shards_verified": count, "total": len(tasks)}), flush=True)
-    result = {"shards_verified": count, "stored": {k: dict(v) for k,v in summaries.items()},
+    result = {"status": "passed", "shards_verified": count, "stored": {k: dict(v) for k,v in summaries.items()},
         "views": views, "executed_graph_code": code,
         "dataset_manifest_sha256": sha256(dataset / "dataset_manifest.json"),
         "generation_manifest_sha256": sha256(output / "generation_manifest.json"),
@@ -353,7 +355,7 @@ def verify_graphs(dataset, workers):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=ROOT / "data/interim/bounded_identity_v1_minocc100")
+    parser.add_argument("--dataset", type=Path, default=ROOT / "data/interim/bounded_identity_v2_minocc100")
     parser.add_argument("--stage", choices=("rows", "graphs", "runtime", "all"), default="all")
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()

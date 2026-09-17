@@ -1,4 +1,4 @@
-"""Shared candidate evaluation over validator-semantics-v3 evidence."""
+"""Shared candidate evaluation over bounded validator-semantics-v4 evidence."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from modules.constraint_checkers import (
     evaluate_constraint_detailed,
     normalize_token,
     parse_constraint_instance,
+    make_term_kind_resolver,
 )
 from modules.class_hierarchy import ClassHierarchy, HIERARCHY_CUTOFF
 from modules.constraint_identity import resolve_primary_index, select_constraint_ids
@@ -398,12 +399,19 @@ class CandidateConstraintEvaluator:
         use_encoded_ids: bool,
         hierarchy_path: str | Path | None = "data/static/wikidata-p279-2018-07-01.v2.json",
         require_hierarchy: bool = False,
+        identity_contract: dict[str, object] | None = None,
     ) -> None:
+        from modules.semantics_provenance import validate_runtime_registry
+        if getattr(encoder, "representation_version", None) is not None and identity_contract is None:
+            raise ValueError("Identity evaluator requires a dataset identity contract with registry fingerprint")
+        self.registry_path = Path(registry_path)
+        self.registry_identity = validate_runtime_registry(registry_path, identity_contract)
         registry_raw = _load_registry(registry_path)
         self._registry_by_id = _resolve_registry_mapping(
             registry_raw, encoder=encoder, use_encoded_ids=use_encoded_ids
         )
         self._encoder = encoder
+        self._term_kind = make_term_kind_resolver(encoder.decode if encoder is not None else None)
         self._assume_complete = assume_complete
         self._constraint_scope = constraint_scope
         self._use_encoded_ids = use_encoded_ids
@@ -426,7 +434,7 @@ class CandidateConstraintEvaluator:
                 expected_cutoff=HIERARCHY_CUTOFF,
             )
         elif require_hierarchy:
-            raise FileNotFoundError(f"Validator semantics v3 requires hierarchy artifact {hierarchy_path}")
+            raise FileNotFoundError(f"Validator semantics v4 requires hierarchy artifact {hierarchy_path}")
 
     @property
     def hierarchy_identity(self) -> dict[str, object] | None:
@@ -575,6 +583,7 @@ class CandidateConstraintEvaluator:
             other_subject=other_subject,
             other_predicate=other_predicate,
             other_object=other_object,
+            term_kind=getattr(self, "_term_kind", None),
         )
         if not pre_state.focus_statement_present():
             raise AssertionError("Corrected evaluation pre-state is missing its base statement")

@@ -297,7 +297,10 @@ def parse_raw_record(elements: Sequence[str], *, source_key: str) -> ParsedRecor
                 continue
             described_owners.add(owner)
             facts_by_owner.setdefault(owner, []).extend(
-                _entity_facts(desc, blank_scope=f"{source_key}:description:{desc_index}")
+                # These are descriptions of terms in the same exported correction
+                # graph. Repeated labels must agree with roles and edit operands;
+                # source_key still keeps unrelated records' blank nodes apart.
+                _entity_facts(desc, blank_scope=source_key)
             )
             labels = desc.get("labels") or {}
             if isinstance(labels, Mapping):
@@ -447,4 +450,3 @@ def copy_domain(record: ParsedRecord, parameter_pairs: Iterable[tuple[str, str]]
 
 def feature_known(term: str, canonical_to_encoder_id: Mapping[str, int]) -> bool:
     return bool(term and canonical_to_encoder_id.get(term, 0))
-

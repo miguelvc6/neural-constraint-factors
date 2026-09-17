@@ -205,6 +205,7 @@ def build_pre_state(
     p_local: set[Any] | None = None,
     assume_complete: bool,
     cast_int: bool,
+    term_kind: Callable[[int], str | None] | None = None,
 ) -> tuple[EvidenceState, set[Any]]:
     local_predicates = p_local if p_local is not None else compute_p_local(row, cast_int=cast_int)
     facts, present = build_facts_state(
@@ -224,6 +225,7 @@ def build_pre_state(
         other_subject=coerce_value(getattr(row, "other_subject", 0), cast_int=cast_int),
         other_predicate=coerce_value(getattr(row, "other_predicate", 0), cast_int=cast_int),
         other_object=coerce_value(getattr(row, "other_object", 0), cast_int=cast_int),
+        term_kind=term_kind,
     )
     if not state.focus_statement_present():
         raise AssertionError("Corrected pre-state is missing its mandatory base statement")
@@ -385,6 +387,7 @@ def apply_evidence_edits(
         applied_deletions=frozenset(applied_deletions),
         edit_events=tuple(edit_events),
         edit_base_state=pre_state,
+        term_kind=pre_state.term_kind,
     )
     return post_state, resolved
 

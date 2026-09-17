@@ -12,7 +12,7 @@ import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Sequence, Set, Tuple
 
 import numpy as np
 import pandas as pd
@@ -22,6 +22,7 @@ from modules.constraint_checkers import (
     ConstraintInstance,
     EvidenceState,
     evaluate_constraint_detailed,
+    make_term_kind_resolver,
     normalize_token,
     parse_constraint_instance,
 )
@@ -219,6 +220,7 @@ def _apply_edit(
     placeholder_map: Dict[Any, Any],
     assume_complete: bool,
     cast_int: bool,
+    term_kind: Callable[[int], str | None] | None = None,
 ) -> EvidenceState:
     pre_state = EvidenceState(
         facts_by_entity=facts_by_entity,
@@ -231,6 +233,7 @@ def _apply_edit(
         other_subject=_coerce_value(getattr(row, "other_subject", 0), cast_int=cast_int),
         other_predicate=_coerce_value(getattr(row, "other_predicate", 0), cast_int=cast_int),
         other_object=_coerce_value(getattr(row, "other_object", 0), cast_int=cast_int),
+        term_kind=term_kind,
     )
     resolver = lambda value: _resolve_placeholder(
         value,
@@ -360,6 +363,7 @@ def _process_dataframe(
     hierarchy: ClassHierarchy | None = None,
 ) -> Tuple[pd.DataFrame, Dict[str, Counter[str]], Counter[str]]:
     default_relation_predicates = _resolve_default_relations(encoder)
+    term_kind = make_term_kind_resolver(encoder.decode if encoder is not None else None)
     constraint_cache: Dict[str, ConstraintInstance] = {}
     coverage: Dict[str, Counter[str]] = defaultdict(Counter)
     filter_stats: Counter[str] = Counter()
@@ -408,6 +412,7 @@ def _process_dataframe(
             other_subject=other_subject,
             other_predicate=other_predicate,
             other_object=other_object,
+            term_kind=term_kind,
         )
 
         post_facts = {
@@ -423,6 +428,7 @@ def _process_dataframe(
             placeholder_map=placeholder_map,
             assume_complete=assume_complete,
             cast_int=use_encoded_ids,
+            term_kind=term_kind,
         )
 
         if constraint_scope == "focus":
