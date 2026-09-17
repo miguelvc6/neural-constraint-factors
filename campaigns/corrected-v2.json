@@ -61,27 +61,6 @@
       "run_directory": "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
     },
     {
-      "id": "train:M1C",
-      "action": "train",
-      "depends_on": [],
-      "argv": [
-        ".venv/bin/python",
-        "src/07_train.py",
-        "--experiment-config",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json"
-      ],
-      "host": "h100",
-      "outputs": [
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_history.json",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_complete.json",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
-        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
-      ],
-      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
-    },
-    {
       "id": "train:B0",
       "action": "train",
       "depends_on": [],
@@ -122,6 +101,27 @@
         "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
       ],
       "run_directory": "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id"
+    },
+    {
+      "id": "train:M1C",
+      "action": "train",
+      "depends_on": [],
+      "argv": [
+        ".venv/bin/python",
+        "src/07_train.py",
+        "--experiment-config",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json"
+      ],
+      "host": "a30",
+      "outputs": [
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/config.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.pth",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_history.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/training_complete.json",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.pth",
+        "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/checkpoint.recovery.json"
+      ],
+      "run_directory": "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
     },
     {
       "id": "evaluate:B0:test",
@@ -254,7 +254,7 @@
         "--strict-global-metrics",
         "--use-chooser"
       ],
-      "host": "h100",
+      "host": "a30",
       "outputs": [
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/model.json",
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/predictions.parquet",
@@ -283,7 +283,7 @@
         "--strict-global-metrics",
         "--use-chooser"
       ],
-      "host": "h100",
+      "host": "a30",
       "outputs": [
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/model.json",
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/splits/test_verified/predictions.parquet",
@@ -601,7 +601,7 @@
         "32",
         "--use-chooser"
       ],
-      "host": "h100",
+      "host": "a30",
       "outputs": [
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/h2"
       ],
@@ -622,7 +622,7 @@
         "--batch-size",
         "32"
       ],
-      "host": "h100",
+      "host": "a30",
       "outputs": [
         "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id/evaluations/oracle"
       ],
@@ -765,20 +765,15 @@
       "action": "collect",
       "depends_on": [
         "train:A1",
+        "train:G0",
         "evaluate:A1:test",
         "evaluate:A1:test_verified",
-        "train:M1C",
-        "evaluate:M1C:test",
-        "evaluate:M1C:test_verified",
-        "train:G0",
         "predict:G0:test",
         "evaluate:G0:test",
         "predict:G0:test_verified",
         "evaluate:G0:test_verified",
         "h2:A1",
         "oracle:A1",
-        "h2:M1C",
-        "oracle:M1C",
         "membership:G0",
         "deletion:G0"
       ],
@@ -877,14 +872,15 @@
   "bundles": {
     "h100": [
       "models/a1_factorized_imitation_compact_grouped__bounded_identity_v2_minocc100__node_id",
-      "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id",
-      "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id"
+      "models/g0_globalfix_reference_v2__bounded_identity_v2_minocc100__node_id"
     ],
     "a30": [
       "models/b0_eswc_reproduction__bounded_identity_v2_minocc100__node_id",
       "models/m1d_safe_factor_direct_compact_grouped__bounded_identity_v2_minocc100__node_id",
+      "models/m1c_safe_factor_chooser_compact_grouped__bounded_identity_v2_minocc100__node_id",
       "models/baselines/bounded_identity_v2_minocc100",
       "models/paper_diagnostics/bounded_identity_v2_minocc100"
     ]
-  }
+  },
+  "assignment_basis": "Identical 1024-train/256-validation pilot with large-graph tail: candidate training is CPU dominated and slower on H100; A30 owns two candidate models, H100 keeps the A1-to-G0 dependency chain."
 }

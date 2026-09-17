@@ -2,7 +2,7 @@
 """Durable, single-GPU host queues and verified H100-to-A30 result collection.
 
 prepare only freezes a ledger; run explicitly starts experiments. All paths in
-the ledger are relative to this checkout. H100 owns A1/G0/M1C, A30 owns B0/M1D
+the ledger are relative to this checkout. H100 owns A1/G0, A30 owns B0/M1D/M1C
 and shared baselines. The local worker lock remains held while children run.
 """
 from __future__ import annotations

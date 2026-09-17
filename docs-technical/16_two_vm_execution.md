@@ -8,8 +8,8 @@ suite with one GPU queue on each host. Preparation checks use separate
 
 | Host | Checkout | Ownership |
 | --- | --- | --- |
-| `gpu-wu-a30` | `/home/mvazquez/fidelity-safety-gap-validator-work` | Source, final archive, B0/M1D, baselines and shared diagnostics |
-| `gpu-wu-h100` | `/home/wucloud/fidelity-safety-gap-validator-work` | A1/G0/M1C |
+| `gpu-wu-a30` | `/home/mvazquez/fidelity-safety-gap-validator-work` | Source, final archive, B0/M1D/M1C, baselines and shared diagnostics |
+| `gpu-wu-h100` | `/home/wucloud/fidelity-safety-gap-validator-work` | A1/G0 |
 
 Use the same execution commit and `uv.lock` on both machines. The five canonical
 v2 configs are now tracked through a narrow `.gitignore` exception. All model
@@ -68,7 +68,10 @@ a bundle of the execution commit when GitHub has not yet received the branch.
 
 `campaigns/corrected-v2.json` contains all 33 jobs, dependencies, owners,
 commands, and expected outputs, including collection and the SR S3 report.
-Training runs first in each queue; G0 waits for authenticated A1 completion.
+Training runs first: A30 executes B0 → M1D → M1C, while H100 executes A1 → G0.
+G0 waits for authenticated A1 completion. The measured candidate-model pilot
+was CPU dominated and slower on the H100 VM, so the A30 receives two of the
+three candidate models. The H100 retains the local frozen-proposal dependency.
 Evaluation and model-specific sidecars stay with the host that owns the model.
 A30 performs collection and the final cross-system gates.
 
@@ -152,7 +155,7 @@ past a mismatch: changed scientific inputs require a new campaign/run namespace.
 
 ## Result collection and acceptance
 
-When H100 finishes its jobs, it creates a stable bundle of all three complete
+When H100 finishes its jobs, it creates a stable bundle of both complete
 run directories and the host ledger/logs. The bundle includes selected and
 recovery checkpoints, resolved configs, histories, predictions/manifests, both
 cohort evaluations, H2/oracle files, membership and deletion reports. Files are
