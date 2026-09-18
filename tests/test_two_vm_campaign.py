@@ -28,6 +28,39 @@ def test_plan_topological_and_disjoint_ownership():
     assert not set(plan['bundles']['a30']) & set(plan['bundles']['h100'])
 
 
+@pytest.mark.parametrize('value', ['/absolute', '..', '../outside', 'nested/../outside', '.',
+    'nested/./child', 'space here', 'x;command', 'x$HOME', 'x:target', 'x\\child',
+    'nested//child', 'trailing/', '--option', None, 2])
+def test_remote_repository_prefix_rejects_unsafe_paths(value):
+    with pytest.raises(ValueError, match='safe relative path'):
+        campaign.remote_repository_subdir({'remote_repository_subdir': value})
+
+
+@pytest.mark.parametrize('prefix', ['', '.runtime/stability-full-worktree'])
+@pytest.mark.parametrize('export', [False, True])
+def test_sync_destination_prefix_and_default_compatibility(tmp_path, monkeypatch, prefix, export):
+    state = tmp_path / '.runtime/campaigns/full-test'
+    plan = {'remote_repository_subdir': prefix} if prefix else {}
+    campaign.write(state / 'manifest.json', {'plan': plan})
+    calls = []
+    monkeypatch.setattr(campaign.subprocess, 'run', lambda argv, **kwargs: calls.append((argv, kwargs)))
+    bundle = state / 'export-h100' if export else None
+    campaign.synchronize(state, export=bundle)
+    expected = (prefix + '/' if prefix else '') + 'incoming/full-test/'
+    expected += 'h100-bundle/' if export else 'h100-status/'
+    assert len(calls) == (2 if export else 1)
+    assert all(argv[-1] == 'a30-experiments:' + expected for argv, _ in calls)
+    assert all(kwargs['check'] is True for _, kwargs in calls)
+    if export:
+        assert '--exclude=bundle.json' in calls[0][0]
+        assert calls[1][0][-2] == str(bundle / 'bundle.json')
+
+
+def test_worker_environment_enforces_worktree_imports():
+    assert campaign.ENV['PYTHONPATH'] == 'src'
+    assert campaign.ENV['OMP_NUM_THREADS'] == campaign.ENV['MKL_NUM_THREADS'] == '2'
+
+
 def test_checksums_reject_partial_outputs_and_traversal(tmp_path):
     (tmp_path / 'artifact').write_text('complete')
     files = campaign.inventory(['artifact'], tmp_path)

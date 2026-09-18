@@ -148,7 +148,7 @@ the equivalence criterion. Checkpoint, input and source hashes were unchanged.
 
 ## Batch integrity validation cost
 
-The pending integrity-check optimization validates static factor labels and
+The integrity-check optimization adopted in `a1d2f00` validates static factor labels and
 type ranges on the incoming CPU batch, before either ordinary transfer or CUDA
 prefetch. It reconstructs graphs once using PyG's actual collation increments;
 it never treats a batched `primary_factor_index` as a local factor index.
@@ -186,5 +186,85 @@ include CUDA synchronization and both medians and raw samples. Concurrent GPU
 work can affect results, so this is not an end-to-end training speedup claim.
 Run `tests/test_factor_batch_validation.py` for malformed-label equivalence,
 graph mapping, primary offsets, custom PyG increments and prefetch association.
-The CUDA-specific test is skipped when CUDA is unavailable. Adoption requires
-the guard comparison and a separate controlled training-equivalence check.
+The CUDA-specific test is skipped when CUDA is unavailable. Adoption followed
+449 passing tests, deterministic CUDA forward/backward equivalence on authentic
+A1 graphs, and actual shuffled CLI recovery checks matching selected and last
+weights and training history. These checks establish implementation equivalence,
+not improved statistical generalization or an end-to-end throughput guarantee.
+
+## Fresh full-data B0/A1 campaign
+
+Keep the three workspaces distinct. The original diagnostic worktree at
+`.runtime/stability-worktree` used `3843632` and is stopped. The active diagnostic
+worktree is `.runtime/stability-runtime-check` at `a1d2f00`. The planned full-data
+worktree is `.runtime/stability-full-worktree` on both VMs. Do not edit a running
+worktree's sources, configurations or frozen manifest.
+
+`scripts/prepare_stable_models.py` prepares full-data runs only after the A1
+normalization choice has been selected from pilot validation evidence. The
+required `--a1-normalization` accepts `batch` or `layer`; it has no default.
+This script creates fresh configurations in
+`models/stability_full_b0__bounded_identity_v2_minocc100__node_id` and
+`models/stability_full_a1__bounded_identity_v2_minocc100__node_id`, plus
+`.runtime/stability-full/plan.json`. It preserves the canonical configurations
+and refuses any existing destination, including an empty run directory.
+
+Both configurations retain the canonical architecture, vocabulary, identity,
+label semantics and loss terms. Defaults are seed 42, batch size 256, LR
+`1e-4`, at most 30 epochs, early-stopping patience 8, scheduler patience 2,
+shuffle buffer 8192, zero workers, full validation and a saved last checkpoint.
+No pilot weights or recovery state initialize these runs. There is no
+`integration_sample` metadata or sampled dataset variant in the new configs.
+The preparation gate verifies all canonical input bytes and passed audits,
+unsampled manifest/row-report scope, graph order and full cohort counts, and
+both the interim and processed vocabularies. Existing graph build contracts
+stay immutable; training-loader changes do not rewrite historical build hashes.
+
+Prepare the new worktree and its environment before using these commands. The
+same-host environment may be shared through a `.venv` symlink. Always use
+`PYTHONPATH=src` so the editable installation imports this worktree's source;
+the campaign runner also records and enforces it in its child environment.
+Input files must remain inside the worktree for the campaign's path and checksum
+checks: use verified copies or hard links to immutable canonical inputs, rather
+than symlinking the data directory outside it. H100's `.runtime/ssh` and
+`.runtime/tools` may point to its original same-host directories; reuse that
+restricted transfer configuration without copying private keys between hosts.
+
+From the future full-data worktree on A30, with `A1_NORMALIZATION` explicitly
+set to the selected `batch` or `layer` choice:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/prepare_stable_models.py \
+  --a1-normalization "$A1_NORMALIZATION"
+PYTHONPATH=src .venv/bin/python scripts/two_vm_campaign.py prepare \
+  --plan .runtime/stability-full/plan.json \
+  --campaign .runtime/campaigns/stability-full
+```
+
+Freeze only after the execution source is committed and identical on both VMs.
+Copy the exact generated configs, plan and frozen `manifest.json` from A30 to
+the same relative locations in H100's full-data worktree. Never prepare a second
+manifest on H100. Preparation does not launch training. Review each host's queue
+with `dry-run --plan .runtime/stability-full/plan.json --host a30` or `h100`.
+
+When the full runs are authorized, run the appropriate queue inside a detached
+tmux session on its own VM, from that full-data worktree:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/two_vm_campaign.py run \
+  --campaign .runtime/campaigns/stability-full --host a30
+# On H100, use the same command with --host h100.
+```
+
+The eight jobs reuse the canonical campaign templates: B0 on A30, A1 on H100,
+strict core and verified test evaluations for both, A1 H2 diagnostics, and A30
+collection. They include the selected, last and recovery checkpoints plus logs
+and evaluations. No other paper systems or aggregate paper-readiness gate are
+implied by this two-model plan.
+
+The optional plan field `remote_repository_subdir` is set to
+`.runtime/stability-full-worktree`. H100 therefore publishes status and its
+verified bundle under that subdirectory of A30's original restricted rsync
+repository, where the full-data worker expects `incoming/`. The default empty
+prefix retains the original campaign destination. Absolute paths, traversal,
+shell metacharacters and option-like components are rejected before rsync.

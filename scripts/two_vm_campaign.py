@@ -23,7 +23,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / 'campaigns/corrected-v2.json'
 ENV = {'OMP_NUM_THREADS': '2', 'MKL_NUM_THREADS': '2', 'PYTHONUNBUFFERED': '1',
-       'PYTHONDONTWRITEBYTECODE': '1'}
+       'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONPATH': 'src'}
 LOCK_FDS = []
 
 
@@ -109,6 +109,7 @@ def prepare(plan, campaign):
     if campaign.exists():
         raise FileExistsError(f'Immutable campaign already exists: {campaign}')
     jobs = read(plan)
+    remote_repository_subdir(jobs)
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
     state = {'schema_version': 1, 'created_at': now(), 'source_commit': commit(),
              'plan_sha256': digest(plan), 'plan': jobs, 'environment': ENV,
@@ -187,10 +188,24 @@ def validate_outputs(job):
     return files
 
 
+def remote_repository_subdir(plan):
+    """Optional destination beneath the existing restricted rsync repository."""
+    value = plan.get('remote_repository_subdir', '')
+    if not isinstance(value, str) or (value and (
+        not re.fullmatch(r'[A-Za-z0-9_.][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_.][A-Za-z0-9_.-]*)*', value)
+        or any(part in ('.', '..') for part in value.split('/'))
+    )):
+        raise ValueError('remote_repository_subdir must be a safe relative path without . or .. components')
+    return value
+
+
 def synchronize(campaign, *, export=None):
     """H100 initiates all traffic using a repository-restricted rsync SSH key."""
     source = export if export else campaign / 'h100.json'
     destination = f'incoming/{campaign.name}/' + ('h100-bundle/' if export else 'h100-status/')
+    prefix = remote_repository_subdir(read(campaign / 'manifest.json')['plan'])
+    if prefix:
+        destination = prefix + '/' + destination
     base = [str(ROOT / '.runtime/tools/rsync'), '-rlt', '--partial-dir=.rsync-partial',
             '-e', 'ssh -F .runtime/ssh/config', '--mkpath']
     args = base + (['--exclude=bundle.json'] if export else []) + [str(source) + ('/' if export else ''),
