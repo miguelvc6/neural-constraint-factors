@@ -2,7 +2,9 @@
 """Prepare fresh full-data B0/A1 configurations and a two-VM plan; never train.
 
 The A1 normalization choice is mandatory and must come from the separate pilot
-comparison. Preparation preserves canonical configurations, data and semantics.
+comparison. Both fresh models use the requested common backbone; B0 is a
+baseline with the same backbone settings. Canonical configuration files, data and semantics
+are preserved.
 """
 from __future__ import annotations
 
@@ -30,6 +32,14 @@ SOURCE_RUNS = {
 NEW_RUNS = {system: f"models/stability_full_{system.lower()}__{VARIANT}__node_id"
             for system in SOURCE_RUNS}
 SAMPLE_MARKERS = ("integration_sample", "diagnostic_training_study", "source_dataset_manifest_sha256")
+MATCHED_BACKBONE = {
+    "num_layers": 4,
+    "hidden_channels": 400,
+    "head_hidden": 400,
+    "num_embedding_size": 128,
+    "dropout": 0.17,
+    "role_embedding_dim": 16,
+}
 
 
 def parser():
@@ -127,7 +137,7 @@ def validate_full_inputs(root):
 
 
 def fresh_configuration(source, args, *, system):
-    """Whitelist configuration sections; preserve architecture and all loss terms."""
+    """Match the requested backbone while preserving graph semantics and losses."""
     from modules.config import ModelConfig, TrainingConfig
 
     model = deepcopy(source["model_config"])
@@ -140,6 +150,7 @@ def fresh_configuration(source, args, *, system):
     for section in (model, training):
         section.pop("initialize_from", None)
         section.pop("training_provenance", None)
+    model.update(MATCHED_BACKBONE)
     model["normalization"] = args.a1_normalization if system == "A1" else "batch"
     training.update(
         seed=args.seed, batch_size=args.batch_size, learning_rate=args.learning_rate,
@@ -152,7 +163,29 @@ def fresh_configuration(source, args, *, system):
         "model_config": ModelConfig.from_mapping(model).to_dict(),
         "training_config": TrainingConfig.from_mapping(training).to_dict(),
         "identity_contract": deepcopy(source["identity_contract"]),
+        "comparison_protocol": {
+            "name": "user_requested_matched_backbone",
+            "system": system,
+            "role": "backbone_matched_baseline" if system == "B0" else "factorized_model",
+            "source_config": SOURCE_RUNS[system] + "/config.json",
+            "matched_backbone": dict(MATCHED_BACKBONE),
+            "backbone_changes_from_source": {
+                key: {"from": source["model_config"].get(key), "to": value}
+                for key, value in MATCHED_BACKBONE.items()
+                if source["model_config"].get(key) != value
+            },
+        },
     }
+
+
+def validate_matched_backbone(configs):
+    """Reject drift in either model before any fresh run artifacts are written."""
+    if set(configs) != set(SOURCE_RUNS):
+        raise ValueError("Matched-backbone preparation requires both B0 and A1")
+    for system, config in configs.items():
+        actual = {key: config["model_config"].get(key) for key in MATCHED_BACKBONE}
+        if actual != MATCHED_BACKBONE:
+            raise ValueError(f"{system} differs from the requested matched backbone: {actual}")
 
 
 def validate_source_config(source, manifest, vocab, system):
@@ -199,7 +232,7 @@ def campaign_plan(template):
         "input_paths": deepcopy(template["input_paths"]),
         "config_paths": [directory + "/config.json" for directory in NEW_RUNS.values()],
         "jobs": jobs, "bundles": {"a30": [NEW_RUNS["B0"]], "h100": [NEW_RUNS["A1"]]},
-        "assignment_basis": "Independent full-data B0 on A30 and A1 on H100; A30 collects the verified A1 bundle.",
+        "assignment_basis": "Full-data B0 baseline with the same backbone settings on A30 and factorized A1 on H100; A30 collects the verified A1 bundle.",
     }
     remote_repository_subdir(plan)
     return plan
@@ -232,12 +265,16 @@ def prepare(args, *, root=ROOT):
         source = read(path)
         validate_source_config(source, manifest, vocab, system)
         configs[system] = fresh_configuration(source, args, system=system)
+    validate_matched_backbone(configs)
     template = root / "campaigns/corrected-v2.json"
     plan = campaign_plan(read(template))
     plan["preparation"] = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "full_training_data": True, "fresh_initialization": True, "training_started": False,
         "a1_normalization": args.a1_normalization,
+        "comparison_protocol": "user_requested_matched_backbone",
+        "matched_backbone": dict(MATCHED_BACKBONE),
+        "model_roles": {system: config["comparison_protocol"]["role"] for system, config in configs.items()},
         "dataset_manifest": {"path": f"data/interim/{VARIANT}/dataset_manifest.json",
                              "sha256": digest(root / "data/interim" / VARIANT / "dataset_manifest.json")},
         "split_rows": {split: item["rows"] for split, item in manifest["splits"].items()},

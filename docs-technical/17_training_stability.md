@@ -209,8 +209,27 @@ This script creates fresh configurations in
 `.runtime/stability-full/plan.json`. It preserves the canonical configurations
 and refuses any existing destination, including an empty run directory.
 
-Both configurations retain the canonical architecture, vocabulary, identity,
-label semantics and loss terms. Defaults are seed 42, batch size 256, LR
+The requested full-data comparison gives both models the same backbone settings:
+`num_layers=4`, hidden width 400, head width 400, input node embeddings 128,
+role embeddings 16, and dropout 0.17. Four configured layers mean three GNN
+message-passing layers in this implementation. Dropout 0.17 follows the healthy
+A1 pilot recipe; it has not yet established improved B0 performance.
+
+The new B0 run is a **baseline with the same backbone settings**, replacing the old reproduction
+settings (two configured layers, width/head 128, dropout 0.50) for this requested
+comparison. Its generated `comparison_protocol` metadata identifies
+`user_requested_matched_backbone` and records the baseline role, the source
+configuration, and every changed backbone field. The frozen campaign
+plan records the common backbone and both model roles. The original reproduction
+and completed pilot configurations/results remain available unchanged; results
+from `stability_full_b0` must not be described as that original reproduction.
+The preparer rejects a mismatch in either model before writing new artifacts.
+
+B0 retains its passive graph representation and edit-only loss; A1 retains its
+factorized graph, grouped factor executors, pressure messages and auxiliary
+factor losses. Equal backbone settings therefore do not imply equal total
+parameter counts. Frozen vocabularies, identity and label semantics are preserved.
+Defaults are seed 42, batch size 256, LR
 `1e-4`, at most 30 epochs, early-stopping patience 8, scheduler patience 2,
 shuffle buffer 8192, zero workers, full validation and a saved last checkpoint.
 No pilot weights or recovery state initialize these runs. There is no

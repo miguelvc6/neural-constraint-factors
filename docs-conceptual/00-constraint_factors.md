@@ -343,6 +343,16 @@ the model and whether secondary constraints influence decisions.
 context and historical edit imitation. It is weaker on Micro-F1 than the
 factorized model but surprisingly strong on some symbolic safety metrics.
 
+For the corrected full-data stability rerun, the requested comparison matches
+the B0 and A1 backbones: hidden/head width 400, `num_layers=4` (three actual
+message-passing layers), input node embeddings 128, and dropout 0.17. B0 retains
+passive constraint context, while A1 retains executable factors, pressure
+messages and auxiliary factor supervision. This B0 variant is separate from the
+original reproduction and prior results described here; the new configuration
+does not establish an efficacy result. See the
+[training stability protocol](../docs-technical/17_training_stability.md#fresh-full-data-b0a1-campaign)
+for preparation and execution details.
+
 #### A1) Factorized imitation model
 
 `A1` isolates the representation effect. It uses executable factors and

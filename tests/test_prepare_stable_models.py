@@ -23,15 +23,17 @@ def canonical(system):
 
 @pytest.mark.parametrize('normalization', ['batch', 'layer'])
 @pytest.mark.parametrize('system', ['B0', 'A1'])
-def test_fresh_config_preserves_full_architecture_and_label_semantics(system, normalization):
+def test_fresh_config_matches_requested_backbone_and_preserves_other_model_and_loss_settings(system, normalization):
     original = canonical(system)
     source = deepcopy(original)
     source['training_config']['initialization_checkpoint'] = 'models/old/checkpoint.pth'
     source['initialize_from'] = 'an old run'
     source['training_provenance'] = {'train_graph': 'sample graph'}
     actual = preparation.fresh_configuration(source, args(normalization), system=system)
-    assert set(actual) == {'model_config', 'training_config', 'identity_contract'}
+    assert set(actual) == {'model_config', 'training_config', 'identity_contract', 'comparison_protocol'}
     expected_model = ModelConfig.from_mapping(original['model_config']).to_dict()
+    expected_model.update(num_layers=4, hidden_channels=400, head_hidden=400,
+                          num_embedding_size=128, dropout=0.17, role_embedding_dim=16)
     expected_model['normalization'] = normalization if system == 'A1' else 'batch'
     assert actual['model_config'] == expected_model
     assert actual['identity_contract'] == original['identity_contract']
@@ -43,6 +45,48 @@ def test_fresh_config_preserves_full_architecture_and_label_semantics(system, no
     assert actual['training_config'] == expected_training
     assert source['training_config']['initialization_checkpoint'] == 'models/old/checkpoint.pth'
     assert canonical(system) == original
+    design = actual['comparison_protocol']
+    assert design['name'] == 'user_requested_matched_backbone'
+    assert design['source_config'] == preparation.SOURCE_RUNS[system] + '/config.json'
+    assert design['role'] == ('backbone_matched_baseline' if system == 'B0' else 'factorized_model')
+    expected_changes = {
+        'num_layers': {'from': 2, 'to': 4},
+        'hidden_channels': {'from': 128, 'to': 400},
+        'head_hidden': {'from': 128, 'to': 400},
+        'dropout': {'from': 0.5, 'to': 0.17},
+    } if system == 'B0' else {}
+    assert design['backbone_changes_from_source'] == expected_changes
+
+
+@pytest.mark.parametrize('normalization', ['batch', 'layer'])
+def test_both_models_share_explicit_requested_backbone(normalization):
+    configs = {system: preparation.fresh_configuration(canonical(system), args(normalization), system=system)
+               for system in ('B0', 'A1')}
+    preparation.validate_matched_backbone(configs)
+    requested = {'num_layers': 4, 'hidden_channels': 400, 'head_hidden': 400,
+                 'num_embedding_size': 128, 'dropout': 0.17, 'role_embedding_dim': 16}
+    for config in configs.values():
+        assert {key: config['model_config'][key] for key in requested} == requested
+        assert config['comparison_protocol']['matched_backbone'] == requested
+    # Equal backbone dimensions do not replace either scientific representation.
+    assert configs['B0']['model_config']['model'] == 'GIN'
+    assert configs['B0']['model_config']['constraint_representation'] == 'eswc_passive'
+    assert configs['B0']['training_config']['factor_loss']['enabled'] is False
+    assert configs['A1']['model_config']['model'] == 'GIN_PRESSURE'
+    assert configs['A1']['model_config']['constraint_representation'] == 'factorized'
+    assert configs['A1']['model_config']['pressure_enabled'] is True
+    assert configs['A1']['training_config']['factor_loss']['enabled'] is True
+
+
+@pytest.mark.parametrize('field,bad', [('num_layers', 40), ('hidden_channels', 128),
+    ('head_hidden', 128), ('num_embedding_size', 400), ('dropout', 0.5), ('role_embedding_dim', 8)])
+@pytest.mark.parametrize('system', ['B0', 'A1'])
+def test_matching_gate_rejects_backbone_drift(system, field, bad):
+    configs = {name: preparation.fresh_configuration(canonical(name), args(), system=name)
+               for name in ('B0', 'A1')}
+    configs[system]['model_config'][field] = bad
+    with pytest.raises(ValueError, match=system + ' differs from the requested matched backbone'):
+        preparation.validate_matched_backbone(configs)
 
 
 def test_normalization_is_an_explicit_required_decision():
@@ -168,11 +212,14 @@ def test_preparation_writes_fresh_configs_plan_and_preserves_canonical_files(fix
     plan_path = preparation.prepare(args('layer'), root=root)
     plan = preparation.read(plan_path)
     assert plan['preparation']['training_started'] is False
+    assert plan['preparation']['comparison_protocol'] == 'user_requested_matched_backbone'
+    assert plan['preparation']['model_roles'] == {'B0': 'backbone_matched_baseline', 'A1': 'factorized_model'}
     for system, item in plan['preparation']['initial_configs'].items():
         assert preparation.digest(root / item['path']) == item['sha256']
         config = preparation.read(root / item['path'])
         assert 'integration_sample' not in config
         assert config['model_config']['dataset_variant'] == preparation.VARIANT
+        assert config['comparison_protocol']['matched_backbone'] == plan['preparation']['matched_backbone']
         assert (root / preparation.SOURCE_RUNS[system] / 'config.json').read_bytes() == source_bytes[system]
     with pytest.raises(FileExistsError, match='Refusing'):
         preparation.prepare(args('layer'), root=root)
@@ -184,6 +231,21 @@ def test_input_failure_writes_no_new_configs_or_plan(fixture_root, monkeypatch):
         raise ValueError('Full canonical manifest failed verification')
     monkeypatch.setattr(preparation, 'validate_full_inputs', fail)
     with pytest.raises(ValueError, match='manifest failed'):
+        preparation.prepare(args(), root=root)
+    assert not (root / args().plan).exists()
+    assert all(not (root / directory).exists() for directory in preparation.NEW_RUNS.values())
+
+
+def test_backbone_mismatch_fails_before_writing_artifacts(fixture_root, monkeypatch):
+    root, _ = fixture_root
+    original = preparation.fresh_configuration
+    def mismatched(source, options, *, system):
+        result = original(source, options, system=system)
+        if system == 'B0':
+            result['model_config']['num_layers'] = 40
+        return result
+    monkeypatch.setattr(preparation, 'fresh_configuration', mismatched)
+    with pytest.raises(ValueError, match='B0 differs from the requested matched backbone'):
         preparation.prepare(args(), root=root)
     assert not (root / args().plan).exists()
     assert all(not (root / directory).exists() for directory in preparation.NEW_RUNS.values())
