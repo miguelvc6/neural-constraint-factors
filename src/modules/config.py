@@ -355,6 +355,8 @@ class ModelConfig:
     """Hidden width shared by the prediction heads."""
     dropout: float = 0.5  
     """Dropout probability applied to head activations."""
+    normalization: str = "batch"
+    """Normalization inside GIN/GINE message MLPs: batch or per-node layer."""
     use_node_embeddings: bool = True  
     """Toggle between embedding integer ids or passing features through."""
     use_role_embeddings: bool = False  
@@ -415,6 +417,12 @@ class ModelConfig:
             data_dict["hidden_channels"] = data_dict.pop("hidden")
         filtered = _filter_fields(type(self), data_dict)
         filtered.update({k: v for k, v in overrides.items() if v is not None})
+
+        if "normalization" in filtered:
+            value = str(filtered["normalization"]).lower()
+            if value not in {"batch", "layer"}:
+                raise ValueError("normalization must be 'batch' or 'layer'")
+            filtered["normalization"] = value
 
         for field_name in ("entity_class_ids", "predicate_class_ids", "active_factor_type_ids"):
             if field_name in filtered:
@@ -526,6 +534,7 @@ class TrainingConfig:
     scheduler_factor: float = 0.5  # Multiplicative drop factor for the LR scheduler.
     scheduler_patience: int = 0  # Epochs with no improvement before lowering LR.
     num_workers: int = 0  # Worker processes used by DataLoader.
+    stream_shuffle_buffer_size: int = 0  # Opt-in training stream shuffle; 8192 for new stability runs.
     pin_memory: bool | None = None  # Override DataLoader pin_memory behaviour (None keeps the default).
     validate_factor_labels: bool = False  # Enable strict factor label assertions per batch.
     validation_subset_size: int | None = None  # Optional cap on validation graphs per epoch.
@@ -571,6 +580,10 @@ class TrainingConfig:
             filtered["validation_subset_size"] = subset_size
         if "seed" in filtered and filtered["seed"] is not None:
             filtered["seed"] = int(filtered["seed"])
+        if "stream_shuffle_buffer_size" in filtered:
+            buffer_size = filtered["stream_shuffle_buffer_size"]
+            if isinstance(buffer_size, bool) or not isinstance(buffer_size, int) or buffer_size < 0:
+                raise ValueError("TrainingConfig.stream_shuffle_buffer_size must be a non-negative integer")
         if "initialization_checkpoint" in filtered and filtered["initialization_checkpoint"] is not None:
             filtered["initialization_checkpoint"] = str(filtered["initialization_checkpoint"])
         if "save_last_checkpoint" in filtered and filtered["save_last_checkpoint"] is not None:
@@ -595,6 +608,9 @@ class TrainingConfig:
                     raise TypeError("constraint_loss must be mapping-compatible when combining configuration sources")
 
         current.update(filtered)
+
+        if current["stream_shuffle_buffer_size"] and current["num_workers"] != 0:
+            raise ValueError("TrainingConfig.stream_shuffle_buffer_size requires num_workers=0")
 
         if constraint_update is not None:
             if isinstance(constraint_update, ConstraintLossConfig):

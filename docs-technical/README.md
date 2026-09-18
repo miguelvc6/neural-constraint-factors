@@ -14,6 +14,7 @@ operating procedures:
 - [Models and evaluation matrix](00_models_and_evaluation_matrix.md)
 - [Training and evaluation execution plan](00_training_and_evaluation_execution_plan.md)
 - [Two-VM execution, recovery and result collection](16_two_vm_execution.md)
+- [B0/A1 training stability investigation](17_training_stability.md)
 - [Symbolic evaluation and prediction artifacts](09_corrected_evaluation.md)
 - [Model configuration reference](00_model_config_reference.md)
 - [Data specification](05_data_spec.md)

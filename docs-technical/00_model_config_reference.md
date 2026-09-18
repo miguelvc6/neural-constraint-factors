@@ -23,6 +23,8 @@ Core fields:
 - `hidden_channels`
 - `head_hidden`
 - `dropout`
+- `normalization`: `batch` (legacy default) or `layer` for GIN/GINE message MLPs;
+  see [training stability](17_training_stability.md) for controlled comparisons
 - `use_edge_attributes`
 - `use_edge_subtraction`
 - `use_role_embeddings`
@@ -85,6 +87,9 @@ Core optimization fields:
 - `scheduler_factor`
 - `scheduler_patience`
 - `num_workers`
+- `stream_shuffle_buffer_size`: zero retains the old stream order; a positive
+  value mixes training graphs across shuffled shards (new stability runs: 8192),
+  preserves original context indices, and requires `num_workers: 0`
 - `pin_memory`
 - `validate_factor_labels`
 - `validation_subset_size`

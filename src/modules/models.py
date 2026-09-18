@@ -473,8 +473,12 @@ class BaseGraphModel(nn.Module, ABC):
         pressure_residual_scale: float = 0.1,
         enable_policy_choice: bool = False,
         policy_num_classes: int = 6,
+        normalization: str = "batch",
     ):
         super().__init__()
+        self._normalization = str(normalization).lower()
+        if self._normalization not in {"batch", "layer"}:
+            raise ValueError("normalization must be 'batch' or 'layer'")
         self._num_input_graph_nodes = int(num_input_graph_nodes)
         hidden_mp = int(hidden)
         head_hidden = int(hidden if head_hidden is None else head_hidden)
@@ -1119,6 +1123,13 @@ class BaseGraphModel(nn.Module, ABC):
             "factor_graph_index": runtime.factor_graph_index,
         }
 
+    def _message_normalization(self, channels: int) -> nn.Module:
+        # Keep BatchNorm at the original Sequential index so old checkpoints
+        # retain their exact parameter and running-statistic paths.
+        if self._normalization == "layer":
+            return nn.LayerNorm(channels)
+        return BN(channels)
+
     @abstractmethod
     def create_conv_layer(self, in_channels: int, out_channels: int) -> nn.Module:
         """Return a torch_geometric convolution layer."""
@@ -1318,7 +1329,7 @@ class RepairGIN(BaseGraphModel):
                 Sequential(
                     Linear(in_channels, out_channels),
                     ReLU(),
-                    BN(out_channels),
+                    self._message_normalization(out_channels),
                     Linear(out_channels, out_channels),
                 )
             )
@@ -1327,7 +1338,7 @@ class RepairGIN(BaseGraphModel):
                 Sequential(
                     Linear(in_channels, out_channels),
                     ReLU(),
-                    BN(out_channels),
+                    self._message_normalization(out_channels),
                     Linear(out_channels, out_channels),
                 )
             )
@@ -1431,7 +1442,7 @@ class RepairGINFactorPressure(BaseGraphModel):
                 Sequential(
                     Linear(in_channels, out_channels),
                     ReLU(),
-                    BN(out_channels),
+                    self._message_normalization(out_channels),
                     Linear(out_channels, out_channels),
                 )
             )
@@ -1439,7 +1450,7 @@ class RepairGINFactorPressure(BaseGraphModel):
             Sequential(
                 Linear(in_channels, out_channels),
                 ReLU(),
-                BN(out_channels),
+                self._message_normalization(out_channels),
                 Linear(out_channels, out_channels),
             )
         )
@@ -1769,6 +1780,7 @@ def build_model(model_name: str, num_input_graph_nodes: int, config: ModelConfig
         hidden=config.hidden_channels,
         head_hidden=config.head_hidden,
         dropout=config.dropout,
+        normalization=getattr(config, "normalization", "batch"),
         use_node_embeddings=config.use_node_embeddings,
         use_role_embeddings=config.use_role_embeddings,
         num_role_types=config.num_role_types,

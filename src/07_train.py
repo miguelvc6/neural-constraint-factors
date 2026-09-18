@@ -54,6 +54,7 @@ from modules.training_utils import (
     DynamicConstraintWeighter,
     FixProbabilityScheduler,
     compute_fix_probabilities,
+    edit_cross_entropy,
     extract_constraint_types,
     load_graph_dataset,
     load_precomputed_target_vocabs,
@@ -79,6 +80,7 @@ _INITIALIZATION_MODEL_KEYS = (
     "dataset_variant",
     "encoding",
     "model",
+    "normalization",
     "constraint_representation",
     "num_layers",
     "hidden_channels",
@@ -202,9 +204,9 @@ def _strict_initialize_model(
         raise ValueError("Initialization checkpoint is missing model_cfg provenance")
     effective_cfg = model_cfg.to_dict()
     mismatches = {
-        key: (checkpoint_cfg.get(key), effective_cfg.get(key))
+        key: (checkpoint_cfg.get(key, "batch" if key == "normalization" else None), effective_cfg.get(key))
         for key in _INITIALIZATION_MODEL_KEYS
-        if checkpoint_cfg.get(key) != effective_cfg.get(key)
+        if checkpoint_cfg.get(key, "batch" if key == "normalization" else None) != effective_cfg.get(key)
     }
     if mismatches:
         raise ValueError(f"Initialization checkpoint model configuration mismatch: {mismatches}")
@@ -910,6 +912,18 @@ def train(
         logger.info("Automatic mixed precision disabled (env: TRAIN_DISABLE_AMP=1)")
 
     # Dataset bookkeeping / loader construction.
+    if isinstance(train_data, GraphStreamDataset):
+        if train_cfg.stream_shuffle_buffer_size and train_cfg.num_workers != 0:
+            raise ValueError("Shuffled graph streams require num_workers=0")
+        train_data.configure_shuffle(seed=train_cfg.seed, buffer_size=train_cfg.stream_shuffle_buffer_size)
+        if train_cfg.stream_shuffle_buffer_size:
+            logger.info(
+                "Training stream shuffle enabled | buffer_size=%s seed=%s; original context indices retained",
+                train_cfg.stream_shuffle_buffer_size,
+                train_cfg.seed,
+            )
+    elif train_cfg.stream_shuffle_buffer_size and isinstance(train_data, IterableDataset):
+        raise TypeError("Training stream shuffle requires GraphStreamDataset")
     train_dataset_info = "streaming" if isinstance(train_data, IterableDataset) else "in-memory"
     val_dataset_info = "streaming" if isinstance(val_data, IterableDataset) else "in-memory"
     validation_subset_size = train_cfg.validation_subset_size
@@ -1005,7 +1019,6 @@ def train(
         factor=train_cfg.scheduler_factor,
         patience=train_cfg.scheduler_patience,
     )
-    criterion = torch.nn.CrossEntropyLoss(reduction="none")
     entity_allowed_mask: torch.Tensor | None = None
     predicate_allowed_mask: torch.Tensor | None = None
     if (
@@ -1283,6 +1296,8 @@ def train(
     sanity_checked = False
 
     for epoch in epoch_iter:
+        if isinstance(train_data, GraphStreamDataset):
+            train_data.set_epoch(epoch)
         logger.info(f"Epoch {epoch + 1}/{num_epochs} started")
         if device.type == "cuda" and logger.isEnabledFor(logging.DEBUG):
             log_cuda_memory(f"Epoch {epoch + 1} pre-forward", device, level=logging.DEBUG)
@@ -1389,7 +1404,7 @@ def train(
 
             # Constraint type extraction and loss computation
             phase_t0 = time.perf_counter() if timing_enabled else 0.0
-            per_slot_loss = criterion(out_flat, targets_flat)
+            per_slot_loss = edit_cross_entropy(out_flat, targets_flat)
             loss_matrix = per_slot_loss.view(-1, NUM_SLOTS)
             graph_loss = loss_matrix.mean(dim=1)
             base_loss_s = (time.perf_counter() - phase_t0) if timing_enabled else 0.0
@@ -1523,7 +1538,7 @@ def train(
                 factor_correct_total = 0
 
                 active_float = active_mask.to(dtype=graph_loss.dtype)
-                per_factor_loss = factor_criterion(factor_logits, factor_targets).to(dtype=graph_loss.dtype)
+                per_factor_loss = factor_criterion(factor_logits.float(), factor_targets.float())
                 per_factor_loss = per_factor_loss * active_float
                 active_count = int(active_mask.sum().item())
                 if factor_cfg.weight_pre > 0.0:
@@ -1578,7 +1593,7 @@ def train(
                         post_active_mask = torch.ones_like(post_targets, dtype=torch.bool)
                     post_active_float = post_active_mask.to(dtype=graph_loss.dtype)
                     per_factor_post_loss = factor_criterion(
-                        factor_logits_post_gold, post_targets
+                        factor_logits_post_gold.float(), post_targets.float()
                     ).to(dtype=graph_loss.dtype)
                     per_factor_post_loss = per_factor_post_loss * post_active_float
                     post_graph_add = torch.zeros(
@@ -2250,7 +2265,7 @@ def train(
                 targets_flat = targets.reshape(-1)
 
                 phase_t0 = time.perf_counter() if timing_enabled else 0.0
-                per_slot_loss = criterion(out_flat, targets_flat)
+                per_slot_loss = edit_cross_entropy(out_flat, targets_flat)
                 loss_matrix = per_slot_loss.view(-1, NUM_SLOTS)
                 graph_loss = loss_matrix.mean(dim=1)
                 base_loss_s = (time.perf_counter() - phase_t0) if timing_enabled else 0.0
@@ -2382,7 +2397,7 @@ def train(
                     factor_correct_total = 0
 
                     active_float = active_mask.to(dtype=graph_loss.dtype)
-                    per_factor_loss = factor_criterion(factor_logits, factor_targets).to(dtype=graph_loss.dtype)
+                    per_factor_loss = factor_criterion(factor_logits.float(), factor_targets.float())
                     per_factor_loss = per_factor_loss * active_float
                     active_count = int(active_mask.sum().item())
                     if factor_cfg.weight_pre > 0.0:
@@ -2437,7 +2452,7 @@ def train(
                             post_active_mask = torch.ones_like(post_targets, dtype=torch.bool)
                         post_active_float = post_active_mask.to(dtype=graph_loss.dtype)
                         per_factor_post_loss = factor_criterion(
-                            factor_logits_post_gold, post_targets
+                            factor_logits_post_gold.float(), post_targets.float()
                         ).to(dtype=graph_loss.dtype)
                         per_factor_post_loss = per_factor_post_loss * post_active_float
                         post_graph_add = torch.zeros(
@@ -2994,6 +3009,13 @@ def train(
         history["train_acc_slot"].append(train_acc_slot)
         history["val_acc_slot"].append(val_acc_slot)
         history["learning_rate"].append(current_lr)
+        history.setdefault("train_edit_loss", []).append(sum(train_slot_avg_loss) / NUM_SLOTS)
+        history.setdefault("val_edit_loss", []).append(sum(val_slot_avg_loss) / NUM_SLOTS)
+        if factor_cfg.enabled:
+            history.setdefault("train_factor_loss", []).append(train_factor_loss)
+            history.setdefault("val_factor_loss", []).append(val_factor_loss)
+            history.setdefault("train_factor_acc", []).append(train_factor_acc)
+            history.setdefault("val_factor_acc", []).append(val_factor_acc)
         history["train_grad_norm_mean"].append(train_grad_norm_mean)
         history["train_grad_norm_max"].append(train_grad_norm_max)
         history["train_param_norm"].append(train_param_norm)

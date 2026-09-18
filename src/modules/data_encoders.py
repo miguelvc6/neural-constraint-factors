@@ -1,5 +1,6 @@
 import logging
 import pickle
+import random
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Iterable, Iterator, NamedTuple
@@ -565,13 +566,52 @@ class GraphStreamDataset(IterableDataset):
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(f"Dataset path does not exist: {self.path}")
+        self._shuffle_buffer_size = 0
+        self._shuffle_seed = 0
+        self._epoch = 0
+
+    def configure_shuffle(self, *, seed: int, buffer_size: int) -> None:
+        """Opt into training-only buffered shuffling without modifying artifacts.
+
+        The local RNG is derived from seed and zero-based epoch, so resuming at
+        an epoch boundary reproduces that epoch independently of prior reads.
+        ``context_index`` always identifies the original, unshuffled row.
+        """
+        if isinstance(buffer_size, bool) or not isinstance(buffer_size, int) or buffer_size < 0:
+            raise ValueError("Graph stream shuffle buffer_size must be a non-negative integer")
+        self._shuffle_seed = int(seed)
+        self._shuffle_buffer_size = buffer_size
+
+    def set_epoch(self, epoch: int) -> None:
+        if isinstance(epoch, bool) or not isinstance(epoch, int) or epoch < 0:
+            raise ValueError("Graph stream epoch must be a non-negative integer")
+        self._epoch = epoch
 
     def __iter__(self):
         worker = get_worker_info()
+        if self._shuffle_buffer_size:
+            if worker is not None:
+                raise RuntimeError("Shuffled graph streams require num_workers=0")
+            rng = random.Random(f"graph-stream:{self._shuffle_seed}:{self._epoch}")
+            buffer: list[Data] = []
+            for obj in self._shuffle_source(rng):
+                if len(buffer) < self._shuffle_buffer_size:
+                    buffer.append(obj)
+                    continue
+                position = rng.randrange(len(buffer))
+                selected = buffer[position]
+                buffer[position] = obj
+                yield selected
+            rng.shuffle(buffer)
+            yield from buffer
+            return
         if worker is None:
             yield from self._iterate_stream(0, 1)
         else:
             yield from self._iterate_stream(worker.id, worker.num_workers)
+
+    def _shuffle_source(self, rng: random.Random):
+        yield from self._iterate_stream(0, 1)
 
     def _iterate_stream(self, worker_id: int, num_workers: int):
         with self.path.open("rb") as f:
@@ -602,17 +642,60 @@ class ShardedGraphStreamDataset(GraphStreamDataset):
             raise ValueError("ShardedGraphStreamDataset requires at least one shard path.")
         super().__init__(shard_list[0])
         self.shard_paths = shard_list
+        self._shard_graph_counts: list[int] | None = None
+
+    @staticmethod
+    def _load_shard(shard_path: Path) -> list[Data]:
+        if shard_path.suffix == ".pt" or shard_path.name.endswith(".pt.gz"):
+            shard_objects = _torch_load_trusted(shard_path)
+        else:
+            with shard_path.open("rb") as f:
+                shard_objects = pickle.load(f)
+        if not isinstance(shard_objects, list):
+            raise TypeError(f"Expected list payload in shard {shard_path}, got {type(shard_objects)!r}")
+        return shard_objects
+
+    def _graph_counts(self) -> list[int]:
+        if self._shard_graph_counts is None:
+            import json
+
+            counts = []
+            for shard_path in self.shard_paths:
+                # Identity artifacts carry a checksummed per-shard manifest.
+                # Older artifacts have no sidecar: count each once, not each epoch.
+                manifest = shard_path.with_suffix(shard_path.suffix + ".json")
+                count = json.loads(manifest.read_text()).get("graph_count") if manifest.exists() else None
+                if count is None:
+                    count = len(self._load_shard(shard_path))
+                if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+                    raise ValueError(f"Invalid graph_count in shard manifest {manifest}: {count!r}")
+                counts.append(count)
+            self._shard_graph_counts = counts
+        return self._shard_graph_counts
+
+    def _shuffle_source(self, rng: random.Random):
+        counts = self._graph_counts()
+        offsets = []
+        total = 0
+        for count in counts:
+            offsets.append(total)
+            total += count
+        order = list(range(len(self.shard_paths)))
+        rng.shuffle(order)
+        for shard_index in order:
+            shard_path = self.shard_paths[shard_index]
+            shard_objects = self._load_shard(shard_path)
+            if len(shard_objects) != counts[shard_index]:
+                raise ValueError(f"Graph count differs from shard manifest: {shard_path}")
+            for local_index, obj in enumerate(shard_objects):
+                setattr(obj, "context_index", offsets[shard_index] + local_index)
+                yield obj
+            del shard_objects
 
     def _iterate_stream(self, worker_id: int, num_workers: int):
         index = 0
         for shard_path in self.shard_paths:
-            if shard_path.suffix == ".pt" or shard_path.name.endswith(".pt.gz"):
-                shard_objects = _torch_load_trusted(shard_path)
-            else:
-                with shard_path.open("rb") as f:
-                    shard_objects = pickle.load(f)
-            if not isinstance(shard_objects, list):
-                raise TypeError(f"Expected list payload in shard {shard_path}, got {type(shard_objects)!r}")
+            shard_objects = self._load_shard(shard_path)
             for obj in shard_objects:
                 if index % num_workers == worker_id:
                     # Keep a stable global graph index across shards.

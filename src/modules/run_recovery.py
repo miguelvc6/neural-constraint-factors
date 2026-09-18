@@ -101,6 +101,14 @@ class EpochRecovery:
             "stopped_early": progress["stopped_early"],
             "checkpoint": {"path": repository_relative_path(self.path), "sha256": sha256_file(self.path)},
         })
+        # Readable epoch history for monitoring; never marks a run complete.
+        if "history" in progress:
+            atomic_write_json(self.path.parent / "training_progress.json", {
+                "status": "stopped_early" if progress["stopped_early"] else "in_progress",
+                "completed_epochs": progress["completed_epochs"],
+                "best_epoch": progress["best_epoch"] + 1,
+                "history": progress["history"],
+            })
         if self.stop_after_epoch is not None and progress["completed_epochs"] >= self.stop_after_epoch:
             raise TrainingInterrupted(f"Stopped after epoch {progress['completed_epochs']}; resume with --resume")
 

@@ -43,6 +43,11 @@ PREDICTION_SLOT_LABELS = [
 
 
 # General-purpose training helpers shared across scripts.
+def edit_cross_entropy(logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+    """Keep the edit objective and its reductions in FP32 after an AMP forward."""
+    return torch.nn.functional.cross_entropy(logits.float(), targets, reduction="none")
+
+
 _DISABLE_TQDM_ENV = os.environ.get("DISABLE_TQDM_PROGRESS", "").lower() in {"1", "true", "yes"}
 _STDERR_IS_TTY = hasattr(sys.stderr, "isatty") and sys.stderr.isatty()
 
