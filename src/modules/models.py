@@ -215,6 +215,23 @@ def _select_factor_node_indices(
             local_indices = factor_global_indices - ptr[factor_graph_index]
 
             if factor_node_index.numel() == factor_global_indices.numel():
+                # Canonical PyG indices already equal the ascending mask indices.
+                # For each contiguous graph group, subtracting its bounded ptr
+                # preserves order. The legacy lookup either matches that order
+                # (ptr == 0) or misses a translated endpoint and sorts it back to
+                # the same order. Check graph grouping too: equal factor indices
+                # alone would not preserve legacy behavior for interleaved IDs.
+                if (factor_node_index.dtype == torch.long
+                        and factor_graph_index.dtype == torch.long
+                        and ptr.dtype == torch.long):
+                    canonical = (
+                        (factor_node_index == factor_global_indices).all()
+                        & (factor_graph_index >= 0).all()
+                        & (factor_graph_index[1:] >= factor_graph_index[:-1]).all()
+                        & ((ptr >= 0) & (ptr <= node_emb.size(0))).all()
+                    )
+                    if bool(canonical.item()):
+                        return factor_global_indices, factor_graph_index
                 order: list[torch.Tensor] = []
                 offset = 0
                 num_graphs = int(batch.max().item()) + 1 if batch.numel() else 0

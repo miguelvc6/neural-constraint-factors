@@ -120,3 +120,71 @@ executor normalization behavior, and FP32 loss/gradient checks. Run actual CLI
 stop/resume parity on a shuffled sample before a long training run. GPU tuning
 must additionally verify finite losses/gradients, memory usage and complete
 row counts. Successful execution alone does not establish training quality.
+
+## Canonical factor-index fast path
+
+The factor selector can return mask-derived indices directly when stored factor
+indices equal them, factor graph IDs are nonnegative and nondecreasing, and
+integer graph pointers are within the node range. Under those conditions each
+legacy per-graph permutation is the identity. Noncanonical inputs retain the
+original algorithm, including graph regrouping and reordered-index handling.
+This avoids repeated device-to-host scalar/list reads in each pressure layer;
+it does not cache topology across batches or alter embedding reductions.
+
+The selector tests compare indices, gradients, complete grouped A1 forward and
+backward passes, model state and RNG state against the frozen legacy algorithm.
+On one authentic mixed-family H100 batch with 255 graphs, 257,923 nodes and
+13,566 factors, median validation-guard time fell from 1.736 to 0.145 seconds;
+one selector call fell from 0.335 to 0.000981 seconds. The measurement alternated
+implementations while an independent pilot shared the GPU. These are component
+timings, not a measured end-to-end training speedup.
+
+A deterministic BF16 CUDA companion used the original full A1 checkpoint and
+32 authentic graphs (47,407 nodes, 2,409 factors). Legacy and optimized passes
+had bit-identical outputs, losses, gradients, buffers, predictions and CPU/CUDA
+RNG states. Default CUDA execution showed numerical variation even between two
+legacy passes; that observation is retained separately rather than weakening
+the equivalence criterion. Checkpoint, input and source hashes were unchanged.
+
+## Batch integrity validation cost
+
+The pending integrity-check optimization validates static factor labels and
+type ranges on the incoming CPU batch, before either ordinary transfer or CUDA
+prefetch. It reconstructs graphs once using PyG's actual collation increments;
+it never treats a batched `primary_factor_index` as a local factor index.
+The resulting graph IDs and primary-logit offsets remain paired with that batch
+outside PyG storage. Dynamic validation compares every output graph ID and checks
+every primary logit's finiteness in one batched predicate. Failures fall back to
+the original per-graph diagnostics. The prepared path additionally rejects
+truncated/trailing graph-index vectors, which escaped the legacy loop through
+empty slices or ignored trailing entries. Label validation remains conditional
+on its existing flag; type-range validation remains independently enabled.
+The model, losses, dataset order and non-primary finiteness checks are unchanged.
+
+`scripts/benchmark_factor_validation.py` exposes a guard-only comparison using
+the retained legacy helpers. In an isolated checkout with the patch and the same
+environment, supply an authentic CPU batch from the corrected graphs:
+
+```python
+# Start Python with PYTHONPATH=src:scripts and OMP_NUM_THREADS=2 MKL_NUM_THREADS=2.
+from pathlib import Path
+from torch_geometric.loader import DataLoader
+from modules.training_utils import load_graph_dataset
+from benchmark_factor_validation import benchmark_factor_validation
+
+graphs = load_graph_dataset(Path("PATH_TO_PREPARED_GRAPH_FILE"))
+batch = next(iter(DataLoader(graphs, batch_size=256, num_workers=0)))
+# Use the actual model config's num_factor_types, not max(types) from one batch.
+result = benchmark_factor_validation(batch, num_factor_types=NUM_FACTOR_TYPES)
+print(result)
+```
+
+This measures CPU preparation and GPU dynamic checks against all three legacy
+GPU-side guards on the same batch; it excludes graph loading and the common
+batch transfer. It runs no model and writes no artifacts. Alternating timings
+include CUDA synchronization and both medians and raw samples. Concurrent GPU
+work can affect results, so this is not an end-to-end training speedup claim.
+Run `tests/test_factor_batch_validation.py` for malformed-label equivalence,
+graph mapping, primary offsets, custom PyG increments and prefetch association.
+The CUDA-specific test is skipped when CUDA is unavailable. Adoption requires
+the guard comparison and a separate controlled training-equivalence check.

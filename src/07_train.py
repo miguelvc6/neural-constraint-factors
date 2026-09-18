@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterator, Sequence, cast
+from typing import Any, Iterator, NamedTuple, Sequence, cast
 
 import torch
 import torch.nn.functional as F
@@ -520,16 +520,20 @@ def _assert_factor_labels(graph: Data, graph_index: int | None = None) -> None:
     _check_vector("factor_types", expect_int=True)
 
 
-def _assert_factor_labels_batch(data: Data) -> None:
-    graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
+def _assert_factor_labels_batch(data: Data, *, graphs: Sequence[Data] | None = None) -> None:
+    if graphs is None:
+        graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
     for idx, graph in enumerate(graphs):
         _assert_factor_labels(graph, idx)
 
 
-def _assert_factor_type_ids_supported(data: Data, num_factor_types: int) -> None:
+def _assert_factor_type_ids_supported(
+    data: Data, num_factor_types: int, *, graphs: Sequence[Data] | None = None
+) -> None:
     if num_factor_types <= 0:
         return
-    graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
+    if graphs is None:
+        graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
     for idx, graph in enumerate(graphs):
         factor_types = getattr(graph, "factor_types", None)
         if factor_types is None:
@@ -551,11 +555,64 @@ def _assert_factor_type_ids_supported(data: Data, num_factor_types: int) -> None
         )
 
 
+class _FactorBatchValidation(NamedTuple):
+    """CPU expectations for one validated batch, kept separate from PyG storage."""
+
+    graph_index: torch.Tensor
+    primary_logit_index: torch.Tensor
+
+
+def _prepare_factor_batch_validation(
+    data: Data, *, num_factor_types: int, validate_factor_labels: bool
+) -> _FactorBatchValidation | None:
+    """Run unchanged static guards before transfer, separating the batch once.
+
+    PyG's own separation reverses each attribute's actual collation increment;
+    in particular, primary_factor_index must not be read as a batched node index.
+    """
+    if num_factor_types <= 0 and not validate_factor_labels:
+        return None
+    graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
+    _assert_factor_type_ids_supported(data, num_factor_types, graphs=graphs)
+    if not validate_factor_labels:
+        return None
+    _assert_factor_labels_batch(data, graphs=graphs)
+    graph_indices: list[int] = []
+    primary_indices: list[int] = []
+    for graph_idx, graph in enumerate(graphs):
+        count = torch.as_tensor(graph.factor_constraint_ids).numel()
+        primary_idx = int(torch.as_tensor(graph.primary_factor_index).item())
+        primary_indices.append(len(graph_indices) + primary_idx)
+        graph_indices.extend([graph_idx] * count)
+    return _FactorBatchValidation(
+        torch.tensor(graph_indices, dtype=torch.long),
+        torch.tensor(primary_indices, dtype=torch.long),
+    )
+
+
 def _assert_factor_logit_alignment(
     data: Data,
     factor_logits: torch.Tensor,
     factor_graph_index: torch.Tensor,
+    *,
+    validation: _FactorBatchValidation | None = None,
 ) -> None:
+    if validation is not None:
+        count = validation.graph_index.numel()
+        if (
+            factor_logits.ndim == 1
+            and factor_graph_index.ndim == 1
+            and factor_logits.numel() == count
+            and factor_graph_index.numel() == count
+        ):
+            expected_graph = validation.graph_index.to(factor_graph_index.device)
+            primary_indices = validation.primary_logit_index.to(factor_logits.device)
+            order_ok = (factor_graph_index == expected_graph).all()
+            primary_finite = torch.isfinite(factor_logits.index_select(0, primary_indices)).all()
+            if (order_ok & primary_finite.to(order_ok.device)).item():
+                return
+        # Malformed outputs retain the legacy per-graph diagnostics below. The
+        # successful path reads one scalar predicate instead of two per graph.
     graphs = data.to_data_list() if hasattr(data, "to_data_list") else [data]
     offset = 0
     for graph_idx, graph in enumerate(graphs):
@@ -587,6 +644,60 @@ def _assert_factor_logit_alignment(
         assert torch.isfinite(primary_logit).item(), "primary factor logit is not finite"
         offset = end
     assert offset == factor_logits.numel(), "factor_logits_pre length does not match factor label total"
+    if validation is not None:
+        # The legacy loop's all(empty_slice) accepted truncated graph indices,
+        # and ignored trailing indices. Every logit needs exactly one graph ID.
+        assert factor_graph_index.numel() == factor_logits.numel(), (
+            "factor_graph_index length does not match factor_logits_pre length"
+        )
+
+
+def _iter_factor_validated_batches(
+    loader: DataLoader,
+    *,
+    device: torch.device,
+    prefetch_enabled: bool,
+    num_factor_types: int,
+    validate_factor_labels: bool,
+) -> Iterator[tuple[Data, bool, _FactorBatchValidation | None]]:
+    """Validate incoming CPU batches and keep their expectations paired through prefetch."""
+    def prepare(batch: Data) -> _FactorBatchValidation | None:
+        return _prepare_factor_batch_validation(
+            batch, num_factor_types=num_factor_types,
+            validate_factor_labels=validate_factor_labels,
+        )
+
+    if not prefetch_enabled:
+        for batch in loader:
+            yield batch, False, prepare(batch)
+        return
+
+    assert device.type == "cuda"
+    prefetch_stream = torch.cuda.Stream(device=device)
+    loader_iter = iter(loader)
+    next_batch: tuple[Data, _FactorBatchValidation | None] | None = None
+
+    def preload_next() -> None:
+        nonlocal next_batch
+        try:
+            candidate = next(loader_iter)
+        except StopIteration:
+            next_batch = None
+            return
+        validation = prepare(candidate)
+        with torch.cuda.stream(prefetch_stream):
+            candidate = candidate.to(device, non_blocking=True)
+        next_batch = candidate, validation
+
+    preload_next()
+    while next_batch is not None:
+        torch.cuda.current_stream(device).wait_stream(prefetch_stream)
+        batch, validation = next_batch
+        record_stream = getattr(batch, "record_stream", None)
+        if callable(record_stream):
+            record_stream(torch.cuda.current_stream(device))
+        preload_next()
+        yield batch, True, validation
 
 
 def _log_factor_debug(
@@ -1112,41 +1223,12 @@ def train(
         device.type == "cuda" and _env_flag("TRAIN_CUDA_PREFETCH", default=True)
     )
 
-    def _iter_batches(loader: DataLoader) -> Iterator[tuple[Data, bool]]:
-        """
-        Yield `(batch, on_device)` where `on_device=True` indicates CUDA-prefetched
-        batches already moved to GPU.
-        """
-        if not prefetch_enabled:
-            for batch in loader:
-                yield batch, False
-            return
-
-        assert device.type == "cuda"
-        prefetch_stream = torch.cuda.Stream(device=device)
-        loader_iter = iter(loader)
-        next_batch: Data | None = None
-
-        def _preload_next() -> None:
-            nonlocal next_batch
-            try:
-                candidate = next(loader_iter)
-            except StopIteration:
-                next_batch = None
-                return
-            with torch.cuda.stream(prefetch_stream):
-                candidate = candidate.to(device, non_blocking=True)
-            next_batch = candidate
-
-        _preload_next()
-        while next_batch is not None:
-            torch.cuda.current_stream(device).wait_stream(prefetch_stream)
-            batch = next_batch
-            record_stream = getattr(batch, "record_stream", None)
-            if callable(record_stream):
-                record_stream(torch.cuda.current_stream(device))
-            _preload_next()
-            yield batch, True
+    def _iter_batches(loader: DataLoader) -> Iterator[tuple[Data, bool, _FactorBatchValidation | None]]:
+        return _iter_factor_validated_batches(
+            loader, device=device, prefetch_enabled=prefetch_enabled,
+            num_factor_types=int(getattr(model, "_num_factor_types", 0)),
+            validate_factor_labels=train_cfg.validate_factor_labels,
+        )
 
     if prefetch_enabled:
         logger.info("CUDA batch prefetch enabled (env: TRAIN_CUDA_PREFETCH=1)")
@@ -1341,14 +1423,11 @@ def train(
         train_timing_epoch = _new_timing_bucket(train_timing_keys)
         train_timing_window_count = 0
         train_timing_epoch_count = 0
-        for batch_idx, (data, data_on_device) in enumerate(_iter_batches(train_loader), start=1):
+        for batch_idx, (data, data_on_device, factor_validation) in enumerate(_iter_batches(train_loader), start=1):
             batch_t0 = time.perf_counter() if timing_enabled else 0.0
             phase_t0 = time.perf_counter() if timing_enabled else 0.0
             if not data_on_device:
                 data = data.to(device, non_blocking=True)
-            _assert_factor_type_ids_supported(data, int(getattr(model, "_num_factor_types", 0)))
-            if train_cfg.validate_factor_labels:
-                _assert_factor_labels_batch(data)
             targets = data.y.long()
 
             # Validation checks
@@ -1510,7 +1589,9 @@ def train(
                         raise AssertionError("factor_graph_index is required for batched factor loss.")
                 factor_graph_index = torch.as_tensor(factor_graph_index, device=graph_loss.device).view(-1)
                 if train_cfg.validate_factor_labels:
-                    _assert_factor_logit_alignment(data, factor_logits, factor_graph_index)
+                    _assert_factor_logit_alignment(
+                        data, factor_logits, factor_graph_index, validation=factor_validation
+                    )
                 if factor_cfg.only_checkable:
                     checkable = getattr(data, "factor_checkable_pre", None)
                     if checkable is None:
@@ -2218,14 +2299,11 @@ def train(
 
         with torch.no_grad():
             val_last_logged_percent = 0
-            for batch_idx, (data, data_on_device) in enumerate(_iter_batches(val_loader), start=1):
+            for batch_idx, (data, data_on_device, factor_validation) in enumerate(_iter_batches(val_loader), start=1):
                 batch_t0 = time.perf_counter() if timing_enabled else 0.0
                 phase_t0 = time.perf_counter() if timing_enabled else 0.0
                 if not data_on_device:
                     data = data.to(device, non_blocking=True)
-                _assert_factor_type_ids_supported(data, int(getattr(model, "_num_factor_types", 0)))
-                if train_cfg.validate_factor_labels:
-                    _assert_factor_labels_batch(data)
                 targets = data.y.long()
                 _assert_targets_supported_by_heads(targets, split="val", batch_idx=batch_idx)
                 data_s = (time.perf_counter() - phase_t0) if timing_enabled else 0.0
@@ -2369,7 +2447,9 @@ def train(
                             raise AssertionError("factor_graph_index is required for batched factor loss.")
                     factor_graph_index = torch.as_tensor(factor_graph_index, device=graph_loss.device).view(-1)
                     if train_cfg.validate_factor_labels:
-                        _assert_factor_logit_alignment(data, factor_logits, factor_graph_index)
+                        _assert_factor_logit_alignment(
+                            data, factor_logits, factor_graph_index, validation=factor_validation
+                        )
                     if factor_cfg.only_checkable:
                         checkable = getattr(data, "factor_checkable_pre", None)
                         if checkable is None:
