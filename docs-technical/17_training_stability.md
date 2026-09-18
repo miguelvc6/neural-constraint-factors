@@ -6,11 +6,24 @@ Changes and controlled retraining use branch `codex/a1-b0-training-stability`
 in `.runtime/stability-worktree` on each VM. The original campaign must not be
 resumed with changed code or a rewritten manifest.
 
+When a worktree shares its VM's existing virtual environment through a `.venv`
+symlink, prefix commands with `PYTHONPATH=src` from the worktree root. The
+environment's editable package can otherwise import modules from the original
+checkout. For example, `PYTHONPATH=src .venv/bin/python scripts/prepare_training_stability.py --help`
+uses the worktree sources. Confirm the imported path with
+`PYTHONPATH=src .venv/bin/python -c 'import modules.data_encoders as d; print(d.__file__)'`
+before running scripts or tests. Each VM continues to use its own environment.
+
 ## Evidence and scope
 
-The corrected training parquet starts with 85,432 consecutive `conflictWith`
-rows followed by 246,846 consecutive `distinct` rows. Its last 5,321 rows are
-`valueType`. The existing iterable loader preserves those blocks each epoch.
+The corrected training parquet contains 854,576 rows, matching the sum of
+per-family training counts in both completed B0/A1 histories. It starts with
+85,432 consecutive `conflictWith` rows followed by 246,846 consecutive `distinct`
+rows, and its final 5,321 rows are `valueType`. These are individual contiguous
+blocks, not full family totals: the corresponding totals across the whole
+training split are 106,965, 308,880, and 52,481. Families recur later in the
+stream, and some families, especially `inverse` and `symmetric`, are interleaved.
+The original iterable loader repeats this same source order each epoch.
 Online training accuracy uses evolving weights and training-mode normalization;
 validation uses the final epoch weights. They therefore do not isolate a
 train/validation distribution gap. Fixed-checkpoint evaluation of representative
@@ -33,6 +46,9 @@ is unchanged. This is bounded shuffling, not an exact uniform permutation of
 all rows. Memory is bounded by the buffer plus one loaded shard. Shuffled
 streams require `num_workers=0`. Epoch-boundary resume derives the same order
 directly from the restored epoch rather than consuming earlier epochs' RNG.
+Recovery fingerprints include the loader implementation (`data_encoders.py`)
+and configuration implementation (`config.py`); changes to either reject resume
+even if the saved JSON configuration is unchanged.
 
 `model_config.normalization` accepts `batch` (legacy default) or `layer`.
 Layer normalization is an experimental comparison inside GIN/GINE message MLPs,
@@ -65,6 +81,36 @@ stable inference on fixed train/validation examples, and strict corrected
 evaluations on both core and broader verified test cohorts. Report family
 metrics and exact populations alongside aggregates. Changes to the paper's
 training protocol must be documented with the resulting runs.
+
+## Persistent diagnostic queues
+
+After preparing the study and graphs, run `scripts/run_training_stability.py`
+inside a detached tmux session on each VM, from the stability worktree root.
+The runner stays in the foreground and trains only the explicitly named arms,
+in their supplied order, with one child trainer at a time. Example assignments:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/run_training_stability.py --host a30 \
+  --arms B0_shuffled_bn A1_ordered_bn
+PYTHONPATH=src .venv/bin/python scripts/run_training_stability.py --host h100 \
+  --arms A1_shuffled_bn A1_shuffled_ln
+```
+
+Each command belongs on its named VM. The default plan is
+`.runtime/stability-20260918/study_plan.json`. The runner verifies the prepared
+config hashes and sample-manifest hash, requires committed tracked sources, and
+refuses existing run artifacts, host ledgers or log files. It never resumes
+implicitly. The child environment sets `PYTHONPATH=src`, two OMP/MKL threads and
+unbuffered output. A host lock remains inherited by its child if the runner dies.
+
+The per-host `<host>.json` ledger records the source commit, initial config
+hashes, process IDs, commands, log paths, timestamps and status. It updates every
+15 seconds while training and immediately after child exit. Logs are exclusive
+new files in `logs/<host>/`. A nonzero exit, changed source or invalid completion
+artifacts stops the queue. Completion requires a successful exit and matching
+checkpoint/config/history checksums from the trainer's completion marker.
+These ledgers and results remain diagnostic artifacts; they do not update the
+stopped full campaign or its manifest.
 
 ## Validation
 

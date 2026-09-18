@@ -1,5 +1,6 @@
 """Real stochastic training must continue exactly after an epoch boundary."""
 import importlib.util
+import json
 import random
 import sys
 from pathlib import Path
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from modules.config import TrainingConfig
 from modules.run_recovery import EpochRecovery, TrainingInterrupted, portable_provenance
+from modules import run_recovery
 from test_compact_factor_execution import _compact_model, _factor_graph
 
 
@@ -73,3 +75,43 @@ def test_portable_provenance_preserves_hash_and_external_paths():
     result = portable_provenance(value)
     assert result['graphs'] == [{'path': 'data/processed/manifest.json', 'sha256': 'abc'}]
     assert result['historical_source'] == value['historical_source']
+
+
+@pytest.mark.parametrize('changed_module', ['data_encoders.py', 'config.py'])
+def test_recovery_contract_rejects_loader_or_config_implementation_change(tmp_path, monkeypatch, changed_module):
+    root = tmp_path / 'checkout'
+    modules = root / 'src/modules'
+    modules.mkdir(parents=True)
+    trainer = root / 'src/07_train.py'
+    trainer.write_text('# trainer fixture\n')
+    for name in ('run_recovery.py', 'models.py', 'training_utils.py', 'reranker.py',
+                 'data_encoders.py', 'config.py'):
+        (modules / name).write_text(f'# original {name}\n')
+    monkeypatch.setattr(run_recovery, 'ROOT', root)
+    monkeypatch.setattr(run_recovery, '__file__', str(modules / 'run_recovery.py'))
+    monkeypatch.setattr(run_recovery, 'repository_relative_path',
+                        lambda path: Path(path).resolve().relative_to(root).as_posix())
+    config_path = root / 'config.json'
+    config_path.write_text(json.dumps({'training_config': {
+        'seed': 42, 'stream_shuffle_buffer_size': 8192,
+    }}))
+    contract = run_recovery.recovery_contract(config_path, {'dataset': 'unchanged'}, trainer)
+    for name in ('data_encoders.py', 'config.py'):
+        assert contract['code'][f'src/modules/{name}'] == run_recovery.sha256_file(modules / name)
+
+    model = torch.nn.Linear(2, 1)
+    optimizer = torch.optim.Adam(model.parameters())
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer)
+    directory = root / 'run'
+    EpochRecovery(directory, contract).save(model, optimizer, scheduler,
+        {'completed_epochs': 1, 'best_epoch': 0, 'stopped_early': False})
+    same_contract = run_recovery.recovery_contract(config_path, {'dataset': 'unchanged'}, trainer)
+    progress = EpochRecovery(directory, same_contract, resume=True).restore(model, optimizer, scheduler)
+    assert progress['completed_epochs'] == 1
+
+    (modules / changed_module).write_text('# changed shuffle implementation or configuration defaults\n')
+    changed_contract = run_recovery.recovery_contract(config_path, {'dataset': 'unchanged'}, trainer)
+    assert changed_contract['config'] == contract['config']
+    assert changed_contract['code'][f'src/modules/{changed_module}'] != contract['code'][f'src/modules/{changed_module}']
+    with pytest.raises(ValueError, match='Recovery contract differs'):
+        EpochRecovery(directory, changed_contract, resume=True).restore(model, optimizer, scheduler)

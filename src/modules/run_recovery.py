@@ -40,6 +40,7 @@ def recovery_contract(config_path, provenance, trainer_path):
         "code": {repository_relative_path(path): sha256_file(path) for path in (
             Path(trainer_path), Path(__file__), ROOT / "src/modules/models.py",
             ROOT / "src/modules/training_utils.py", ROOT / "src/modules/reranker.py",
+            ROOT / "src/modules/data_encoders.py", ROOT / "src/modules/config.py",
         )},
         "runtime": {"torch": str(torch.__version__), "cuda": torch.version.cuda,
                     "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
