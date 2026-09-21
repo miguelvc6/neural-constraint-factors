@@ -1964,7 +1964,7 @@ def train(
                         precomputed_del_topk=del_topk,
                     )
                     candidate_tensor = torch.tensor(candidates, dtype=torch.long, device=graph_loss.device)
-                    scores = score_candidates_from_logits(out[idx], candidate_tensor)
+                    scores = score_candidates_from_logits(out[idx].float(), candidate_tensor)
                     if direct_safety_extended:
                         scores = scores / float(direct_safety_cfg.score_temperature)
                     log_probs = F.log_softmax(scores, dim=0)
@@ -2822,7 +2822,7 @@ def train(
                             precomputed_del_topk=del_topk,
                         )
                         candidate_tensor = torch.tensor(candidates, dtype=torch.long, device=graph_loss.device)
-                        scores = score_candidates_from_logits(out[idx], candidate_tensor)
+                        scores = score_candidates_from_logits(out[idx].float(), candidate_tensor)
                         if direct_safety_extended:
                             scores = scores / float(direct_safety_cfg.score_temperature)
                         log_probs = F.log_softmax(scores, dim=0)

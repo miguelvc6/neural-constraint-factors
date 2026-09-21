@@ -12,6 +12,12 @@ import subprocess
 import torch
 
 
+def candidate_decoder_enabled(decoder: str, trained_with_safety: bool) -> bool:
+    if decoder not in {"auto", "argmax", "candidates"}:
+        raise ValueError("Unknown decoder")
+    return trained_with_safety if decoder == "auto" else decoder == "candidates"
+
+
 @dataclass(frozen=True)
 class InferencePolicy:
     precision: str = "fp32"

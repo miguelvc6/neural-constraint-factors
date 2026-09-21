@@ -29,3 +29,6 @@ operating procedures:
 
 Research rationale belongs in the
 [conceptual documentation](../docs-conceptual/README.md).
+# Follow-up semantic pilots
+
+- [Semantic pilot execution](18_semantic_outcome_pilots.md)

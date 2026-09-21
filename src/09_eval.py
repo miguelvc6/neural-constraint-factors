@@ -55,7 +55,7 @@ from modules.data_encoders import (
 from modules.model_store import baseline_dir, config_copy_path, evaluations_dir, get_checkpoint_path
 from modules.models import BaseGraphModel, build_model
 from modules.h2_eval import H2RunSupport, write_h2_report
-from modules.inference_policy import (InferencePolicy, tagged_evaluation_directory,
+from modules.inference_policy import (InferencePolicy, tagged_evaluation_directory, candidate_decoder_enabled,
                                       validate_h2_replay_inference)
 from modules.evaluation_artifacts import (
     EVALUATION_SCHEMA_VERSION,
@@ -756,7 +756,7 @@ def eval(
                     packed_graph_index, dtype=torch.long, device=logits.device
                 )
                 packed_scores = score_candidates_from_logits_packed(
-                    logits, candidate_tensor, graph_index_tensor
+                    logits.float(), candidate_tensor, graph_index_tensor
                 ).detach().cpu()
                 batch_preds = []
                 offset = 0
@@ -1614,6 +1614,8 @@ def parse_args():
                         help="Require deterministic operations and disable TF32; fails on unsupported operations.")
     parser.add_argument("--evaluation-tag", default=None,
                         help="Separate results under evaluations/protocols/<tag>; existing results are preserved.")
+    parser.add_argument("--decoder", choices=("auto", "argmax", "candidates"), default="auto",
+                        help="Explicitly match decoding across training objectives without changing saved configs.")
     parser.add_argument(
         "--h2-batch-size",
         type=int,
@@ -1699,6 +1701,13 @@ def parse_args():
         raise ValueError("Inference protocols require a trained-model forward evaluation, not baseline or prediction replay.")
     if args.evaluation_tag:
         tagged_evaluation_directory(Path("evaluations"), args.evaluation_tag, args.split)
+    if args.decoder != "auto":
+        if not args.evaluation_tag:
+            raise ValueError("An explicit decoder requires an evaluation tag")
+        if args.h2_eval or args.use_chooser or args.use_policy_choice or args.run_baselines:
+            raise ValueError("Explicit argmax/candidate decoding is only for direct model evaluation")
+        if args.predictions or args.legacy_predictions_json:
+            raise ValueError("A decoder override cannot change replayed predictions")
 
     if args.run_baselines:
         if not args.dataset:
@@ -1775,6 +1784,11 @@ def main():
             allowed = set(TrainingConfig.__dataclass_fields__.keys())
             training_payload = {k: v for k, v in dict(training_payload).items() if k in allowed}
         training_cfg = TrainingConfig.from_mapping(training_payload)
+        use_candidate_decoder = candidate_decoder_enabled(args.decoder, training_cfg.direct_safety.enabled)
+        if args.decoder != "auto":
+            inference_provenance["decoder"] = args.decoder
+        if use_candidate_decoder:
+            inference_provenance["candidate_score_precision"] = "fp32"
         config_tag = _infer_config_tag_from_run_dir(run_directory)
         strict_global = bool(
             args.strict_global_metrics
@@ -1865,7 +1879,7 @@ def main():
                 candidate_cfg=candidate_cfg,
             )
 
-        if training_cfg.direct_safety.enabled and not (
+        if use_candidate_decoder and not (
             args.predictions or args.legacy_predictions_json
         ):
             if args.use_chooser:
