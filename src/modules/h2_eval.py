@@ -8,6 +8,7 @@ writes them to a separate H2 evaluation directory.
 from __future__ import annotations
 
 import json
+import hashlib
 import logging
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -506,6 +507,7 @@ def collect_h2_variant_outputs(
     chooser_support: Any | None = None,
     direct_safety_support: Any | None = None,
     precomputed_predictions: torch.Tensor | None = None,
+    require_replay_match: bool = False,
 ) -> dict[str, Any]:
     loader = DataLoader(dataset, batch_size=batch_size)
     predictions: list[torch.Tensor] = []
@@ -534,6 +536,14 @@ def collect_h2_variant_outputs(
             if batch_end > precomputed_predictions.size(0):
                 raise ValueError("H2 precomputed predictions are shorter than the graph dataset.")
             batch_predictions = precomputed_predictions[graph_offset:batch_end]
+            if require_replay_match:
+                current = _select_batch_predictions(
+                    model=model, graphs=batch_graphs, logits=logits,
+                    graph_emb=outputs.get("graph_emb"), chooser_support=chooser_support,
+                    direct_safety_support=direct_safety_support)
+                if not torch.equal(current, batch_predictions):
+                    changed = int((current != batch_predictions).any(dim=1).sum())
+                    raise RuntimeError(f"Deterministic H2 normal replay changed {changed} rows at offset {graph_offset}")
         else:
             batch_predictions = _select_batch_predictions(
                 model=model,
@@ -658,6 +668,7 @@ def collect_h2_variant_outputs(
         "graph_records": graph_records,
         "factor_records": factor_records,
         "unsupported_reason": unsupported_reason,
+        "normal_replay_rows_verified": graph_offset if require_replay_match and precomputed_predictions is not None else None,
     }
 
 
@@ -864,6 +875,8 @@ def write_h2_report(
     chooser_support: Any | None = None,
     direct_safety_support: Any | None = None,
     normal_predictions: torch.Tensor | None = None,
+    inference_provenance: dict[str, Any] | None = None,
+    replay_provenance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if chooser_support is not None and direct_safety_support is not None:
         raise ValueError("H2 chooser and direct-safety selection are mutually exclusive.")
@@ -899,6 +912,7 @@ def write_h2_report(
                 chooser_support=chooser_support,
                 direct_safety_support=direct_safety_support,
                 precomputed_predictions=normal_predictions if variant_name == "normal" else None,
+                require_replay_match=bool(inference_provenance and inference_provenance.get("deterministic_requested")),
             )
         )
 
@@ -961,6 +975,13 @@ def write_h2_report(
             "evaluation-safe compact forward omits post-gold logits because test gold edits "
             "may be absent from the train/validation compact target vocabulary"
         )
+    prediction_artifact = None
+    if inference_provenance is not None:
+        prediction_path = output_dir / "variant_predictions.pt"
+        torch.save({item["variant"]: item["predictions"] for item in variant_outputs}, prediction_path)
+        prediction_artifact = {"path": prediction_path.name,
+                               "sha256": hashlib.sha256(prediction_path.read_bytes()).hexdigest(),
+                               "row_order": "canonical evaluation graph order, bound by normal_replay_manifest"}
     report = {
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "validator_semantics_version": VALIDATOR_SEMANTICS_VERSION,
@@ -982,6 +1003,10 @@ def write_h2_report(
             if direct_safety_support is not None
             else "slot_argmax"
         ),
+        "inference": inference_provenance,
+        "variant_predictions": prediction_artifact,
+        "normal_replay_rows_verified": normal_output["normal_replay_rows_verified"],
+        "normal_replay_manifest": replay_provenance,
         "normal_prediction_source": (
             "validated_schema_v3_replay" if normal_predictions is not None else "model_selector"
         ),

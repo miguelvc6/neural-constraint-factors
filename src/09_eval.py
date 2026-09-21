@@ -55,6 +55,8 @@ from modules.data_encoders import (
 from modules.model_store import baseline_dir, config_copy_path, evaluations_dir, get_checkpoint_path
 from modules.models import BaseGraphModel, build_model
 from modules.h2_eval import H2RunSupport, write_h2_report
+from modules.inference_policy import (InferencePolicy, tagged_evaluation_directory,
+                                      validate_h2_replay_inference)
 from modules.evaluation_artifacts import (
     EVALUATION_SCHEMA_VERSION,
     atomic_write_csv,
@@ -989,6 +991,7 @@ def _run_and_save(
         registry_path=artifact_context.get("registry_path"),
         source_predictions_path=artifact_context.get("source_predictions_path"),
         hierarchy_identity=artifact_context.get("hierarchy_identity"),
+        inference_provenance=artifact_context.get("inference"),
     )
     _write_historical_strata(frame, output_dir, hierarchy_identity=manifest["hierarchy"])
     payload = {
@@ -997,6 +1000,7 @@ def _run_and_save(
         "semantic_contracts": manifest["semantic_contracts"],
         "hierarchy": manifest["hierarchy"],
         "model_selection": selection_block,
+        "inference": artifact_context.get("inference"),
         "prediction_artifacts": {
             "predictions": predictions_path.name,
             "manifest": manifest_path.name,
@@ -1604,6 +1608,12 @@ def parse_args():
         default=16,
         help="Batch size for standard trained-model evaluation (default: 16).",
     )
+    parser.add_argument("--inference-precision", choices=("fp32", "bf16"), default="fp32",
+                        help="Forward arithmetic; BF16 requires CUDA and an evaluation tag.")
+    parser.add_argument("--deterministic-inference", action="store_true",
+                        help="Require deterministic operations and disable TF32; fails on unsupported operations.")
+    parser.add_argument("--evaluation-tag", default=None,
+                        help="Separate results under evaluations/protocols/<tag>; existing results are preserved.")
     parser.add_argument(
         "--h2-batch-size",
         type=int,
@@ -1682,6 +1692,14 @@ def parse_args():
         force=True,
     )
 
+    custom_inference = args.inference_precision != "fp32" or args.deterministic_inference
+    if custom_inference and not args.evaluation_tag:
+        raise ValueError("Non-default inference requires --evaluation-tag to preserve prior results.")
+    if (custom_inference or args.evaluation_tag) and (args.run_baselines or args.predictions or args.legacy_predictions_json):
+        raise ValueError("Inference protocols require a trained-model forward evaluation, not baseline or prediction replay.")
+    if args.evaluation_tag:
+        tagged_evaluation_directory(Path("evaluations"), args.evaluation_tag, args.split)
+
     if args.run_baselines:
         if not args.dataset:
             raise ValueError("--run-baselines requires --dataset.")
@@ -1722,7 +1740,10 @@ def parse_args():
 
 def main():
     args = parse_args()
+    inference_policy = InferencePolicy(args.inference_precision, args.deterministic_inference)
+    inference_policy.prepare_environment()
     device = get_device()
+    inference_policy.configure(device)
     selection_weights = {
         "primary": args.score_w_primary,
         "srr": args.score_w_srr,
@@ -1732,9 +1753,15 @@ def main():
 
     if not args.run_baselines:
         run_directory = args.run_directory
-        evaluation_output = evaluations_dir(run_directory, create=True)
-        if args.split != "test":
-            evaluation_output = evaluation_output / "splits" / args.split
+        evaluation_output = tagged_evaluation_directory(
+            evaluations_dir(run_directory, create=True), args.evaluation_tag, args.split)
+        if args.evaluation_tag:
+            sentinel = evaluation_output / ("h2/h2_report.json" if args.h2_eval else "predictions.manifest.json")
+            if sentinel.exists():
+                raise FileExistsError(f"Tagged evaluation already exists: {sentinel}")
+        inference_provenance = inference_policy.provenance(
+            device, args.h2_batch_size if args.h2_eval else args.batch_size)
+        logging.info("Inference protocol: %s", json.dumps(inference_provenance, sort_keys=True))
         config_path = config_copy_path(run_directory)
         if not config_path.exists():
             raise FileNotFoundError(f"Stored configuration file not found at {config_path}")
@@ -1971,7 +1998,7 @@ def main():
                 if global_support is None or global_support.dataset_path is None:
                     raise RuntimeError("H2 prediction replay requires corrected symbolic evaluation rows.")
                 graph_paths = [item.path for item in discover_graph_artifacts(test_graph_path)]
-                normal_predictions, _ = load_and_validate_predictions(
+                normal_predictions, normal_manifest = load_and_validate_predictions(
                     predictions_path,
                     rows=global_support.rows,
                     dataset_path=global_support.dataset_path,
@@ -1981,27 +2008,34 @@ def main():
                     registry_path=global_support.evaluator.registry_path,
                     hierarchy_identity=global_support.evaluator.hierarchy_identity,
                 )
+                validate_h2_replay_inference(
+                    normal_manifest, inference_provenance,
+                    require_record=bool(args.evaluation_tag),
+                    checkpoint_path=get_checkpoint_path(run_directory), config_path=config_path)
                 logging.info("H2 normal predictions loaded from validated schema-v3 replay: %s", predictions_path)
             else:
                 logging.warning(
                     "H2 schema-v3 predictions not found at %s; normal predictions will be recomputed.",
                     predictions_path,
                 )
-            report = write_h2_report(
-                model=model,
-                train_data=train_factor_path,
-                test_data=test_data,
-                device=device,
-                output_dir=h2_dir,
-                support=H2RunSupport(
-                    repair_support=repair_support,
-                    global_support=global_support,
-                ),
-                batch_size=args.h2_batch_size,
-                chooser_support=chooser_support,
-                direct_safety_support=direct_safety_support,
-                normal_predictions=normal_predictions,
-            )
+            with inference_policy.autocast(device):
+                report = write_h2_report(
+                    model=model,
+                    train_data=train_factor_path,
+                    test_data=test_data,
+                    device=device,
+                    output_dir=h2_dir,
+                    support=H2RunSupport(
+                        repair_support=repair_support,
+                        global_support=global_support,
+                    ),
+                    batch_size=args.h2_batch_size,
+                    chooser_support=chooser_support,
+                    direct_safety_support=direct_safety_support,
+                    normal_predictions=normal_predictions,
+                    inference_provenance=inference_provenance,
+                    replay_provenance=(normal_manifest if normal_predictions is not None else None),
+                )
             logging.info("Wrote H2 report to %s (status=%s)", h2_dir / "h2_report.json", report.get("status"))
             return
 
@@ -2052,42 +2086,44 @@ def main():
                 source_predictions_path,
             )
 
-        evaluate_trained_model(
-            run_directory=run_directory,
-            model_cfg=model_cfg,
-            device=device,
-            test_data=test_data,
-            postprocess=postprocess,
-            postprocess_state=postprocess_state,
-            precomputed_predictions=precomputed_predictions,
-            write_per_constraint_csv=True if strict_global else (args.per_constraint_csv or global_metrics_enabled),
-            chooser_support=chooser_support,
-            direct_safety_support=direct_safety_support,
-            policy_support=policy_support,
-            selection_weights=selection_weights,
-            selection_disruption_field=args.score_disruption_field,
-            batch_size=args.batch_size,
-            prediction_rows=global_support.rows if global_support is not None else None,
-            fidelity_support=global_support,
-            evaluation_output_dir=evaluation_output,
-            artifact_context=(
-                {
-                    "config_path": config_path,
-                    "checkpoint_path": get_checkpoint_path(run_directory),
-                    "dataset_path": global_support.dataset_path,
-                    "graph_paths": [
-                        item.path for item in discover_graph_artifacts(test_graph_path)
-                    ],
-                    "dataset_variant": variant,
-                    "split": args.split,
-                    "registry_path": global_support.evaluator.registry_path,
-                    "source_predictions_path": source_predictions_path,
-                    "hierarchy_identity": global_support.evaluator.hierarchy_identity,
-                }
-                if global_support is not None and global_support.dataset_path is not None
-                else None
-            ),
-        )
+        with inference_policy.autocast(device):
+            evaluate_trained_model(
+                run_directory=run_directory,
+                model_cfg=model_cfg,
+                device=device,
+                test_data=test_data,
+                postprocess=postprocess,
+                postprocess_state=postprocess_state,
+                precomputed_predictions=precomputed_predictions,
+                write_per_constraint_csv=True if strict_global else (args.per_constraint_csv or global_metrics_enabled),
+                chooser_support=chooser_support,
+                direct_safety_support=direct_safety_support,
+                policy_support=policy_support,
+                selection_weights=selection_weights,
+                selection_disruption_field=args.score_disruption_field,
+                batch_size=args.batch_size,
+                prediction_rows=global_support.rows if global_support is not None else None,
+                fidelity_support=global_support,
+                evaluation_output_dir=evaluation_output,
+                artifact_context=(
+                    {
+                        "inference": (inference_provenance if precomputed_predictions is None else None),
+                        "config_path": config_path,
+                        "checkpoint_path": get_checkpoint_path(run_directory),
+                        "dataset_path": global_support.dataset_path,
+                        "graph_paths": [
+                            item.path for item in discover_graph_artifacts(test_graph_path)
+                        ],
+                        "dataset_variant": variant,
+                        "split": args.split,
+                        "registry_path": global_support.evaluator.registry_path,
+                        "source_predictions_path": source_predictions_path,
+                        "hierarchy_identity": global_support.evaluator.hierarchy_identity,
+                    }
+                    if global_support is not None and global_support.dataset_path is not None
+                    else None
+                ),
+            )
 
     else:  # Evaluate baselines
         if args.use_chooser:

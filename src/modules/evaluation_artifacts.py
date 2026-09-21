@@ -241,6 +241,7 @@ def write_prediction_artifacts(
     validator_semantics_version: int = VALIDATOR_SEMANTICS_VERSION,
     hierarchy_identity: dict[str, Any] | None = None,
     registry_path: Path | None = None,
+    inference_provenance: dict[str, Any] | None = None,
 ) -> tuple[Path, Path, dict[str, Any]]:
     identity_contract = _identity_contract(dataset_path)
     if "representation_version" in frame.columns and identity_contract is None:
@@ -279,6 +280,8 @@ def write_prediction_artifacts(
         },
         "predictions": _file_identity(predictions_path),
     }
+    if inference_provenance is not None:
+        manifest["inference"] = inference_provenance
     source_predictions = _file_identity(source_predictions_path)
     if source_predictions is not None:
         manifest["source_predictions"] = source_predictions

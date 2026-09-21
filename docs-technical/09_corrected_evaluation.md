@@ -112,3 +112,40 @@ paper scheduler runs all of these automatically.
 
 The final readiness and acceptance commands are documented in the
 [execution plan](00_training_and_evaluation_execution_plan.md).
+
+## Inference precision and repeatability
+
+The evaluator defaults to FP32. Training uses CUDA BF16 autocast unless AMP is
+explicitly disabled, so the evaluation format must be specified when making that
+comparison. For a separate, repeatable CUDA BF16 evaluation use:
+
+```bash
+PYTHONPATH=src .venv/bin/python src/09_eval.py --run-directory models/<run> \
+  --inference-precision bf16 --deterministic-inference \
+  --evaluation-tag bf16-deterministic-b32-v1 --batch-size 32 \
+  --per-constraint-csv --strict-global-metrics
+```
+
+Repeat with `--split test_verified` for the broader verified cohort. Outputs go
+under `evaluations/protocols/<tag>/`, with non-test populations in `splits/<split>`.
+An existing tagged result is not overwritten. Non-default arithmetic requires a
+tag. There is no automatic FP32 fallback if BF16 or deterministic operations are
+unsupported. Deterministic mode sets the cuBLAS workspace before CUDA use,
+disables TF32 and cuDNN benchmarking, and requires deterministic operations.
+
+The model report and prediction manifest record precision, actual deterministic
+settings, batch size, library/device versions, source commit and source hashes.
+Determinism applies to that recorded execution environment; it is not a promise
+of identical outputs across GPU architectures or library versions.
+
+For H2, use the same tag, precision, determinism and batch size, adding
+`--h2-eval --h2-batch-size 32`. H2 verifies replay arithmetic and checkpoint/config
+hashes before using the normal predictions. Under deterministic inference it also
+checks the newly computed normal predictions against replay on every row and
+fails on any difference. Each mask's raw predictions are saved in
+`h2/variant_predictions.pt`, hash-bound by the H2 report. The omitted post-gold
+auxiliary diagnostic remains explicitly marked unsupported for compact heads.
+
+These flags change inference only. They do not alter training, checkpoint
+selection, graph inputs or the symbolic validator. Existing FP32 reports should
+be retained as a precision-sensitivity comparison.
