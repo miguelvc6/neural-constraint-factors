@@ -88,6 +88,8 @@ def run(args):
     candidate_cfg = CandidateConfig(include_gold=False)
     coverage = CandidateCoverage()
     records, gradient_probes = [], []
+    training_metric_seconds = 0.0
+    training_metric_rows = 0
     start = time.monotonic()
     with (output/'rows.jsonl').open('x') as handle:
         for offset in range(0, len(graphs), 32):
@@ -139,6 +141,16 @@ def run(args):
                         selected_safe_preserving=safe_preserving(chosen_detail),
                         candidate_events=[dict(events=d['events'], pre_checkable=d['pre_checkable'],post_checkable=d['post_checkable']) for d in pool])
                     if offset == 0:
+                        before_metrics = time.monotonic()
+                        # Exercise the actual training metric path and supplied graph primary index.
+                        training_metrics = symbolic.evaluator.evaluate_candidate_metrics(row, candidates=candidates,
+                            primary_factor_index=int(getattr(graph, 'primary_factor_index', 0)))
+                        training_metric_seconds += time.monotonic() - before_metrics
+                        training_metric_rows += 1
+                        for metric, d in zip(training_metrics, pool):
+                            assert int(metric.primary_pre_violated and metric.primary_checkable and metric.primary_satisfied) == d['events']['pfr']['numerator']
+                            assert metric.secondary_regressions == d['events']['srr']['numerator']
+                            assert metric.secondary_regressions_denom == d['events']['srr']['denominator']
                         probabilities = torch.softmax(scores/6.0,0)
                         risk = torch.tensor([1-d['events']['pfr']['numerator'] + (not d['post_base_present']) for d in pool], device=device, dtype=torch.float32)
                         secondary = torch.tensor([d['events']['srr']['numerator']/max(1,d['events']['srr']['denominator']) for d in pool],device=device)
@@ -174,6 +186,8 @@ def run(args):
         keys=('primary_available','preserving_available','safe_preserving_available','selected_safe_preserving')
         summary['oracle_counts']={k:sum(r['oracle'][k] for r in records) for k in keys}
         summary['gradient_probe']=dict(parameter_gradient_norm=gradient_norm,rows=gradient_probes)
+        summary['training_metric_profile']=dict(rows=training_metric_rows,seconds=training_metric_seconds,
+            seconds_per_row=training_metric_seconds/max(1,training_metric_rows))
     atomic_write_json(output/'summary.json',summary)
 
 

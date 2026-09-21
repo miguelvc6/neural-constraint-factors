@@ -615,7 +615,7 @@ def eval(
                 logits = out
                 graph_emb = None
             candidate_logits_cpu = (
-                logits.detach().cpu()
+                logits.detach().float().cpu()
                 if chooser_support is not None
                 or direct_safety_support is not None
                 or policy_support is not None
