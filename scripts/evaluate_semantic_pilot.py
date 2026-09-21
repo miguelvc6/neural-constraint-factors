@@ -82,6 +82,16 @@ def run(args):
     run_dir = Path(args.run_directory).resolve()
     cfg = ModelConfig.from_mapping(json.loads((run_dir/'config.json').read_text())['model_config'])
     graphs, identities, sampling = sample_split(ROOT, cfg, 'val', args.per_family, args.seed)
+    family_positions = defaultdict(int)
+    ordering = []
+    for i, identity in enumerate(identities):
+        family = identity['constraint_type']
+        ordering.append((family_positions[family], family, i))
+        family_positions[family] += 1
+    order = [i for _, _, i in sorted(ordering)]
+    graphs = [graphs[i] for i in order]
+    identities = [identities[i] for i in order]
+    sampling['batch_order'] = 'deterministic family round robin, original order within family'
     model = evaluator.load_trained_model_for_eval(run_directory=run_dir, model_cfg=cfg, device=device).eval()
     repair = evaluator._maybe_prepare_repair_support(cfg.dataset_variant, cfg.min_occurrence, split='val', none_class=0)
     symbolic = evaluator._maybe_prepare_global_support(cfg.dataset_variant, cfg.min_occurrence, split='val', none_class=0, strict=True, registry_dataset='full')
