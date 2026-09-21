@@ -3,6 +3,18 @@ from pathlib import Path
 import sys
 import pytest
 from modules.inference_policy import candidate_decoder_enabled
+from modules.parallel_candidate_metrics import submit_candidate_metrics
+from modules.config import TrainingConfig
+
+
+def test_worker_setting_and_serial_fallback():
+    assert TrainingConfig.from_mapping({'direct_safety':{'validator_workers':4}}).direct_safety.validator_workers==4
+    with pytest.raises(ValueError,match='non-negative integer'):
+        TrainingConfig.from_mapping({'direct_safety':{'validator_workers':-1}})
+    class Evaluator:
+        def evaluate_candidate_metrics(self,row,*,candidates,primary_factor_index):
+            return row,candidates,primary_factor_index
+    assert submit_candidate_metrics(Evaluator(),None,'row',[(1,2,3,0,0,0)],2).result()==('row',[(1,2,3,0,0,0)],2)
 
 
 @pytest.mark.parametrize('trained', [False, True])

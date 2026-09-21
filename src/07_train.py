@@ -45,6 +45,7 @@ from modules.run_recovery import (EpochRecovery, TrainingInterrupted, portable_p
                                   recovery_contract, write_training_completion)
 from modules.repair_eval import ConstraintRepairHeuristics, ViolationContext, load_violation_contexts
 from modules.reranker_eval import CandidateConstraintEvaluator
+from modules.parallel_candidate_metrics import CandidateMetricPool, submit_candidate_metrics
 from modules.semantics_provenance import (load_dataset_identity_contract, validate_graph_semantics,
                                          validate_runtime_registry)
 from modules.semantic_versions import CANDIDATE_OBJECTIVE_VERSION
@@ -948,6 +949,7 @@ def train(
         chooser_candidate_cfg = cast(CandidateConfig | None, chooser_state.get("candidate_cfg"))
         chooser_placeholder_ids = cast(set[int] | None, chooser_state.get("placeholder_ids_set"))
 
+    direct_safety_pool = (direct_safety_state or {}).get("pool")
     direct_safety_cfg = train_cfg.direct_safety
     direct_safety_enabled = bool(direct_safety_cfg.enabled)
     direct_safety_extended = direct_safety_enabled and (
@@ -1927,6 +1929,7 @@ def train(
                 direct_safety_losses = torch.zeros(
                     graph_loss.size(0), device=graph_loss.device, dtype=graph_loss.dtype
                 )
+                candidate_batches, pending_metrics = [], []
                 for idx, context_index in enumerate(batch_context_indices):
                     if (
                         context_index < 0
@@ -1963,17 +1966,17 @@ def train(
                         precomputed_add_topk=add_topk,
                         precomputed_del_topk=del_topk,
                     )
+                    candidate_batches.append((idx, candidates))
+                    pending_metrics.append(submit_candidate_metrics(
+                        direct_safety_evaluator, direct_safety_pool, row, candidates, primary_index))
+                for (idx, candidates), pending in zip(candidate_batches, pending_metrics):
                     candidate_tensor = torch.tensor(candidates, dtype=torch.long, device=graph_loss.device)
                     scores = score_candidates_from_logits(out[idx].float(), candidate_tensor)
                     if direct_safety_extended:
                         scores = scores / float(direct_safety_cfg.score_temperature)
                     log_probs = F.log_softmax(scores, dim=0)
                     probs = log_probs.exp()
-                    metrics_summary = direct_safety_evaluator.evaluate_candidate_metrics(
-                        row,
-                        candidates=candidates,
-                        primary_factor_index=primary_index,
-                    )
+                    metrics_summary = pending.result()
                     secondary_tensor = torch.tensor(
                         [m.srr for m in metrics_summary],
                         dtype=graph_loss.dtype,
@@ -2785,6 +2788,7 @@ def train(
                     direct_safety_losses = torch.zeros(
                         graph_loss.size(0), device=graph_loss.device, dtype=graph_loss.dtype
                     )
+                    candidate_batches, pending_metrics = [], []
                     for idx, context_index in enumerate(batch_context_indices):
                         if (
                             context_index < 0
@@ -2821,17 +2825,17 @@ def train(
                             precomputed_add_topk=add_topk,
                             precomputed_del_topk=del_topk,
                         )
+                        candidate_batches.append((idx, candidates))
+                        pending_metrics.append(submit_candidate_metrics(
+                            direct_safety_evaluator, direct_safety_pool, row, candidates, primary_index))
+                    for (idx, candidates), pending in zip(candidate_batches, pending_metrics):
                         candidate_tensor = torch.tensor(candidates, dtype=torch.long, device=graph_loss.device)
                         scores = score_candidates_from_logits(out[idx].float(), candidate_tensor)
                         if direct_safety_extended:
                             scores = scores / float(direct_safety_cfg.score_temperature)
                         log_probs = F.log_softmax(scores, dim=0)
                         probs = log_probs.exp()
-                        metrics_summary = direct_safety_evaluator.evaluate_candidate_metrics(
-                            row,
-                            candidates=candidates,
-                            primary_factor_index=primary_index,
-                        )
+                        metrics_summary = pending.result()
                         secondary_tensor = torch.tensor(
                             [m.srr for m in metrics_summary],
                             dtype=graph_loss.dtype,
@@ -3260,6 +3264,8 @@ def train(
         if device.type == "cuda":
             log_cuda_memory(f"Epoch {epoch + 1} post-epoch", device)
 
+    if direct_safety_pool is not None:
+        direct_safety_pool.close()
     last_model_state = None
     if train_cfg.save_last_checkpoint:
         last_model_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
@@ -3647,12 +3653,18 @@ def main():
             use_encoded_ids=True,
             require_hierarchy=True,
         )
+        pool = None
+        if direct_safety_cfg.validator_workers:
+            pool = CandidateMetricPool(workers=direct_safety_cfg.validator_workers,
+                registry_path=registry_path, encoder_path=interim_path / "globalintencoder.txt",
+                identity_contract=runtime_identity)
         candidate_cfg = CandidateConfig(
             topk_candidates=direct_safety_cfg.topk_candidates,
             max_candidates_total=direct_safety_cfg.max_candidates_total,
             include_gold=True,
         )
         direct_safety_state = {
+            "pool": pool,
             "heuristics": direct_safety_heuristics,
             "train_rows": train_rows,
             "val_rows": val_rows,

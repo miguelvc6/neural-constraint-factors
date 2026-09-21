@@ -279,6 +279,7 @@ class ChooserConfig:
 @dataclass
 class DirectSafetyConfig:
     enabled: bool = False
+    validator_workers: int = 0
     alpha_primary: float = 1.0
     beta_secondary: float = 0.5
     loss_weight: float = 1.0
@@ -314,6 +315,8 @@ class DirectSafetyConfig:
 
         current = {f.name: getattr(self, f.name) for f in fields(type(self))}
         current.update(filtered)
+        if isinstance(current["validator_workers"], bool) or not isinstance(current["validator_workers"], int) or current["validator_workers"] < 0:
+            raise ValueError("DirectSafetyConfig.validator_workers must be a non-negative integer")
         if float(current["loss_weight"]) < 0.0:
             raise ValueError("DirectSafetyConfig.loss_weight must be non-negative")
         if float(current["score_temperature"]) <= 0.0:
@@ -325,6 +328,7 @@ class DirectSafetyConfig:
     def to_dict(self) -> dict[str, Any]:
         return {
             "enabled": self.enabled,
+            "validator_workers": self.validator_workers,
             "alpha_primary": self.alpha_primary,
             "beta_secondary": self.beta_secondary,
             "loss_weight": self.loss_weight,
