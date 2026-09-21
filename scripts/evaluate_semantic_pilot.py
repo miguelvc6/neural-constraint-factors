@@ -152,9 +152,9 @@ def run(args):
                         candidate_events=[dict(events=d['events'], pre_checkable=d['pre_checkable'],post_checkable=d['post_checkable']) for d in pool])
                     if offset == 0:
                         before_metrics = time.monotonic()
-                        # Exercise the actual training metric path and supplied graph primary index.
+                        # Match training: resolve the primary from canonical row identity.
                         training_metrics = symbolic.evaluator.evaluate_candidate_metrics(row, candidates=candidates,
-                            primary_factor_index=int(getattr(graph, 'primary_factor_index', 0)))
+                            primary_factor_index=None)
                         training_metric_seconds += time.monotonic() - before_metrics
                         training_metric_rows += 1
                         for metric, d in zip(training_metrics, pool):

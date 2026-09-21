@@ -1913,13 +1913,6 @@ def train(
                     default_to_batch_index=True,
                     min_value=0,
                 )
-                batch_primary_indices = _batch_int_attr(
-                    data,
-                    "primary_factor_index",
-                    graph_loss.size(0),
-                    default_value=0,
-                    min_value=0,
-                )
                 out_detached = out.detach()
                 batch_slot_vals, batch_slot_ids = _compute_batch_slot_topk(
                     out_detached,
@@ -1939,7 +1932,7 @@ def train(
                         raise RuntimeError("Direct safety context index out of bounds.")
                     context = direct_safety_train_contexts[context_index]
                     row = direct_safety_train_rows[context_index]
-                    primary_index = int(batch_primary_indices[idx])
+                    primary_index = None  # Resolve canonical row identity; passive graphs have no factor index.
                     add_topk = _topk_triples_from_slot_topk_row(
                         batch_slot_vals,
                         batch_slot_ids,
@@ -2772,13 +2765,6 @@ def train(
                         default_to_batch_index=True,
                         min_value=0,
                     )
-                    batch_primary_indices = _batch_int_attr(
-                        data,
-                        "primary_factor_index",
-                        graph_loss.size(0),
-                        default_value=0,
-                        min_value=0,
-                    )
                     out_detached = out.detach()
                     batch_slot_vals, batch_slot_ids = _compute_batch_slot_topk(
                         out_detached,
@@ -2798,7 +2784,7 @@ def train(
                             raise RuntimeError("Direct safety context index out of bounds.")
                         context = direct_safety_val_contexts[context_index]
                         row = direct_safety_val_rows[context_index]
-                        primary_index = int(batch_primary_indices[idx])
+                        primary_index = None  # Resolve canonical row identity; passive graphs have no factor index.
                         add_topk = _topk_triples_from_slot_topk_row(
                             batch_slot_vals,
                             batch_slot_ids,
