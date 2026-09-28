@@ -19,3 +19,4 @@ Implementation details and commands belong in the
 # Follow-up semantic pilots
 
 - [Matched semantic-outcome pilots](13_semantic_outcome_pilots.md)
+- [Validator-supervised edit consequences](14_factor_consequence_supervision.md)

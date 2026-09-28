@@ -1,0 +1,318 @@
+# Validator-supervised edit consequences
+
+**Decision date: 28 September 2026.** The user authorized the staged research
+program following the completed semantic-outcome pilots. The first executable
+stage is a small, frozen-representation consequence-learning screen. Later
+end-to-end and compositional experiments are conditional on its diagnostic
+results. This document specifies research decisions; it does not assert that a
+run has started or completed. Execution receipts remain authoritative.
+
+Commands, artifact schema, and operational procedures belong in the
+[execution guide](../docs-technical/19_factor_consequence_pilot.md).
+
+The previous [semantic-outcome pilots](13_semantic_outcome_pilots.md) tested an
+output-risk objective shared by B0 and A1. They did not establish an A1 advantage.
+The next hypothesis is that typed, scoped factors can learn reusable consequences
+of alternative edits from symbolic validators. A stronger claim requires an
+advantage over a non-factor model receiving the same supervision and information.
+
+## Why richer labels may help
+
+On the corrected core, the historical edit fixes the primary violation by
+construction. Primary supervision on only the observed before/after pair is
+therefore nearly constant. The useful additional supervision is a tensor indexed
+by graph, candidate edit, and fixed constraint instance: what happens to each
+constraint under each alternative action?
+
+A graph with eight candidates and several constraints can provide many local
+targets from one historical example. These targets are correlated, not independent
+new examples. Their value comes from meaningful contrasts, locality, and reuse;
+the number of labels alone is not evidence of stronger learning. In particular,
+large numbers of unchanged satisfied secondary constraints can drown out the
+rare choices that distinguish useful and harmful edits.
+
+The symbolic oracle is also available to B0. A1's potential advantage is a useful
+inductive bias for consuming the supervision, rather than exclusive access to
+labels. The original B0 remains a practical reference, but the architectural
+comparison is against an equally supervised B0 consequence scorer.
+
+## Stage 0: frozen-representation mechanistic screen
+
+### Population and candidate contract
+
+The initial training sample contains 1,000 original-training rows per primary
+family, or 10,000 rows. The validation sample contains the existing 128 original-
+validation rows per family, or 1,280 rows, with seed 91427. This familiar validation
+sample is exploratory. No new test evaluation is authorized by this stage, and
+these warm starts cannot establish an untouched generalization result.
+
+A smoke cache uses two rows per family, followed by a profile cache of 100 rows
+per family before the complete initial cache. These stages establish correctness,
+label coverage, and cost before scaling. They are not separate model-search
+grids. If a stage reveals missing evidence or insufficient contrasts, record that
+finding and resolve it before the full cache is used for training.
+
+Every scorer receives exactly the same ordered candidate identities for a row,
+with a maximum of eight candidates. The pool is a deterministic, label-blind
+mixture with an initial budget of two fixed proposals (no-op and deletion of the
+observed focus statement), three A1 proposals, and three B0 proposals, followed by
+deduplication and balanced filling. The precise
+ordering, deduplication, and truncation policy must be frozen in the cache
+manifest before model results are examined. Historical target edits
+and validator outcomes must not determine validation candidate membership. The
+training cache also uses this shared label-blind pool so that the initial screen
+has a simple, matched interpretation.
+
+Use the selected pre-fine-tuning B0 and A1 parent checkpoints; freeze the graph
+encoders and cache their features. Freeze candidate generation and the
+historical proposal prior as well. All learned-risk scorers use the **same B0
+proposal prior** when combined with a prior, so an A1/B0 selection difference is
+not a difference between two proposal scores. Report the prior-free consequence
+metrics and risk selection separately from any prior-combined selection.
+
+The cache records symbolic labels for the same pre-edit constraint identities
+after applying every candidate. It must preserve row and constraint identity,
+candidate identity, pre-state outcome, post-state outcome, primary/secondary
+role, family, exact base preservation, and provenance. Do not silently drop
+unrepresentable candidates or unsupported factor instances: report coverage and
+apply an explicit common-support rule for the mechanistic readout if required.
+
+### Inputs and leakage checks
+
+Before fitting heads, trace the evidence needed by the validator to the available
+neural inputs. Audit constraint parameters, role bindings, candidate ordering,
+candidate token support, scope coverage, and completeness information. Type and
+value-type checks may use external hierarchy evidence absent from the neural
+graph. Missing evidence is a representation limitation, not an optimization
+failure. Report such limitations by family; do not quietly replace the benchmark
+with the easy families.
+
+Candidate edits and pre-edit constraint metadata may be inputs. Post-candidate
+validator results are targets only. They must not appear in features, candidate
+membership, proposal scores, normalization, or validation-time hard-negative
+selection. Exact candidate properties such as base preservation and edit size
+may be used equally by every scorer. They are not learned semantic evidence.
+
+Cached A1 factor states and B0 scope/global states are different learned
+representations from different pretraining histories. Even with a matched head
+budget and identical labels, this first comparison isolates neither the pressure
+mechanism nor factorization from pretraining. It tests whether available frozen
+representations can support a useful consequence task.
+
+Both scorers receive the same candidate-edit and constraint-metadata embeddings
+from the frozen A1 parent. The B0 consequence control therefore has equal access
+to those representations; it is not a new B0 trained independently without any
+A1-derived feature. This is another reason to reserve architectural claims for
+fresh end-to-end controls.
+
+### Targets and balancing
+
+Each candidate/constraint target is one of **satisfied, violated, or unknown**.
+Unknown is not a negative satisfaction label. In a three-class head it is a real
+class with supervised cross-entropy. In a later factored checkability/satisfaction
+head, train checkability on every valid target and mask conditional satisfaction
+loss when the outcome is unknown. This extends consequence supervision without
+changing the [bounded symbolic contract](08_corrected_evaluation_protocol.md).
+
+Fit normalization, class priors, class weights, and any sampling weights using
+training data only. Balance graphs first so graphs with many factors cannot
+dominate merely through label count; normalize within a graph over its eligible
+factors and candidates. Report family/class support and the exact loss weights.
+The initial inverse-frequency weights are capped at 20. Weighted cross-entropy
+changes the fitted class prior, so the initial readout corrects logits by the log
+of the effective training class weight before reporting probabilities. Classes
+absent from training receive no inferred probability mass through this
+correction; report any resulting validation coverage limitation. Validation
+includes the complete declared cache distribution, not a training-balanced
+resample. Retain the correction convention with the saved head.
+
+Distinguish these sources of information in the reports:
+
+- primary repair versus an unresolved known violation;
+- preservation versus regression of a previously satisfied secondary constraint;
+- improvement of a previously violated secondary constraint;
+- retained versus lost checkability; and
+- candidates for which all constraint labels are unchanged.
+
+The final category is useful for calibration but weak evidence for choosing edits.
+Report results on all labels and on within-constraint informative contrasts.
+Never count each candidate/factor pair as an independent evaluation observation.
+
+### Comparison and fitting
+
+Fit new consequence heads with seeds 42, 43, and 44 on the same frozen cache.
+These are head-training replicates, not independent full-model training seeds.
+The initial fit uses learning rate 3e-4, dropout 0.1, at most 12 epochs, and
+early-stopping patience 3. The new heads target approximately one million
+parameters apiece; the completed artifacts must report the actual counts.
+The initial comparison includes:
+
+| System | Interpretation |
+|---|---|
+| Original frozen B0 candidate prior | Practical reference without additional consequence training |
+| Training-only family/role class priors | Detects gains beyond trivial label imbalance |
+| Existing A1 post-edit head where supported | Measures whether the old supervision already discriminates alternatives |
+| B0 frozen-feature consequence head | Rich-supervision non-factor control |
+| A1 frozen-factor consequence head | Tests accessibility of local consequences in existing A1 states |
+| Exact symbolic scoring of the shared pool | Measures remaining selection regret for the declared utility |
+
+Match new trainable-head capacity approximately and report exact parameters and
+training/inference cost. If A1's typed heads have appreciably more capacity, include
+or schedule a comparably sized shared-head control before attributing a gain to
+factor structure. The existing binary A1 head cannot predict unknown; report its
+known-outcome discrimination and lack of unknown support rather than fabricating
+a third class or dropping unknowns from the main evaluation.
+
+Select checkpoints by macro-family validation negative log likelihood, not by the
+most favorable repair score. Keep every seed and the selection rule visible.
+Because this validation set is used for fitting decisions and has been inspected
+before, all gains at this stage remain development evidence.
+
+### Readouts and resource gates
+
+The principal readouts are three-valued macro-family log loss, Brier score,
+class-balanced accuracy, per-family calibration, and within-graph discrimination
+between candidates with different known outcomes for the same constraint.
+Compute known-outcome contrast accuracy from the predicted satisfaction score;
+ties receive half credit. Unknown contrasts are reported separately through
+checkability/three-class performance, not assigned an arbitrary Boolean order.
+
+For downstream selection, the probe utility is the sum of primary failure
+(weight 1), the mean loss of proven satisfaction over previously satisfied
+secondary constraints (weight 0.5), and exact base disappearance (weight 1).
+The secondary mean is zero when there are no such secondary constraints. For a
+learned scorer, primary and secondary terms use predicted probabilities of a
+post-edit outcome other than satisfied; the symbolic control uses the corresponding
+indicator values. Thus unknown incurs failure to establish primary repair and
+loss of proven secondary satisfaction. It is **not** relabeled as a known
+violation.
+
+The secondary eligibility mask uses the exact pre-edit outcomes and is shared by
+all scorers. This is allowed pre-edit symbolic information for aggregation, not a
+post-edit oracle feature for the head. Any later efficiency claim must include
+the cost of obtaining it; a system that requires these prechecks is not a wholly
+validator-free inference system.
+
+This probe utility differs from the prior pilot's conditional secondary-regression
+risk. Continue reporting the paper's secondary-regression and checkability-loss
+metrics separately so that the meanings cannot be conflated. Compare risk-only
+selection and two fixed common-prior settings: minimize predicted risk minus
+beta times the frozen B0 candidate log score, with beta in {0, 0.05}. Tie breaking
+and log-score conventions are fixed in the manifest. There is no validation sweep
+over prior coefficients.
+
+Report oracle-relative risk regret on identical pools, primary fixing,
+evidence-preserving primary fixing, secondary regressions, checkability loss,
+historical fidelity, and base deletion. Report unconditional outcomes as well as
+selection success conditional on an acceptable candidate being present. Exact
+symbolic risk minimization is a ceiling for that utility over the finite pool;
+the learned scorer cannot beat that ceiling. Any prior-combined symbolic control
+must use exactly the same prior and coefficient as the learned scorers.
+
+The following are **exploratory resource-allocation gates**, fixed before the
+screen's results. They are not significance thresholds or guarantees:
+
+1. **Integrity and support.** All identity/leakage checks must pass. Report the
+   number of graphs with informative candidate contrasts in every family. A
+   family with fewer than 100 such validation graphs has limited support for a
+   family-specific claim; it is not silently removed from aggregate results.
+2. **Learnability.** The factor readout must improve known-outcome contrast accuracy
+   by at least five percentage points over the training-only prior and show
+   improved three-class log loss. Otherwise, first diagnose information and
+   representation limits; do not launch larger joint runs solely hoping for scale.
+3. **Architectural promise.** To justify a larger architecture comparison, seek an
+   A1 advantage of at least two percentage points in paired informative-contrast
+   accuracy **and** at least a 5% relative reduction in mean candidate risk regret
+   against equally supervised B0, without worse checkability loss. If B0 regret is
+   zero or negligible, relative reduction is uninformative; report absolute
+   differences and treat the task as saturated. Apply the margins to the mean
+   across the three paired head seeds and require the direction of both gains to
+   agree in all three. These margins justify additional investigation, not a
+   paper claim. If uncertainty spans substantial benefit and harm, the result is
+   inconclusive and motivates more evaluation support rather than a larger
+   training grid.
+
+Use paired, family-stratified resampling of source graphs to describe uncertainty;
+keep all candidates and factors of a sampled graph together. Where duplicate
+repair/focal-statement groups can be identified, resample at that group level.
+Show each head seed and the range across seeds separately: bootstrap intervals
+conditional on a frozen parent do not capture full-training variation. Do not use
+significance tests on the much larger number of candidate/factor labels as if
+they were independent observations.
+
+Run final head comparisons on one common evaluation device/precision policy.
+Report inference cost with candidate construction and symbolic caching explicit.
+A readout gain alone establishes neither faster operation nor fewer validator
+calls.
+
+## Stage 1: make the supervision shape the repair model
+
+If the screen identifies a learnable and promising task, the next finite stage
+trains the encoder and factor pathway with candidate-conditioned supervision.
+The initial curriculum is consequence pretraining followed by joint learning,
+not immediate high-weight risk fine-tuning:
+
+1. **Consequence learning.** Teach satisfied/violated/unknown outcomes for every
+   fixed constraint under training candidates, emphasizing real within-graph
+   contrasts and protecting previously satisfied secondary constraints.
+2. **Within-graph ranking.** Add pairwise or listwise losses between actions whose
+   symbolic risk differs. A pairwise margin is meaningful only when the labels
+   distinguish the actions; equal-risk candidates must not become arbitrary
+   positives/negatives. Keep graph and constraint contributions normalized.
+3. **Verified-action distillation.** Reward the set of actions that satisfy the
+   declared repair requirements, instead of forcing every valid alternative to
+   imitate one historical edit. Preserve an imitation/proposal anchor and report
+   the fidelity cost. Symbolic validity and base preservation are not proof of
+   factual correctness.
+4. **Joint proposal and factor training.** Let consequence loss reach the shared
+   representations and compare pressure enabled versus disabled during training
+   from a common permitted initialization. Add a clean message-only intervention
+   that holds factor inputs and pooling fixed.
+
+Candidate mining may then use labels **on training rows only** to retain known
+repairs, harmful collateral changes, unknown outcomes, and difficult disagreements.
+Keep a fixed random component to avoid a self-reinforcing narrow pool. Refresh
+mined candidates at declared intervals and record the generator version. The
+validation generator and identities stay fixed and label-blind. Augmented edits
+receive validator labels from actual execution; an unobserved historical edit is
+not automatically a negative action.
+
+At each step, give B0 the same per-constraint targets, candidate budget, training
+rows, and hierarchy/completeness evidence. An additional benefit from greater
+supervision over original B0 is useful, but architecture attribution requires the
+equally supervised control. Historical, consequence, ranking, and distillation
+terms should have separately monitored gradients and losses so dense auxiliary
+labels cannot silently overwhelm repair learning. The initial scope is a small
+predeclared ablation, not an unrestricted search over loss weights.
+
+Semantic predictions can become an explicit interface for factor messages, but
+current violation probability alone is an inadequate gate: a satisfied secondary
+constraint must still resist a candidate that would violate it. Candidate
+consequences and uncertainty, rather than only the pre-state status, are the
+appropriate objects to test. Controlled interventions should replace or alter
+those predictions and measure the sign, specificity, and utility of the resulting
+repair change.
+
+## Stage 2: confirm a capability that warrants an architecture contribution
+
+Once a mechanism is selected, construct fresh grouped partitions that hold out
+combinations of familiar constraint families with overlapping scopes. Define the
+combinations from frequencies and semantics before comparing models. Exclude them
+wherever they occur among local factors, and retain ordinary-distribution results.
+The frozen full-data parents in Stage 0 are not valid initializations for an
+unseen-combination or historical-label-efficiency claim; train fresh models and
+fit vocabularies/proposals only on permitted data.
+
+The selected factor model and strongest equally supervised control require at
+least three independent complete-training seeds, common-device evaluation, and
+sample-size planning based on development event rates. Preserve test data for a
+single declared confirmation, using a genuinely reserved partition where prior
+test inspection prevents that interpretation. Smaller historical-label budgets,
+verified factor interventions, or reduced validator-call budgets are secondary
+claims to pursue only when their own controls and practical benefit are clear.
+
+Possible outcomes remain informative. A1 may make consequence information easier
+to learn; it may require joint training before that information is useful; or an
+equally supervised shared model may match it. The program seeks evidence for a
+capability, not a retrospective subset in which the preferred model happens to
+win.
