@@ -81,3 +81,33 @@ The final comparison is developmental: the parents saw their original full
 training split, the validation sample has already been inspected, and the three
 seeds replicate only the new heads. Fresh end-to-end training and clean
 compositional partitions remain separate gated experiments.
+
+## 28 September action-feature correction
+
+The first production queue was stopped after its completed heads achieved only
+chance (0.5) informative candidate contrast accuracy and selected no primary
+repairs under the risk-only rule. Inspection of both cached source partitions
+found that every candidate in a row had the same all-zero `candidate_edit`
+vector. The frozen A1 parent's saved gold-edit embedding and projection weights
+had magnitudes below `6e-41`, so their output could not distinguish edits.
+This is an invalid input for a consequence-prediction comparison; the old head
+results must not be interpreted as evidence about A1 or B0 capacity.
+
+`scripts/recode_factor_consequence_cache.py` derives a *new* cache from each
+verified completed source cache. It preserves ordered candidates, labels,
+validator events, and row identities, and replaces only `candidate_edit` with
+a common frozen representation of the six ordered actions. Each slot uses the
+matching row and bias from the A1 parent's trained proposal decoder; a fixed
+seeded projection combines the six rows, with six normalized stable ID values
+retained to detect identity collapse. A1 and B0 receive these exact same
+action features. The new root/split manifests bind the source cache, parent
+checkpoint, recoder source and projection. New chunk receipts and completion
+summaries bind every derived artifact. The recoder refuses duplicate encoded
+vectors for distinct actions and never asks the symbolic validator to relabel.
+
+The replacement queues use `cache_train_v2`, `cache_val_v2`, `results_v2`,
+`incoming_h100_results_v2`, `comparison_v2` and `runtime_v2` under the same
+study root. The first queue's ledgers, checkpoints and logs are retained as
+diagnostic artifacts. This repair leaves the original parent A1 checkpoint
+unchanged; the status of its gold-edit auxiliary pathway remains a separate
+training-audit finding before any full architecture claim.
