@@ -503,6 +503,42 @@ positive in all three seeds, would justify advancing this binding hypothesis
 to fresh-data testing. These are exploratory resource gates on the already
 inspected development set, not confirmatory significance thresholds.
 
+The retrained binding control has now completed and **passes that development
+gate**. On the same 96 `conflictWith` graphs, with 28 supporting at least one
+fully safe candidate, the three seeds give:
+
+| Readout | Aligned A1 | Retrained deranged-state A1 | Equally supervised B0 |
+| --- | --- | --- | --- |
+| Graph-level safe-option AUROC | .829/.750/.780 | .671/.684/.654 | .716/.449/.639 |
+| Within-graph safe/unsafe action ranking | .918/.884/.925 | .767/.785/.569 | .761/.774/.871 |
+| Fully safe selections among 28 supported graphs | 24/22/19 | 12/17/4 | 9/12/19 |
+
+Aligned A1 exceeds the deranged control on all three readouts in every seed.
+The mean aligned-minus-deranged gain is **.202** for within-graph ranking and
+**.381** for supported-graph safe-selection rate; the respective paired
+5,000-draw, source-graph bootstrap 95% percentile intervals are **.137 to
+.266** and **.232 to .530**. Graph AUROC gains by .117 on average (interval
+.035 to .199). Full-validation macro-family consequence NLL is
+.115/.106/.108 for aligned A1 versus .173/.164/.171 for the deranged heads
+(lower is better). The control preserved each graph's exact within-family
+state multiset, factor-family identity, all action data, and the aligned
+heads' training statistics; it changed the state-to-factor assignment during
+both head training and evaluation. This is stronger evidence that the frozen
+A1 head uses the *binding* of local factor states to their constraints, not
+only the presence of a collection of state vectors.
+
+This remains a mechanism result on selected heads, frozen parent encoders and
+an inspected development split. The bootstrap treats those heads as fixed;
+it does not estimate new full-model training variability. The control also
+does not establish that learned pressure messages created the useful states,
+or that A1 beats equally supervised B0 on a fresh grouped test. The hard
+alternative-primary-fix contrast is too sparse in this pool to attribute the
+gain specifically to collateral-harm avoidance. The next confirmatory step
+is independent full-model seeds with a predeclared grouped holdout, matched
+supervision and candidate pools, and an intact-versus-deranged factor-path
+comparison. The [execution record](../docs-technical/19_factor_consequence_pilot.md)
+contains the checkpoint and checksum receipts.
+
 A training-only support audit cautions against defining the eventual grouped
 holdout by family names alone. In the verified 10,000-graph training sample,
 `conflictWith` and `type` occur together in 9,053 graphs, and 689 graphs contain

@@ -911,15 +911,13 @@ per-family state multisets. It found 7,057 positionally reassigned factor
 vectors of 7,192; 7,053 vectors changed numerically because some states were
 identical.
 
-The wrapper is staged with the same SHA256 on both VMs. Seed 42 launched on
+The wrapper was staged with the same SHA256 on both VMs. Seed 42 ran on
 A30 in tmux `deranged-a1-seed42-v1`; seeds 43 and 44 launched concurrently on
 H100 in `deranged-a1-seed43-v1` and `deranged-a1-seed44-v1`. All use the same
 training and validation cache roots, 12-epoch cap, patience 3, 16-row batch,
 1,000,000-parameter budget, AdamW rate 0.0003 and decay 0.0001, dropout 0.1,
 and head seeds as their aligned and mean-state controls. The output root is
-`derangement_ablation_v1` in each VM's study directory. Initial status files
-showed the three training processes preparing; A30 seed 42 subsequently
-completed epoch 1 and both H100 processes remained live. The complete
+`derangement_ablation_v1` in each VM's study directory. The complete
 training-statistics files for **all three** deranged seeds have exactly the
 same SHA256 as their aligned A1 controls,
 `25248d7abb26dbd66bc91b04deb7f04505ae199a6d28b258992da1012a06494f`.
@@ -929,7 +927,7 @@ receipt. This controls the normalization change present in the mean-state
 ablation. Saved config comparisons against the aligned heads found only the
 intended factor-state mode and wrapper hash, path differences, and the A30
 training device for seed 42; architecture, parameter count and optimization
-settings were unchanged. No final derangement outcome is available yet.
+settings were unchanged.
 
 `scripts/evaluate_factor_state_derangement_ablation.py` (SHA256
 `9daecf02329ddcf6eb97d852b50b4bff4050f34157c4211001a1f24e8cbf77ed`)
@@ -942,9 +940,35 @@ adapted only for the new paths and staged scripts, and run in detached tmux
 `deranged-export-v1` and `deranged-evaluate-v1`. The A30 paired coordinator,
 `scripts/coordinate_factor_state_derangement_paired.py` (SHA256
 `19283a6635992013083d930f065edd13f85b8ee1427d1e7dccf9c26e48dd3b31`),
-runs in `deranged-paired-v1` and calls the already self-checked, checksum-bound
-5,000-draw paired analysis after replay. All three coordinator receipts are
-running. The full chain can complete without the laptop connection.
+ran in `deranged-paired-v1` and called the already self-checked, checksum-bound
+5,000-draw paired analysis after replay. All three coordinator receipts
+completed without the laptop connection.
+
+The selected epochs for seeds 42/43/44 were 11/12/9. Their checkpoint SHA256s
+are respectively
+`d9098363cdfca9cff21e7f8cb84d762d27592680192c5da56c80794e95920993`,
+`3ae141fc9e345ecbaacbd2cfb553878c3d6c40b02e1680da8dc792886dfcdd86`,
+and `eb3e2b50dd442183d9f7bf2c6f62ca845e4a209a43350d9d231a9a9675a566b8`.
+The H100-to-A30 export checked the imported checkpoint, summary and row
+receipts. The common-device CPU replay at
+`derangement_ablation_v1/common_device_repairability_v1` has verified summary
+SHA256 `7c4db9e87bfdf596ade7629429f246bc9140277153895887e8c142afb0d6d7de`
+and rows SHA256
+`8bc262247397cce7ab703f0677f85b71098dca6c35248d237b6c268ccc4dd83b`.
+The paired analysis at `derangement_ablation_v1/paired_bootstrap_v1` completed
+all 5,000 draws with verified summary SHA256
+`1ab7f36c12c0f0e2da98a094440ac6e5599c9c2b25bcc3c656fa9b11fce83513`.
+
+For seeds 42/43/44, aligned-minus-deranged within-graph ranking differences
+were +.151/+.099/+.356; supported-graph safe-selection-rate differences were
++.429/+.179/+.536, or +12/+5/+15 of 28 supported graphs. Graph AUROC
+differences were +.159/+.066/+.126. The jointly resampled mean differences
+and 95% percentile intervals were +.202 [+.137,+.266] for ranking, +.381
+[+.232,+.530] for safe-selection rate, and +.117 [+.035,+.199] for graph
+AUROC. Full 1,280-graph validation macro-family consequence NLL was
+.173/.164/.171 for deranged A1, against .115/.106/.108 for aligned A1 and
+.148/.143/.146 for retrained family-mean A1. The research interpretation and
+development-gate status are in the [conceptual record](../docs-conceptual/15_joint_consequence_pilot_interpretation.md).
 
 For later grouped-holdout planning, `scripts/audit_training_factor_family_support.py`
 (SHA256 `ba7246eb5c1ddbedab5d091eeda144205d4b4900bb650fddbf114108533b2eb9`)
