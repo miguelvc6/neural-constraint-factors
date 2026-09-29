@@ -168,3 +168,33 @@ development pilot uses 100 train and 32 validation rows per family, one
 consequence-only epoch followed by one joint epoch, on the two VMs. It remains
 warm-started and cannot confirm the architecture or repair the fixed-pool
 checkability limitation.
+
+## Matched 1,000-row joint pilot and result collection
+
+The larger development pilot launched on 29 September with the identical
+trainer source hash `d8581d2c77dbd301d382980b0cebc46c8048874e11c403f6c0f3c4cce7fa8991`
+on both hosts. H100 owns `joint_v1/a1-100x32-seed91427` in tmux session
+`joint-a1-pilot100-v1`; A30 owns `joint_v1/b0-100x32-seed91427` in
+`joint-b0-pilot100-v1`. Each uses 100 training and 32 validation source
+identities per family, seed 91427, two epochs, graph batch size 4, frozen
+BatchNorm running statistics, a train-statistics-only mask at standard
+deviation `1e-4`, backbone/head learning rates `1e-5`/`1e-4`, AdamW weight
+decay `1e-4`, and historical imitation weight 0.1 in epoch 2 only. The
+models share selected identities, candidates, symbolic targets and the loss
+schedule; their warm-start parent and consequence-head weights remain
+architecture-specific.
+
+`scripts/collect_joint_consequence_pilot.py` runs in separate durable tmux
+sessions, `joint-a1-collector-v1` on H100 and `joint-a1-verify-v1` on A30.
+Once A1 completes, the collector verifies its completion hashes, copies its
+outer log into the run directory, and transfers the run through the
+repository-restricted H100-to-A30 rsync channel. It sends the file-hash
+bundle manifest last. A30 waits for that manifest and local B0 completion,
+verifies both run receipts, checks every imported file hash, and confirms
+the selected identities, cache provenance, trainer source and common
+optimization settings match. The two frozen consequence heads have
+different train-only normalizers by design; both hashes are recorded, but
+they are not required to equal one another. The A30 collection receipt is
+`joint_v1/collection-a1-100x32-seed91427.json`. Completion of collection
+does not establish a model gain: compare the raw paired validation rows and
+replay both best checkpoints on one device before interpreting the result.
