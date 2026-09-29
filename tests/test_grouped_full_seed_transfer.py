@@ -1,6 +1,7 @@
 """Portable full-seed bundles exclude caches while preserving result integrity."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -9,12 +10,35 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from transfer_grouped_full_seed import (  # noqa: E402
-    FULL, JOB_IDS, PARENT_PLAN_SHA256, SOURCE_COMMIT, regular_files,
-    sha256, verify_imported_runner_artifacts, verify_manifest,
+    FULL, JOB_IDS, PARENT_PLAN_SHA256, PILOT, READINESS, SOURCE_COMMIT,
+    regular_files, sha256, verify_imported_gate_receipts,
+    verify_imported_runner_artifacts, verify_manifest,
 )
 
 
 class GroupedFullSeedTransferTest(unittest.TestCase):
+    def test_imported_gate_receipts_match_a30(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "repo"
+            incoming = root / "incoming"
+            incoming.mkdir()
+            for relative, name in ((PILOT, "pilot_status.json"),
+                                   (READINESS, "readiness_audit.json")):
+                local = repo / relative
+                local.parent.mkdir(parents=True, exist_ok=True)
+                local.write_text(name)
+                (incoming / name).write_text(name)
+            (incoming / "recipe.json").write_text(json.dumps({
+                "pilot_status_sha256": sha256(repo / PILOT),
+                "readiness_audit_sha256": sha256(repo / READINESS)}))
+            (incoming / "plan.json").write_text(json.dumps({
+                "source_files": {str(READINESS): sha256(repo / READINESS)}}))
+            verify_imported_gate_receipts(repo, incoming)
+            (incoming / "readiness_audit.json").write_text("changed")
+            with self.assertRaisesRegex(ValueError, "gate receipts differ"):
+                verify_imported_gate_receipts(repo, incoming)
+
     def test_bundle_omits_bulk_cache_and_rejects_mutated_result(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

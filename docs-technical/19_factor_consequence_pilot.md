@@ -1764,17 +1764,27 @@ it is not an evaluation metric or a substitute for the later paired replay.
 ## Full grouped development seed plan preparation
 
 `scripts/prepare_grouped_full_seed_plan.py` (SHA256
-`42f77c69929457fa8505141d2eb1888f5aa3b28bc204a9a6f52b241d7ba3277d`)
+`85d7c96af2f2f22956e5762ef470825841d60579b5bafe0e6e41d44d333b9bd4`)
 is staged in the isolated worktrees on both VMs. It prepares one explicit
 per-host JSON plan for the existing resumable
 `scripts/run_factor_consequence_pilot.py` runner; it does not start GPU work.
-It refuses to prepare a plan until the pilot's complete status hash and profile
-audit hash have been fixed in a separate recipe, the frozen parent plan and
-source files match, both seed-matched parents and transfer receipts are complete,
-and the host has the recipe's free-disk reserve. The recipe also fixes the
+It refuses to prepare a plan until the pilot's complete status hash, profile
+audit hash and completed readiness-audit hash have been fixed in a separate
+recipe, the frozen parent plan and source files match, both seed-matched
+parents and transfer receipts are complete, and the host has the recipe's
+free-disk reserve. The readiness receipt must bind the same pilot and parent
+plan, show positive A1/B0 stability flags and estimate that one seed fits on
+A30. The runner monitors this receipt throughout the jobs. The recipe also fixes the
 head/joint epoch counts and extraction batch size after the engineering profile
 measures resources. The A30 runtime now has a source-identical copy of the
 role-count verifier beside this plan generator.
+
+`scripts/freeze_grouped_full_recipe.py` (SHA256
+`1f0262b9519a4df2110f8d95dde8dfab53745edd14b2f93c4b8f1675f91d03b6`)
+is staged on A30. It requires explicit measured resource/epoch settings and a
+decision note, then verifies the completed audit and source hashes before
+writing the immutable recipe. It cannot pass while the pilot is waiting or
+the readiness gate fails.
 
 Each generated seed plan contains the same 1,000-per-family training sample
 and all available expressible selection rows in a shared candidate cache,
@@ -1792,11 +1802,11 @@ of the ten families; the smallest has 1,426 primary `oneOf` rows.
 
 The H100 result integration path is staged separately from the bulk caches.
 `scripts/transfer_grouped_full_seed.py` (SHA256
-`b0065c9707a4bff979c724c6cc704ca3eab04548d15dd61ffde34e3182eb2ed0`)
+`f8bcb5feefb4350f1a0ac8a5d6e4f8a1981e5d0d241aaeed9f263a0c913e22e1`)
 requires a completed full-seed runner ledger and rechecks its recorded artifact
 hashes. It hard-links the completed non-cache seed outputs, checkpoints,
-learning curves, replay rows/metrics/comparison, runner logs, plan, recipe and
-pilot receipt into an immutable export tree. The candidate-cache chunks stay on
+learning curves, replay rows/metrics/comparison, runner logs, plan, recipe,
+pilot receipt and readiness audit into an immutable export tree. The candidate-cache chunks stay on
 H100; their completed summary and manifest hashes, and required 10,000/15,659
 row counts, are recorded in the transfer manifest. Restricted rsync sends the
 file tree to the A30 isolated worktree, then sends the manifest last. An A30
@@ -1804,7 +1814,9 @@ verification command requires an exact file inventory and matching SHA256/size,
 checks the imported runner and full-selection replay receipts, verifies the
 7,510 event and 8,149 ordinary roles against its local selection Parquet, and
 binds the imported joint checkpoints to the matching A30 parent checkpoints.
-Only then does it write a collection receipt. No full result bundle exists yet.
+It also compares the imported pilot and readiness receipts with A30's local
+ones and the recipe. Only then does it write a collection receipt. No full
+result bundle exists yet.
 
 `scripts/summarize_grouped_joint_seeds.py` has a portable A30 mode
 (`--parent-plan-root`), staged as `summarize_grouped_joint_seeds_v2.py` with

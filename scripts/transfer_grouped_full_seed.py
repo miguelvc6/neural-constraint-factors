@@ -21,6 +21,8 @@ import subprocess
 RUNTIME = Path(".runtime/factor-consequence-20260928")
 FULL = RUNTIME / "grouped_full_consequence_v1"
 PARENT_PLAN = RUNTIME / "grouped_parent_plan_v1/plan.json"
+PILOT = RUNTIME / "grouped_profile_pilot_seed42_v1/status.json"
+READINESS = RUNTIME / "grouped_full_readiness_v1.json"
 PARENT_PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
 SOURCE_COMMIT = "85d47d9cba30f148f25554fa17773f61305b456a"
 TRAIN_ROWS = 10_000
@@ -161,10 +163,13 @@ def seed_sources(repo: Path, seed: int, plan_path: Path,
     files["runner/ledger.json"] = ledger_path
     files["plan.json"] = plan_path
     files["recipe.json"] = recipe_path
-    files["pilot_status.json"] = repo / RUNTIME / "grouped_profile_pilot_seed42_v1/status.json"
+    files["pilot_status.json"] = repo / PILOT
     if sha256(files["pilot_status.json"]) != plan["source_files"].get(
-            str(RUNTIME / "grouped_profile_pilot_seed42_v1/status.json")):
+            str(PILOT)):
         raise ValueError("Grouped engineering pilot receipt changed")
+    files["readiness_audit.json"] = repo / READINESS
+    if sha256(files["readiness_audit.json"]) != plan["source_files"].get(str(READINESS)):
+        raise ValueError("Grouped full readiness receipt changed")
     return files, cache_receipts
 
 
@@ -261,6 +266,19 @@ def verify_imported_runner_artifacts(incoming: Path, seed: int,
                 raise ValueError(f"Imported runner artifact differs: {name}")
 
 
+def verify_imported_gate_receipts(repo: Path, incoming: Path) -> None:
+    recipe = read_json(incoming / "recipe.json")
+    imported_plan = read_json(incoming / "plan.json")
+    if (sha256(incoming / "pilot_status.json") != recipe.get("pilot_status_sha256") or
+            sha256(incoming / "pilot_status.json") != sha256(repo / PILOT) or
+            sha256(incoming / "readiness_audit.json") !=
+            recipe.get("readiness_audit_sha256") or
+            sha256(incoming / "readiness_audit.json") != sha256(repo / READINESS) or
+            imported_plan.get("source_files", {}).get(str(READINESS)) !=
+            recipe.get("readiness_audit_sha256")):
+        raise ValueError("Imported H100 full gate receipts differ from A30")
+
+
 def verify_import(repo: Path, seed: int) -> dict:
     if sha256(repo / PARENT_PLAN) != PARENT_PLAN_SHA256:
         raise ValueError("A30 grouped parent plan changed")
@@ -277,6 +295,7 @@ def verify_import(repo: Path, seed: int) -> dict:
              for split in ("train", "val")} !=
             {"train": TRAIN_ROWS, "val": VAL_ROWS}):
         raise ValueError("Imported H100 full plan, recipe or cache scope differs")
+    verify_imported_gate_receipts(repo, incoming)
     ledger = read_json(incoming / "runner/ledger.json")
     if (ledger.get("status") != "complete" or
             ledger.get("plan_sha256") != manifest["plan_sha256"] or

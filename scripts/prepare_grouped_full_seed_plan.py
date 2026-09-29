@@ -22,6 +22,7 @@ STUDY = Path(".runtime/factor-consequence-20260928/grouped_parent_plan_v1")
 RUNTIME = STUDY.parent
 FULL = RUNTIME / "grouped_full_consequence_v1"
 PILOT = RUNTIME / "grouped_profile_pilot_seed42_v1/status.json"
+READINESS = RUNTIME / "grouped_full_readiness_v1.json"
 PARENT_PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
 SOURCE_COMMIT = "85d47d9cba30f148f25554fa17773f61305b456a"
 SOURCES = {
@@ -65,7 +66,8 @@ def check_recipe(recipe: dict) -> None:
             recipe.get("confirmation_rows_used") != 0 or
             set(recipe.get("source_sha256", {})) != set(SOURCES)):
         raise ValueError("Recipe is not the frozen grouped development contract")
-    for key in ("pilot_status_sha256", "profile_audit_sha256"):
+    for key in ("pilot_status_sha256", "profile_audit_sha256",
+                "readiness_audit_sha256"):
         if not isinstance(recipe.get(key), str) or not re.fullmatch(
                 r"[0-9a-f]{64}", recipe[key]):
             raise ValueError(f"Missing frozen {key}")
@@ -79,7 +81,7 @@ def check_recipe(recipe: dict) -> None:
             raise ValueError(f"Invalid recipe {key}")
     if (recipe["consequence_only_epochs"] >= recipe["joint_epochs"] or
             recipe["head_patience"] > recipe["head_epochs"] or
-            recipe["min_free_gib"] < 30):
+            recipe["min_free_gib"] < 40):
         raise ValueError("Invalid training schedule or disk reserve")
     if recipe.get("joint_imitation_weight") != 0.1:
         raise ValueError("Grouped equal-supervision anchor must be 0.1")
@@ -95,6 +97,17 @@ def check_gate(repo: Path, recipe: dict) -> None:
             set(pilot.get("completed", {})) !=
             {"head_a1", "head_b0", "joint_a1", "joint_b0", "replay_all", "compare"}):
         raise ValueError("Grouped pilot/audit gate is not complete")
+    readiness_path = repo / READINESS
+    if sha256(readiness_path) != recipe["readiness_audit_sha256"]:
+        raise ValueError("Grouped readiness audit differs from frozen recipe")
+    readiness = read_json(readiness_path)
+    if (readiness.get("status") != "ready_for_recipe" or
+            readiness.get("parent_plan_sha256") != PARENT_PLAN_SHA256 or
+            readiness.get("pilot_status_sha256") != recipe["pilot_status_sha256"] or
+            readiness.get("profile_audit_sha256") != recipe["profile_audit_sha256"] or
+            readiness.get("stability_flags") != {"a1": True, "b0": True} or
+            readiness.get("storage_projection", {}).get("one_seed_fits_estimate") is not True):
+        raise ValueError("Grouped readiness audit does not authorize a full recipe")
 
 
 def check_parent(repo: Path, plan: dict, seed: int, arm: str, host: str) -> tuple[Path, dict, Path]:
@@ -276,6 +289,7 @@ def prepare(repo: Path, seed: int, host: str, recipe_path: Path) -> dict:
                for name, relative in SOURCES.items()}
     sources[str(STUDY / "plan.json")] = PARENT_PLAN_SHA256
     sources[str(PILOT)] = recipe["pilot_status_sha256"]
+    sources[str(READINESS)] = recipe["readiness_audit_sha256"]
     for arm in ("a1", "b0"):
         sources[str(parents[arm][2])] = sha256(repo / parents[arm][2])
     recipe_relative = recipe_path.relative_to(repo)
