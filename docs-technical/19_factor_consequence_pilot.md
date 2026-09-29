@@ -1845,3 +1845,11 @@ auditor when the pilot completes, and records either `ready_for_recipe`,
 live status was `waiting_for_pilot` at 19:52 UTC. This watcher audits and
 reports; the measured full recipe still needs to be fixed before the full
 seed plans are generated and launched.
+
+At 19:53 UTC, the staged full-seed planner's parent verifier passed directly
+against B0 seeds 42 and 43 on both VMs, including H100's imported receipts.
+Seed 42 completed 30 epochs with best epoch 22; seed 43 stopped after 11
+epochs with best epoch 3. This is checkpoint-selection variation between
+development seeds, not a transfer or runtime failure. B0 seed 44 and A1 seed
+42 were still live, so no full-seed plan could yet pass its complete parent
+and pilot gate.
