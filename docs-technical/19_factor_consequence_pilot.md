@@ -1050,11 +1050,18 @@ family-to-type-ID mapping is derived from the training Parquet rows; no
 candidate outcomes or validation/test records are read. A synthetic bitmap
 test and one real graph/Parquet identity join passed before launch. A30 and
 H100 copies of the source Parquet and graph manifest have identical SHA256s.
-The H100 scan runs in detached tmux `training-scope-index-v1` and writes
-`training_scope_index_v1` under the study root. Its output remains a
-structural index for selecting and sizing a later grouped partition, not a
-test result; completion receipts and bitmap hashes will be recorded when it
-finishes.
+The H100 scan completed in detached tmux `training-scope-index-v1`, writing
+`training_scope_index_v1` under the study root. Its verified summary SHA256 is
+`c72b69456a6e373f091de2c2355f8409c0c1adae82a87232ba5ac672d676d1b5`;
+the any/focus/primary-focus bitmap SHA256s are respectively
+`fcf29de38eb4baa82887ae44a5ad8bbff847a3e1f3ebbd8b5cf79c076c6ec7b3`,
+`26488778c14f2309095ed715b98b2577b2b4faf00fc793088261c3762af10d5b`,
+and `a2c41bf6cc023d3c76452fb3455f2b3f05f3948a38fdeaad7ca80a58027d014a`.
+All 835 graph shards and 854,576 Parquet joins passed. The full training
+population has 523,434 `conflictWith|type` focus overlaps, including 117,807
+primary-focus overlaps; the corresponding `conflictWith|itemRequiresStatement`
+counts are 191,376 and 85,965. These are structural event counts, not candidate
+outcomes or a test result.
 
 `scripts/audit_grouped_split_closure.py` (SHA256
 `eff80a9526ae5ed8465a196aeb4a4b418c090f8d4de47fc5ff62219d3b4406e3`)
@@ -1072,5 +1079,29 @@ waits for the full H100 index's checksum-valid completion, then runs the
 `any`, `focus`, and `primary_focus` scope variants for
 `conflictWith|type` and `conflictWith|itemRequiresStatement` in separate
 versioned directories. This is a structural resource comparison, not final
-holdout selection and not an outcome evaluation. The coordinator is live in
-H100 tmux `grouped-closure-v1`; its receipt is currently waiting for the index.
+holdout selection and not an outcome evaluation. The H100 coordinator completed
+in detached tmux `grouped-closure-v1`, with verified aggregate summary SHA256
+`3dee6c3c56165f76ca4c0ba25024a3709b90851213302d7f6168d2306fe14d3f`.
+All six case receipts completed. Under the minimum focus-triple grouping rule,
+the primary-focus `conflictWith|type` event has 117,807 training rows and
+111,795 event groups with no sampled development row, covering 116,537 event
+rows. The analogous `conflictWith|itemRequiresStatement` event has 85,965 rows,
+81,250 clean event groups and 84,900 clean event rows. Excluding every entire
+event group from training leaves 736,276 and 768,207 original-training rows,
+respectively. Grouping by subject/predicate or by subject was also sized in
+the case summaries. These resource counts permit a reserved training-origin
+cohort, but do not freeze its membership or establish independence of semantic
+near-duplicates.
+
+`scripts/audit_training_scoped_feasibility.py` (SHA256
+`92d25c8295b2617f1f786bc6f8cd185c5fc2c57d23eaff97022f512011aaeef9`)
+joins the completed structural index to the verified 10,000-row training
+candidate cache. For the two candidate family pairs under focus and
+primary-focus scope, it measures whether the existing eight-action pool
+contains a fully safe choice, no fully safe choice, or an informative
+safe/unsafe contrast. It checks the index bitmap hashes, sampled source-key
+digest and cache receipts. The safe-label definition exactly follows the
+frozen repairability probe; a synthetic label test passed. Its detached H100
+tmux run is `training-scoped-feasibility-v1`, writing
+`training_scoped_feasibility_v1`. This is a training-only feasibility audit;
+it cannot itself establish an A1 advantage.

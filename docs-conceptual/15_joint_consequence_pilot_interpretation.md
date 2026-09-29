@@ -586,11 +586,26 @@ graphs. These are training-sample resource counts, not validation effects or
 exact full-safety labels. They show that simply holding out a frequent family
 pair would discard much of training, while the most relevant consequence
 contrast remains too thin in the current pool. The planned grouped test should
-fix a precise scoped interaction after the full training-population structural
-index completes. Safe-option *feasibility recognition* and abstention remain
+fix a precise scoped interaction using the completed full training-population
+structural index and the candidate-support audit. Safe-option *feasibility
+recognition* and abstention remain
 testable when the candidate pool contains graphs both with and without a safe
 action; a specific collateral-ranking claim additionally needs enough
 safe-versus-harmful alternatives within the same graph. Do not conflate those
 two estimands or manufacture supposedly safe edits when the bounded validator
 imposes a real tradeoff. The [execution record](../docs-technical/19_factor_consequence_pilot.md)
 binds this audit to source and graph checksums.
+
+The full corrected original-training census verifies that this split is
+feasible at useful scale without consulting validation or test outcomes. A
+primary-focus `conflictWith|type` overlap occurs in 117,807 of 854,576
+training graphs; `conflictWith|itemRequiresStatement` occurs in 85,965. If
+focus triples are kept intact, 111,795 and 81,250 respective event groups
+have no row in the already-inspected 10,000-graph training sample, covering
+116,537 and 84,900 event rows. The corresponding structural exclusions leave
+736,276 and 768,207 ordinary training rows. This makes either scoped event a
+plausible reserved-cohort definition, while stronger duplicate grouping and
+the safe-option outcome mix still need to be checked before choosing one.
+Frequency alone cannot select the scientific target: the first question is
+whether the existing action pool supplies both feasible and infeasible graphs
+and, for the stricter claim, enough safe/harmful alternatives within graphs.
