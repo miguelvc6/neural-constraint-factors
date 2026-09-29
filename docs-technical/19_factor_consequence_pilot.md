@@ -203,3 +203,9 @@ after the collection receipt is complete. It reloads the same selected
 canonical graphs and cache, verifies checkpoint and parent hashes, evaluates
 both models on the same A30 in fp32, and saves per-model aggregate metrics,
 raw validation rows, graph receipts and output hashes in a new directory.
+`scripts/compare_joint_consequence_pilot.py` then checks paired row identity,
+extracts the two common-device metrics and learning curves, and estimates
+exploratory paired intervals by resampling source rows within each constraint
+family. Checkability loss and secondary regression use summed event
+denominators, rather than an unweighted average of row percentages. The
+comparison records its input hashes and explicitly remains developmental.
