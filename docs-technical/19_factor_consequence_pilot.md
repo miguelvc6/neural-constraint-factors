@@ -961,3 +961,15 @@ The additional same-constrained-property counts are only a proxy for scope
 overlap; exact graph-scope and event support must be checked before any
 compositional partition is fixed. No validation or test rows informed this
 frequency audit.
+
+`scripts/audit_training_primary_fix_contrasts.py` (SHA256
+`e9e53c39313ec16fa90f804181596bdbaae1bafbf612edc9a52efd1dd747c200`)
+is a separate, training-only resource audit. It counts base-preserving,
+applicable primary fixes, distinguishes no-observed-collateral from observed
+secondary regression or checkability loss, and reports graphs containing both
+types. It keeps the three-class code `0=violated, 1=satisfied, 2=unknown`
+explicit and does not equate its proxy with factual validity. A synthetic
+safe/harmful contrast and all 128 rows of the first cache chunk passed the
+focused row check. The full verified-cache pass launched on A30 in tmux
+`training-contrasts-audit-v1`, writing
+`training_primary_fix_contrasts_v1`. Results are pending.

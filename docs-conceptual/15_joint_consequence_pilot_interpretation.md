@@ -511,3 +511,12 @@ much of the training data and muddle the comparison. The holdout needs a
 specified local scope interaction and an exact overlap audit; shared
 constrained-property IDs are only a preliminary proxy. The execution record
 contains the audit counts and provenance.
+
+A second training-only resource audit will count, within the fixed eight-action
+pool, graphs that contain a base-preserving primary fix with no observed
+secondary regression or checkability loss, graphs with a harmful primary fix,
+and graphs with **both**. This establishes whether the existing training
+sample can even teach the hard safe-versus-harmful primary-fix distinction.
+Its labels are used only for this training-support audit, never to alter
+evaluation candidate membership. Unknown outcomes and factual validity remain
+outside that narrower proxy.
