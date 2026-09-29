@@ -432,3 +432,21 @@ alternative primary fixes. A future mechanism test needs a label-blind
 challenge pool rich in both safe and collateral-harming primary repairs,
 with the same candidates for A1 and B0 and a factual-validity audit for
 proposed additions.
+
+A deployment-oriented, threshold-free screen will rank the same 96 graphs by
+each frozen head's registered bottleneck graph score and attempt the top
+**10, 20 and 30** repairs, selecting that head's top candidate on each.
+Report fully safe selected actions, unsafe selected actions and precision at
+each fixed budget for every A1/B0 seed. This joins feasibility recognition
+with action choice while avoiding a validation-tuned probability threshold.
+It remains a development diagnostic: the score is not calibrated and the
+heads were selected using this familiar validation split.
+
+The fixed-budget readout gives a practical view of the ranking signal. In the
+top 10 attempted graphs, A1 selected **8/8/5** fully safe repairs across seeds
+42–44, versus B0's **3/0/3**. At 20 attempts, A1 selected **12/14/9** versus
+B0's **6/0/8**. At 30, the counts were **16/15/11** versus **8/1/12**; B0
+edged A1 by one in seed 44. No threshold was fitted to these graphs. The
+direction is favorable to A1 at the smaller budgets but variable across
+seeds, and the inspected validation split remains unsuitable for a paper
+claim about deployment safety.

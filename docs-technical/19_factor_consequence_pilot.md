@@ -818,3 +818,15 @@ support rows contain only four graphs with both a fully safe and an unsafe
 base-preserving primary fix (versus three at eight actions); extending this
 generic candidate pool does not materially improve support for the narrower
 collateral-harm discrimination test.
+
+`scripts/analyze_conflictwith_selective_repair.py` (SHA256
+`306486ae4f03e0d5642141a09275f2df9e61c450502b47ee1228fe8d7f00c6cb`)
+ranked the same 96 registered graphs by each head's bottleneck graph score
+and reported fully safe selected actions at fixed budgets 10, 20 and 30.
+It uses source-key tie breaking and no validation-fitted threshold. The
+ordering/count test passed. A30 output `conflictwith_selective_repair96_v1`
+completed with verified summary SHA256
+`3f469c7f2dadb05fee7d7c531a017fa6b62796c546ea150aaff933666e82686d`.
+A1/B0 safe selections by paired seed were 8/3, 8/0, 5/3 at budget 10;
+12/6, 14/0, 9/8 at budget 20; and 16/8, 15/1, 11/12 at budget 30.
+The score is not a calibrated probability and the sample is already inspected.
