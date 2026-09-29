@@ -2241,3 +2241,38 @@ scientific job had started before recovery, and this coordinator fix changes
 none of the frozen candidate, model, training, replay, or comparison commands.
 The H100 release remains incomplete until seeds 43 and 44 finish and their
 transfer manifests pass verification.
+
+### Full-cache representation-collision spot check
+
+The A30 seed-42 full **training** cache completed 10,000 rows at 22:55 UTC.
+Its receipt-bound summary reports two exact ordered
+graph-input/candidate/factor-index keys with conflicting symbolic outcome
+labels **within chunks**. Both occurred in `chunk-00026.json` of the
+`itemRequiresStatement` family; an earlier check of the first 59 chunks
+(7,552 rows) found contiguous coverage and one split-manifest hash. The
+summary's count excludes cross-chunk and train/validation pairs, so it is
+not a full-population collision rate.
+
+Inspection of the two underlying rows (`source_index` 712615 and 719277)
+shows different raw subjects and objects but the same saved graph-input
+SHA256. All four raw terms map to the threshold-100 encoder's unknown input
+feature ID 7. Their symbolic evaluator retains the distinct semantic IDs:
+for the same focus-deletion candidate, factor indices 5 and 7 have opposite
+`satisfied`/`unknown` outcomes across the two rows. Thus these two label
+conflicts are explainable by input-feature aliasing; they do not by themselves
+show incorrect validator labels. They also demonstrate a real ceiling on
+predicting every symbolic outcome from this neural representation. The frozen
+three-seed recipe remains unchanged. Check the completed cache summaries and
+cross-chunk duplicates before interpreting any factor-supervision ceiling.
+
+`scripts/audit_grouped_cache_input_collisions.py` (A30 runtime SHA256
+`7299155245c42e220acfe7f5c56d12f9d96f5b2d4c04eca87db6a322e6b83df9`)
+uses the existing cache reader's chunk-hash and identity checks, then scans
+repeated exact graph inputs across train, validation and chunk boundaries.
+Its completed pilot-cache smoke audit
+`grouped_profile_cache_input_collision_audit_v1.json` has SHA256
+`4ab4c017494c6889f4f0ea36c8dc71d81d58b15915ebac9e9a6e3028c7a77195`:
+among 1,000 training and 921 validation pilot rows, 88 graph inputs repeat,
+but no common candidate/factor key has conflicting labels. This validates
+the audit on a completed cache; the full seed-42 training and validation
+cache audit must wait for the 15,659-row validation cache to finish.
