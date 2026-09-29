@@ -115,6 +115,47 @@ def selected_rows(cache, trainer, configurations: dict, scope: str) -> tuple[lis
                   "checkpoint_selection_sha256": receipt["source_keys_sha256"]}
 
 
+def grouped_roles(source: Path, cache_root: Path, model_cfg, rows: list) -> tuple[dict, dict]:
+    import pyarrow.parquet as pq
+    from modules.data_encoders import dataset_variant_name
+
+    variant = dataset_variant_name(model_cfg.dataset_variant, model_cfg.min_occurrence)
+    parquet = source / "data/interim" / variant / "df_val.parquet"
+    manifest = read_json(cache_root / "val/manifest.json")
+    samples = manifest["samples"]
+    expected_path = str(parquet.relative_to(source))
+    digest = sha256(parquet)
+    for model in ("a1", "b0"):
+        if (samples[model]["source_parquet"] != expected_path or
+                samples[model]["parquet_sha256"] != digest):
+            raise ValueError(f"Grouped {model} cache/source selection Parquet differs")
+    table = pq.read_table(parquet, columns=["source_key", "source_index",
+                                            "constraint_type", "grouped_partition_role"])
+    if table.num_rows != samples["a1"]["population_rows"]:
+        raise ValueError("Grouped selection Parquet/cache population differs")
+    values = {name: table[name].to_pylist() for name in table.column_names}
+    roles = {}
+    for row in rows:
+        identity = row["identity"]
+        index = int(identity["split_row_index"])
+        if index < 0 or index >= table.num_rows:
+            raise ValueError("Grouped cache row index outside selection Parquet")
+        for name in ("source_key", "source_index", "constraint_type"):
+            if values[name][index] != identity[name]:
+                raise ValueError(f"Grouped selection identity differs: {name}:{index}")
+        role = values["grouped_partition_role"][index]
+        if role not in ("selection_event", "selection_ordinary"):
+            raise ValueError(f"Grouped selection contains forbidden role: {role}")
+        if role == "selection_event" and identity["constraint_type"] != "conflictWith":
+            raise ValueError("Grouped interaction event has another primary family")
+        key = str(identity["source_key"])
+        if key in roles:
+            raise ValueError(f"Duplicate grouped selection source key: {key}")
+        roles[key] = role
+    return roles, {"parquet": expected_path, "parquet_sha256": digest,
+                   "role_counts": dict(sorted(Counter(roles.values()).items()))}
+
+
 def run(args: argparse.Namespace) -> None:
     source = Path(args.source_root).resolve()
     output = Path(args.output_dir).resolve()
@@ -176,6 +217,8 @@ def run(args: argparse.Namespace) -> None:
         parent_configs = {name: ModelConfig.from_mapping(
             read_json(roots[name + "_parent"] / "config.json")["model_config"])
             for name in ("a1", "b0")}
+        role_map, role_receipt = grouped_roles(source, roots["val_cache"],
+                                               parent_configs["a1"], rows)
         graphs = {}
         graph_receipts = {}
         for name in ("a1", "b0"):
@@ -214,6 +257,13 @@ def run(args: argparse.Namespace) -> None:
                     raise ValueError(f"Grouped {name} selected replay differs from saved best loss")
             atomic_json(output / f"{name}_metrics.json", metrics)
             write_rows(output / f"{name}_rows.jsonl", records)
+            by_role = {}
+            for role in ("selection_event", "selection_ordinary"):
+                role_rows = [record for record in records
+                             if role_map[str(record["identity"]["source_key"])] == role]
+                by_role[role] = (probe.aggregate_rows(role_rows) if role_rows
+                                 else {"rows": 0, "informative_rows": 0})
+            atomic_json(output / f"{name}_by_role.json", by_role)
             print(json.dumps({"model": name, "rows": len(records),
                               "macro_family_nll": metrics["classification"]["macro_family"]["nll"]}),
                   flush=True)
@@ -230,6 +280,7 @@ def run(args: argparse.Namespace) -> None:
                       "artifact_roots": {name: str(path) for name, path in roots.items()},
                       "cache_provenance": cache.provenance,
                       "selection": selection, "validation_scope": args.validation_scope,
+                      "grouped_role_receipt": role_receipt,
                       "graph_receipts": graph_receipts, "device": str(device),
                       "rows_per_model": len(rows),
                       "interpretation_limit": "Grouped checkpoint-selection data are development data; confirmation outcomes remain sealed."}
@@ -238,7 +289,8 @@ def run(args: argparse.Namespace) -> None:
             "status": "complete", "completed_at": datetime.now(timezone.utc).isoformat(),
             **{name + "_sha256": sha256(output / name) for name in
                ("provenance.json", "a1_metrics.json", "b0_metrics.json",
-                "a1_rows.jsonl", "b0_rows.jsonl")}})
+                "a1_rows.jsonl", "b0_rows.jsonl",
+                "a1_by_role.json", "b0_by_role.json")}})
     except Exception as error:
         atomic_json(output / "status.json", {"status": "failed",
                                              "error_type": type(error).__name__,

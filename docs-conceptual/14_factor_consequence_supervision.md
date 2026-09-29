@@ -363,6 +363,19 @@ the old feature table, output classes, graphs or full-data checkpoints valid:
 rebuild them from the permitted training cohort, with an explicit unknown-
 term policy for held-out evaluation identities.
 
+The 29 September metadata-only audit of the new expressible checkpoint-
+selection split found 7,510 event and 8,149 ordinary rows. The fixed 128-per-
+family development sampler would include only 117 event rows, before checking
+whether any candidate contrast is informative. Its profile-sized subset is an
+engineering and support check, not the grouped interaction readout. For the
+final grouped development comparison, cache and evaluate the complete 15,659-
+row expressible checkpoint-selection split for each paired parent seed. Report
+event and ordinary results separately under the frozen source-group roles, as
+well as the aggregate, and retain the 1,215 excluded unexpressible historical-
+target rows as an explicit coverage denominator. This decision uses role and
+family metadata only; no new selection or confirmation validator outcomes were
+inspected. The eventual confirmation remains separate and sealed.
+
 Possible outcomes remain informative. A1 may make consequence information easier
 to learn; it may require joint training before that information is useful; or an
 equally supervised shared model may match it. The program seeks evidence for a

@@ -1522,17 +1522,35 @@ failure or parent/transfer mismatch is recorded as `failed` and halts the
 queue without starting the larger cache or model fits.
 
 `scripts/evaluate_grouped_joint_consequence.py` (SHA256
-`d3725697943e2a32230e83ba345356cec9c11c5448fd79d93e2e36ef5714aaf6`)
+`bba6af12679ac6c0472760221f75dcee6444fed8cc23150dab55e60b79fe75ad`)
 provides common-device replay for a future paired grouped joint run. It takes
 explicit source, trainer, run, parent, head and cache directories; checks the
 paired selection/cache provenance, source commit, saved artifact hashes and
 per-arm parent/head receipts; reloads the selected checkpoint; and writes
 per-arm metrics, source-keyed rows and a hashed completion receipt. It can
 replay the exact checkpoint-selection rows or all completed selection-cache
-rows without reading confirmation. A source-identical copy, together with the
+rows without reading confirmation. It also joins only the frozen `df_val`
+source-key/index/family/partition-role metadata, verifies that Parquet against
+both cache manifests, and reports event and ordinary selection metrics with
+their own row counts. A source-identical copy, together with the
 grouped joint trainer, is staged on A30 for later consolidated evaluation.
 On H100, a CPU replay of the completed one-row grouped joint engineering smokes
 reproduced both saved best validation losses and both row-file hashes exactly
 (A1 0.4934005794; B0 0.5582313601). The two-row `all` selection-cache path
-also completed with every output hash verified. These small samples test the
+also completed with every output hash verified, including one event and one
+ordinary row in the final role-stratified replay. These small samples test the
 evaluation plumbing only; they are not estimates of a factor-model benefit.
+
+A metadata-only audit of the full grouped expressible `df_val.parquet` found
+15,659 checkpoint-selection rows: 7,510 `selection_event` and 8,149
+`selection_ordinary`. All event rows have primary `conflictWith`; 612 ordinary
+selection rows also have primary `conflictWith`. Replaying the fixed
+family-stratified sampler at 128 rows per family with seed 91427 selects 1,146
+rows, including 117 event and 11 ordinary `conflictWith` rows. The 100-per-
+family profile selects 921 rows, including 95 event and five ordinary
+`conflictWith` rows. These counts use only `constraint_type`,
+`grouped_partition_role`, `source_index` and `source_key`, not validator
+outcomes. They establish that the small profile cannot support the final
+interaction comparison; the full selection cache remains necessary for that
+development readout. The separate 1,215 historically unexpressible selection
+rows remain a coverage limitation to report explicitly.
