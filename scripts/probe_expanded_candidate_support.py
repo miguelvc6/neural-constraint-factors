@@ -45,7 +45,8 @@ def atomic_json(path: Path, value) -> None:
     temp.replace(path)
 
 
-def selected_keys(rows_path: Path, *, selection: str, limit: int, seed: int) -> list[str]:
+def selected_keys(rows_path: Path, *, selection: str, limit: int, seed: int,
+                  family: str | None = None) -> list[str]:
     keys = []
     with rows_path.open() as stream:
         for line in stream:
@@ -57,14 +58,19 @@ def selected_keys(rows_path: Path, *, selection: str, limit: int, seed: int) -> 
                           and item["pool"]["checkability_safe_repair_count"] == 0)
             elif selection == "oneof-sha":
                 chosen = item["identity"]["constraint_type"] == "oneOf"
+            elif selection == "family-sha":
+                if not family:
+                    raise ValueError("family-sha requires a constraint family")
+                chosen = item["identity"]["constraint_type"] == family
             else:
                 raise ValueError(f"Unknown selection: {selection}")
             if chosen:
                 keys.append(str(item["identity"]["source_key"]))
     if len(set(keys)) != len(keys) or not keys:
         raise ValueError("Selected identity list is empty or duplicated")
-    if selection == "oneof-sha":
-        keys.sort(key=lambda key: (hashlib.sha256(f"{seed}:oneof:{key}".encode()).hexdigest(), key))
+    if selection in {"oneof-sha", "family-sha"}:
+        label = "oneof" if selection == "oneof-sha" else family
+        keys.sort(key=lambda key: (hashlib.sha256(f"{seed}:{label}:{key}".encode()).hexdigest(), key))
     else:
         keys.sort()
     return keys[:limit] if limit else keys
@@ -175,7 +181,7 @@ def run(args) -> None:
         if input_status.get("status") != "complete" or sha256(input_dir / "rows.jsonl") != input_status["rows_sha256"]:
             raise ValueError("Fixed-pool diagnostic input failed checksum verification")
         keys = selected_keys(input_dir / "rows.jsonl", selection=args.selection,
-                             limit=args.limit, seed=args.seed)
+                             limit=args.limit, seed=args.seed, family=args.family)
         cache = probe.Cache(train_directory=study / "cache_train_v2",
                             val_directory=study / "cache_val_v2")
         rows = {str(row["identity"]["source_key"]): row for row in cache.rows("val")
@@ -288,7 +294,8 @@ def run(args) -> None:
             "interpretation_limit": "The validation pool was previously inspected. Added candidate proposals are label-blind, but observed support is diagnostic only; no model was trained on this pool.",
             "source_sha256": sha256(Path(__file__).resolve()),
             "input_rows_sha256": sha256(input_dir / "rows.jsonl"),
-            "selection": {"mode": args.selection, "limit": args.limit, "seed": args.seed,
+            "selection": {"mode": args.selection, "family": args.family,
+                          "limit": args.limit, "seed": args.seed,
                           "source_keys_sha256": hashlib.sha256("\n".join(keys).encode()).hexdigest()},
             "cache_provenance": cache.provenance,
             "model_parent_checkpoint_sha256": {
@@ -327,8 +334,10 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--cap", type=int, default=32)
     parser.add_argument("--input-dir", default="pool_expansion_inputs")
-    parser.add_argument("--selection", choices=("a1-only-bad-repair", "oneof-sha"),
+    parser.add_argument("--selection", choices=("a1-only-bad-repair", "oneof-sha", "family-sha"),
                         default="a1-only-bad-repair")
+    parser.add_argument("--family", default=None,
+                        help="Constraint family for label-blind family-sha selection")
     parser.add_argument("--seed", type=int, default=91427)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--device", default="cuda")

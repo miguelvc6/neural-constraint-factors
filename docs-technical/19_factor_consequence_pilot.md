@@ -572,3 +572,43 @@ same expanded candidates on A30 in fp32. Its output,
 comparison and provenance hashes. All 96 selected action indices matched the
 respective original-host readout for each arm. The scientific interpretation
 and caveats are in the linked conceptual document.
+
+For the next support gate, `scripts/probe_expanded_candidate_support.py` now
+accepts `--selection family-sha --family <constraint type>`. This selects all
+rows of a declared family by source identity, independent of model results or
+validator labels; the old `oneof-sha` and failure-focused modes remain
+available. The modified source SHA256 is
+`abd6bf4900f056338d027bfeb987d522cdbdcce7bb18abaa089a7cd295ebd803`.
+Three focused tests of selection and eight-action-prefix preservation passed
+in the A30 virtual environment. A frozen copy on H100 completed the
+96-row complementary `conflictWith` support audit at cap 32 in tmux session
+`conflictwith-pool96-cap32-v1`, writing
+`conflictwith_pool_remainder96_cap32_v1`. Its status binds `summary.json`
+and `rows.jsonl` hashes, both verified on H100 and after transfer to A30.
+The source prefix was reproduced exactly in 52/96 fp32 single-graph replays;
+all 96 registered eight-action prefixes were preserved from the checksum-bound
+v2 cache, and their symbolic outcomes were verified. The candidate-support
+readout is 34/96 at budget 8 and 39/96 at 16 and 32 for checkability-safe,
+base-preserving primary repair; the corresponding counts with no secondary
+regression are 28, 29 and 29. This misses the conceptual resource gate.
+An additional cap-80 generic-pool audit completed separately on H100 in
+`conflictwith-pool96-cap80-v1` to measure whether the 32-action plateau was
+only a budget limit. It wrote `conflictwith_pool_remainder96_cap80_v1`, whose
+first 32 candidates and symbolic diagnostics exactly match the cap-32 run.
+The cap-80 support is 40/96 for checkability-safe, base-preserving primary
+fixes and 29/96 when no secondary regression is also required. Both
+completion hashes were verified on H100 and after transferring the artifact
+to A30. This exploratory extension does not change the failed gate.
+
+`scripts/audit_conflictwith_loss_factors.py` (SHA256
+`c23482ddb9ba6b0707a0b1145b6fcfb412b9f62ad09dd36ad7344d7a0841d0b4`)
+joined the checksum-verified cap-32 support to registered validation cache
+rows and exact constraint-registry instances. It chose the base-preserving
+primary fix with the fewest lost checkable factors per graph and checked the
+candidate slots and loss count against the registered cache. Its A30 output,
+`conflictwith_loss_factors_cap32_v1`, completed with a verified summary hash.
+The 96 graphs partition into 39 with a checkability-safe base-preserving fix,
+53 whose best such fix loses checkability, and four without a base-preserving
+fix. The summary includes per-graph lost factor types and pre-edit outcomes.
+This audit does not evaluate unobserved candidate actions and therefore
+cannot prove that the symbolic task is intrinsically unsatisfiable.

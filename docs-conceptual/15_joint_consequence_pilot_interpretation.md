@@ -186,7 +186,10 @@ opportunities, and made no secondary regression. A1 and B0 chose the same
 candidate in 91/96 graphs; among the five disagreements, B0 fixed the primary
 constraint in three cases where A1 did not, while two disagreements had the
 same measured outcome. Final factor-outcome NLL was 0.086 for A1 versus 0.066
-for B0. The exploratory paired bootstrap interval for A1 minus B0 primary
+for B0. The selected edits had the same historical-fidelity micro-F1 of
+0.708 in both arms; the desired pattern of worse imitation but better
+validator outcomes for A1 has not emerged. The exploratory paired bootstrap
+interval for A1 minus B0 primary
 fixes is −7 to 0 graphs. The strongest supported conclusion is that richer
 validator supervision and the corrected action policy help **both** models,
 largely closing the original A1 gap but not demonstrating a factor-specific
@@ -194,3 +197,49 @@ advantage. The validation set was inspected during design, the encoders and
 heads were warm-started, and factual truth of replacement objects remains
 unverified. A positive mechanism claim still requires independent seeds, a
 fresh grouped test, and an ablation that isolates the factor pathway.
+
+The next resource gate is `conflictWith`. The earlier eight-action development
+pool offered a checkability-safe, base-preserving repair in only 34/96
+complementary graphs. Within those 34, A1 selected one in 32 cases and B0 in
+17, but this feasible subset was identified after inspecting validation and
+cannot be used as a confirmatory result. Before fitting another scorer, expand
+the entire 96-graph complementary `conflictWith` pool with the same label-blind
+deterministic/A1/B0 proposal streams and measure checkability-safe,
+base-preserving repair availability at 8, 16 and 32 actions, reporting
+secondary regressions separately. If at least half the graphs have such a
+repair at 32, proceed to a matched A1/B0 validator-supervised learning pilot on the training
+split; otherwise improve shared candidate generation first. This threshold is
+an exploratory resource decision, not a statistical test. A future factor
+claim should test harder interactions among simultaneous constraints on a
+predeclared grouped holdout, with an equally supervised B0 and a factor-path
+ablation, rather than report only the favorable feasible subset.
+
+That gate failed for the generic pool: the checkability-safe,
+base-preserving support is **34/96** at eight actions, **39/96** at 16, and
+**39/96** at 32. Requiring no secondary regression gives 28, 29 and 29.
+At 32 actions, 92/96 graphs do contain some base-preserving primary fix, but
+in 53 of those graphs every such action loses checkability; four graphs have
+no base-preserving fix at all. Expanding the same generic proposal streams
+therefore does little to create the desired safe actions. No matched scorer
+training should be launched on this pool under the declared gate. The next
+mechanistic audit must examine the conflicting statement and the secondary
+factors in those 53 graphs to distinguish missing neighborhood-preserving
+edits from a true validator tradeoff. A factor-conditioned proposal pathway
+could be worth testing only after its action grammar and factual-validity
+limits are explicit, and its candidates would still need to be given to an
+equally supervised B0 control.
+
+Increasing the same generic pool again to 80 actions raised checkability-safe
+support only to **40/96** and left no-secondary-regression support at **29/96**;
+the first 32 actions and their validator outcomes exactly matched the prior
+audit. In the 53 cases where the best available base-preserving fix lost
+checkability, the lost factors spanned multiple families: `type` in 30 graphs,
+`conflictWith` in 28, `itemRequiresStatement` in 22, `single` in 21, and
+`distinct` in 17. Across those graphs, 166 previously satisfied and 57
+previously violated factor instances became unknown under the best such fix.
+The best base-preserving fix was delete-only in 84/92 graphs with a fix; paired
+edits accounted for eight. This is evidence of a broad interaction with
+secondary checks under the current action grammar, not proof that a safe edit
+is impossible. A next candidate-generation study should test whether paired
+edits can preserve the needed evidence while resolving the conflict, with the
+same candidate pool and factual-validity checks for A1 and B0.

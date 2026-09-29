@@ -49,3 +49,23 @@ def test_oneof_selection_is_independent_of_row_order_and_model_results(tmp_path:
     b = expanded.selected_keys(second, selection="oneof-sha", limit=2, seed=91427)
     assert a == b
     assert len(a) == 2 and set(a) <= {"case-a", "case-b", "case-c"}
+
+
+def test_family_selection_uses_only_identity(tmp_path: Path) -> None:
+    rows = [
+        {"identity": {"constraint_type": family, "source_key": key}, "a1": {"primary_fix": fix}}
+        for family, key, fix in (("conflictWith", "c-2", False),
+                                 ("oneOf", "o-1", True),
+                                 ("conflictWith", "c-1", True))
+    ]
+    path = tmp_path / "rows.jsonl"
+    path.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    selected = expanded.selected_keys(path, selection="family-sha", family="conflictWith",
+                                      limit=0, seed=91427)
+    rows.reverse()
+    for row in rows:
+        row["a1"]["primary_fix"] = not row["a1"]["primary_fix"]
+    path.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    assert expanded.selected_keys(path, selection="family-sha", family="conflictWith",
+                                  limit=0, seed=91427) == selected
+    assert set(selected) == {"c-1", "c-2"}
