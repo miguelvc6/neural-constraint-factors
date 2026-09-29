@@ -243,3 +243,146 @@ secondary checks under the current action grammar, not proof that a safe edit
 is impossible. A next candidate-generation study should test whether paired
 edits can preserve the needed evidence while resolving the conflict, with the
 same candidate pool and factual-validity checks for A1 and B0.
+
+The validator's reason trace narrows the mechanism: all 53 best observed
+base-preserving fixes were applicable, with no unresolved operation. In 46
+graphs, at least one secondary factor became unknown because it no longer had
+an applicable non-exempt anchor; seven graphs instead had incomplete local or
+hierarchy evidence. This is a property of the current edits and bounded
+validator, not proof that every possible edit must lose checkability. It also
+means that treating those unknown outcomes as successes would erase a real
+evaluation distinction.
+
+A small action-grammar probe crosses the first 12 add-only and first 12
+delete-only atoms already proposed without labels in each of 20
+identity-hash-selected development graphs. It excludes existing actions and
+uses validator outcomes only *after* constructing the pairs. If this reveals
+at least two additional base-preserving primary fixes that both retain
+checkability and avoid secondary regressions, expand the audit to all 96
+graphs before any learning run. Otherwise, a wider Cartesian pool is not a
+promising next training input. Even a symbolically safe new addition is not
+known to be factually true; factual grounding must be audited before a paper
+claim.
+
+The probe generated 161 previously absent paired actions, yet
+checkability-safe support remained **9/20** and support with no secondary
+regression remained **8/20**. The new pairs yielded no fully safe fix on a
+previously unsupported graph. Eleven of the 20 pools contained no add-only
+atom to pair with a deletion. The declared resource gate was missed, so
+expanding this same cross-product to all 96 graphs is not justified.
+
+The corrected training split contains 106,965 verified `conflictWith` repairs:
+88,123 delete-only and 18,842 paired. Every paired edit adds a statement about
+the focus subject, and 9,449 preserve the original focus statement. Among
+those base-preserving historical edits, 6,801/9,449 paired edits and
+12,531/51,774 delete-only edits preserve checkability and avoid measured
+secondary regressions. This is a descriptive association in the recorded
+edits, not a causal paired-action advantage; the shapes occur in different
+cases. It establishes that useful paired actions exist in the training
+distribution despite the current generic pool's poor addition coverage.
+
+The 53-case validator trace locates the conflict more precisely. All 216
+secondary factors that lost an applicable anchor did so on the predicate
+deleted from the focus subject. In 42 of the 46 affected graphs, the primary
+rule is unqualified: any statement on that conflict predicate for the focus
+subject violates the primary constraint. A same-subject replacement on that
+predicate cannot satisfy both requirements under the current validator. Other
+possible edits and the factual truth of new statements remain open. Candidate
+generation should distinguish feasible repairs from real tradeoffs rather than
+promise universal safe support.
+
+Before fitting another scorer, make one *diagnostic-only* comparison on the
+same 96 already-inspected validation graphs: evaluate the recorded historical
+edit without injecting it into the label-blind pool, and count how many graphs
+without a fully safe cap-80 proposal nonetheless have a fully safe historical
+edit. If at least eight such graphs exist, pursue a shared addition generator
+learned from training edits; otherwise prioritize calibrated tradeoff and
+abstention decisions on the current action grammar. This is an exploratory
+resource gate and does not turn historical edits into admissible validation
+proposals or a confirmatory result.
+
+That diagnostic gate failed. On the 96 inspected graphs, the historical edit
+was fully safe in 24, while the label-blind cap-80 pool contained a fully safe
+action in 29. **Every historically fully safe graph was already supported by
+the pool**; historical actions added zero newly fully safe graphs. The same
+zero-gain result holds if secondary regressions are ignored and only
+checkability is required. A generator that simply learns to imitate these
+historical additions has no demonstrated route to broadening symbolic safe
+support on this sample. The next controlled learning question is whether typed
+factors improve *recognition* of repairability and calibrated tradeoff decisions
+over an equally supervised B0 on identical candidates, including cases where
+no currently supported action meets all constraints.
+
+The next finite screen uses the six completed frozen-encoder consequence heads
+(A1 and B0, seeds 42–44) on the **same original eight candidates** for the
+96 complementary `conflictWith` validation graphs. The score of a candidate
+is the minimum predicted probability of its required factor events: primary
+satisfaction; continued satisfaction of every previously satisfied secondary
+factor; and continued checkability of every previously violated secondary
+factor. A candidate that removes the focus statement scores zero. The graph
+score is the maximum candidate score. This score uses no post-edit validator
+label at inference. Report graph-level AUROC for whether any fully safe action
+exists, within-graph safe-versus-unsafe pair ranking, and safe selection among
+graphs with support, paired by source graph for A1 and B0. Do not interpret
+the bottleneck score as a calibrated probability. Proceed toward a larger
+selective-decision experiment only if A1 exceeds B0 in all three seeds on
+both AUROC and pair ranking, with mean margins at least 0.03 and 0.05,
+respectively. This familiar, checkpoint-inspected validation split remains
+exploratory even if the screen passes.
+
+The frozen-head screen passed that development gate. On the 96 common graphs,
+28 contain a fully safe action among the original eight candidates. A1's
+graph-level safe-option AUROC was **0.829, 0.750, 0.780** across seeds 42–44;
+B0's was **0.716, 0.449, 0.639**. Within the 28 graphs with both safe and
+unsafe candidates, A1's mean pair-ranking accuracy was **0.918, 0.884,
+0.925** versus B0's **0.761, 0.774, 0.871**. A1 selected a fully safe action
+on 24, 22 and 19 of those 28 graphs; B0 did so on 9, 12 and 19. Both
+predeclared ranking margins have the A1 direction in all seeds, and the
+average margins exceed the gate. This is a narrower capability than primary
+repair alone: factor structure may help recognize collateral consequences
+even when B0 wins on broad primary-fix or historical-imitation metrics. The
+input representations, warm starts, checkpoint-selected inspected validation,
+and score construction still prevent an architecture claim. A pressure-path
+ablation with matched inputs and a fresh grouped test are required next.
+Paired source-graph resampling across the fixed six heads gives an average
+A1-minus-B0 AUROC margin of **0.185** (95% percentile interval **0.051 to
+0.321**) and a within-graph pair-ranking margin of **0.107** (**0.053 to
+0.161**). These intervals condition on the selected heads and do not include
+independent parent-training or validation-selection uncertainty.
+
+One inexpensive mechanism diagnostic precedes any new training: re-score the
+same frozen A1 heads after cyclically shifting their cached factor-state
+vectors *within each constraint family on each graph*, while retaining the
+candidate edits, factor metadata, parent scores, head weights and all labels
+unchanged. This breaks the local factor-to-state alignment without changing
+which family owns each vector. Verify that the unmodified replay exactly
+reproduces the completed A1 scores, then report how many factor positions were
+actually moved and the change in the three repairability readouts for every
+seed. A drop is evidence that local factor-state alignment contributes to
+this readout, but this test-time perturbation is distribution shift and cannot
+substitute for a retrained, matched pathway ablation. If there is no material
+drop, do not attribute the developmental A1/B0 difference to local factor
+states.
+
+The fixed-head alignment diagnostic reproduced every original A1 candidate
+score, then moved 7,057/7,192 factor-state positions among constraints of the
+same family. The altered heads' graph-level safe-option AUROC fell to **0.492,
+0.505, 0.457** across seeds 42–44, with within-graph safe-action ranking
+**0.699, 0.633, 0.641** and safe selections **7, 7, 6** of 28 supported
+graphs. The original aligned readouts were 0.829/0.750/0.780 AUROC,
+0.918/0.884/0.925 ranking, and 24/22/19 safe selections. This is strong
+evidence that the trained heads use factor-specific state alignment, but the
+shifted vectors are unfamiliar at test time. A train-and-evaluate ablation is
+needed to separate useful local structure from sensitivity to perturbation.
+
+If local alignment matters in that diagnostic, train a matched A1 head
+ablation from scratch on the same frozen cache for seeds 42–44. Replace each
+factor-state vector by the *within-family mean on its graph* in both training
+and validation, before fitting training-only normalizers; leave candidate
+features, factor metadata, labels, optimizer, parameter budget and checkpoint
+rule unchanged. This ablation retains graph-level family information but
+removes local factor-state distinctions. Compare its safe-option AUROC,
+within-graph safe-action ranking and supported-graph safe selection against
+the original aligned A1 heads. The existing equally supervised B0 remains the
+external control. This is still a frozen-parent representation test, not a
+pressure-message or fresh end-to-end architecture ablation.

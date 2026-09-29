@@ -612,3 +612,160 @@ The 96 graphs partition into 39 with a checkability-safe base-preserving fix,
 fix. The summary includes per-graph lost factor types and pre-edit outcomes.
 This audit does not evaluate unobserved candidate actions and therefore
 cannot prove that the symbolic task is intrinsically unsatisfiable.
+
+`scripts/audit_conflictwith_unknown_reasons.py` (SHA256
+`abf3662d8548175077f0ea5832fd95d8db655ddb8c07f86f3f853eed4f94f41d`)
+re-evaluated the 53 minimum-checkability-loss base-preserving fixes on A30.
+It verified the prior lost-factor indices and types against exact validator
+results, then wrote `conflictwith_unknown_reasons_cap32_v1` with a verified
+summary hash. All 53 edits were applicable and had no unresolved operation.
+The post-edit unknown reasons were "no applicable non-exempt anchor" in 46
+graphs (216 factor instances) and "incomplete local or hierarchy evidence"
+in seven graphs (seven factor instances).
+
+`scripts/probe_conflictwith_atomic_pairs.py` (SHA256
+`0d71b7f999c5c9252ef479125829ae799da0a167b1f99ef11175bdfa662153d0`)
+forms a deterministic Cartesian product of the first 12 distinct add-only
+and delete-only atoms in each frozen, label-blind cap-80 pool, omitting actions
+already in the pool. It evaluates a SHA-selected 20-row development sample in
+H100 tmux session `conflictwith-atomic20-a12-d12-v1`, writing
+`conflictwith_atomic_pairs_sha20_a12_d12_v1`. The source ignores cached
+candidate outcomes when constructing membership, and two focused tests of
+that property and the safety readout passed in the A30 virtual environment.
+The A30-integrated completion status binds `rows.jsonl` SHA256
+`29b1f4e2c095c9beb02a0301508c031072683ce2db89c28950f51794a69d89e7`
+and `summary.json` SHA256
+`5a88e19adead5ec50124b8440ed5178fb696e7c5850543d5ce1832ceb37b69e6`;
+both were verified after transfer. Across 20 rows, the cross-product added
+161 candidate actions (at most 49 on one graph). Existing and combined support
+were both 9/20 for base-preserving, checkability-safe primary repair and 8/20
+after also requiring no secondary regression. The new pairs alone supplied a
+checkability-safe repair on one graph that the old pool already supported;
+they supplied no fully safe new repair. Eleven rows had no add-only atom in the
+cap-80 source pool. Because the predeclared gate of two newly fully safe rows
+was missed, no 96-row cross-product evaluation or scorer training is scheduled
+for this generator.
+
+`scripts/audit_conflictwith_historical_edits.py` (SHA256
+`e3567c871de7c2bc231bd0b7bd6cd22d79c05cf2728649413aea2c4a83f88b8d`)
+scanned only corrected `df_train.parquet`, without candidate or validation
+labels. Its A30 artifact `conflictwith_historical_edits_train_v2` has verified
+summary SHA256 `09293102e0dbd02224cb5f96bdcef57200b8d8900db6689a437af1e38a1d770d`.
+Of 106,965 `conflictWith` rows, 88,123 have delete-only historical actions
+and 18,842 have paired actions. All paired actions add on the focus subject;
+9,449 delete the other statement and preserve the focus statement, while
+9,393 delete the focus statement. In 7,978 paired rows the added and deleted
+triples share a subject and predicate. These are properties of corrected
+historical edits, not pool proposal counts.
+
+`scripts/audit_conflictwith_historical_factors.py` (SHA256
+`6b4da1b2517a0aca23eadb53713aff6be3a7956dc5f0548a5c02a1444d903320`)
+read the train-only stored factor vectors for those historical edits. Its
+`conflictwith_historical_factors_train_v1` summary SHA256
+`22b8ea6ff4cd9064d29ef8a32998da47d4551590c88125eceb7a919491747e54`
+was verified. Among base-preserving historical actions, 6,801/9,449 paired
+and 12,531/51,774 delete-only rows had zero lost checkable factors and zero
+secondary regressions. Since edit shapes were not randomized, the difference
+must not be interpreted as a causal effect of pairing.
+
+`scripts/audit_conflictwith_anchor_overlap.py` (SHA256
+`de7927443a32a83d75f0410374bbacebddc46d62c08c0b0e069c3d501ebd16cc`)
+re-evaluated the 53 inspected best fixes and joined grounded edits to exact
+constraint registry properties. Its `conflictwith_anchor_overlap_cap32_v1`
+summary SHA256
+`98e04c24062440350a105887c84c8c624f07c9105881287831fb02f553d2686d`
+was verified. Each of the 53 actions deleted the focus subject's conflict
+property. All 216 factors with the post-edit reason "no applicable non-exempt
+anchor" constrain that deleted predicate; 46/53 graphs have at least one.
+The primary constraint has no value restriction in 42 of those 46 graphs.
+These predicates and reasons describe observed candidates and do not exhaust
+alternative edits.
+
+`scripts/audit_conflictwith_historical_gap.py` makes a separate diagnostic
+comparison on the already-inspected 96 validation rows. It evaluates each
+recorded historical action but does not insert it into the frozen cap-80
+candidate pool or train on it. The conceptual resource gate is eight newly
+fully safe historical repairs on graphs without a fully safe pool action.
+The script SHA256 is
+`9067348a7ea6e60405c06564d405a29ed5e30d9d63ddd1a2249f6fae458ffeb7`;
+`conflictwith_historical_gap_cap80_v1` completed on A30 with verified summary
+SHA256 `60265da117e623f4a1f1d15a2772bf5d275a8b7090f1e997353634872fb3298e`.
+The historical edit was fully safe in 24/96 graphs, the frozen cap-80 pool in
+29/96, and the number of historically safe graphs unsupported by the pool was
+zero. Historical actions also added zero graphs under the less strict
+checkability-safe criterion (pool support 40/96). The declared eight-graph
+resource gate therefore failed.
+
+`scripts/probe_conflictwith_repairability.py` (SHA256
+`57e391ac7a3e1782237b4d3289960d6ddb03cab037e729b9ece3e0fa665baf07`)
+loads the six completed frozen-encoder consequence heads, verifies their
+checkpoint/statistics hashes and canonical validation-cache provenance, and
+checks that each cached eight-action pool is the cap-80 prefix. The score uses
+only pre-state factor status, predicted post-edit three-class probabilities,
+and exact base preservation. Candidate labels are read separately for scoring.
+Two focused tests of full-safe labels and score label-independence passed in
+the A30 virtual environment. The A30 run
+`conflictwith_repairability_heads96_v1` completed with verified `summary.json`
+SHA256 `fe3efc92bb23112a8471ed5cf7f9e6efb7d60951fc32d841e19c5a2f31b06acd`
+and `rows.jsonl` SHA256
+`c7efb111efe14701e0e641374013da7836740900898904b3824c03497a6e37e8`.
+All 96 source identities were present; 28 had a fully safe cached action.
+A1 versus B0 graph AUROC by paired head seed was 0.829 versus 0.716, 0.750
+versus 0.449, and 0.780 versus 0.639. Mean within-graph safe/unsafe action
+ranking was 0.918 versus 0.761, 0.884 versus 0.774, and 0.925 versus 0.871.
+Safe selections among 28 supported rows were A1 24/22/19 and B0 9/12/19.
+The declared exploratory advancement gate passed; the score is a bottleneck
+ranking score, not a calibrated probability.
+
+`scripts/analyze_conflictwith_repairability_paired.py` applies a paired
+source-graph bootstrap to those immutable row outputs; its intervals condition
+on the six already-selected heads and cannot establish architecture attribution
+or test-set generalization. Source SHA256
+`afb92a5b744fd0c5e3e4eac6c6d2234787192e00493ec8570ed831873b444f42`.
+`conflictwith_repairability_paired_bootstrap_v1` completed 5,000 valid draws
+on A30 with verified summary SHA256
+`6e4997bf01b39aa0cc9eb6445927ca08cbfa5588bc83c05c3982eeb99e3eca53`.
+The mean A1-minus-B0 seed margin and 95% percentile interval were 0.185
+[0.051, 0.321] for graph AUROC, 0.107 [0.053, 0.161] for within-graph safe
+pair ranking, and 0.298 [0.146, 0.452] for safe selection rate among the 28
+supported graphs.
+
+`scripts/probe_conflictwith_factor_alignment.py` (SHA256
+`9151ba4d308a370f04c4c55430f68648bccdf7d4ccc8dbfe11c04c1be1741df4`)
+replayed the three frozen A1 heads on the same 96 rows and verified each
+unmodified candidate score against the prior readout to `1e-7`. It then
+cyclically rotated A1 factor states only among constraints with the same
+family ID on each graph. One focused test of state rotation and untouched
+labels passed. Its A30 output `conflictwith_factor_alignment96_v1` completed
+with verified summary SHA256
+`596e1e2fd1e4658f94e19d6cb58f18ededab1e2014a44b20900d88f1b26b2fad`
+and rows SHA256
+`98118036a6de650bdcea36841372726442b5c911529df7487c616b9ac5e6a4b8`.
+It moved 7,057/7,192 factor positions. Altered A1 AUROC by seed was
+0.492/0.505/0.457; safe pair ranking was 0.699/0.633/0.641; safe selections
+were 7/7/6 of 28. Test-time rotation is an out-of-distribution diagnostic,
+not a trained architecture ablation.
+
+`scripts/train_factor_state_alignment_ablation.py` (SHA256
+`114c5eae4b8864fcb8a5075513a43dd647f9ced4dd4986586ed807cd79cdf119`)
+wraps the immutable base trainer (SHA256
+`3f89721998847025c4c7219a5b0727082682e4acec28400dd7d2f63f13b3a797`)
+and replaces each A1 factor-state vector by the mean within its graph and
+factor family in **both** cache splits. It does this before recomputing
+training-only normalizers; identities, labels and all other features are
+untouched. The wrapper adds its SHA256 and mode to each checkpoint config.
+One focused transformation test passed on A30. The same source hashes and
+canonical cache summaries are present on both VMs. Seed 42 launched in
+A30 tmux `alignment-a1-seed42-v1`; seeds 43 and 44 launched in H100 tmux
+`alignment-a1-seed43-v1` and `alignment-a1-seed44-v1`, respectively. Their
+output roots are `alignment_ablation_v1/a1-seed<seed>` in each VM's study
+directory. Completed status receipts and common-device replay, rather than
+tmux existence, will establish results.
+`scripts/evaluate_factor_state_alignment_ablation.py` (SHA256
+`6883e62f53a2ff316b6382451d4d19710d6eeee8039337bad8e2d54f687030bf`)
+is staged on A30 for the final replay. It will verify all three ablation
+checkpoint and statistics hashes, transform the same 96 cached rows at
+inference, require unchanged candidate labels, and compare safe-option AUROC,
+within-graph ranking and safe selection to the original aligned A1 and B0
+readouts on one CPU device. H100-owned seed artifacts must first be transferred
+to A30 and verified; no result is asserted before that replay completes.
