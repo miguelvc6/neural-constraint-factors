@@ -1565,3 +1565,27 @@ The existing six-row training smoke and this four-row selection cache passed
 the joint `Cache` provenance and factor-type loader checks. This verifies the
 full-row sampling path on tiny data, not the cost or support of the real
 15,659-row selection population.
+
+`scripts/audit_grouped_consequence_profile.py` (SHA256
+`a06d9b820dbe2608f4c2ac4bfb0b0a5c5c27baae8aad9b1e738c4997f7aefbdd`)
+checks a completed train/selection cache pair through the canonical `Cache`
+loader, verifies the selection Parquet against both cache manifests, and joins
+only source identity and frozen role metadata. It counts per-role and per-
+primary-family rows with known candidate-outcome contrasts, checkability
+contrasts, both safe and unsafe primary candidates, and distinct edit features.
+On the four-row engineering cache it found two event and two ordinary rows;
+all four had a safe/unsafe primary contrast and distinct eight-action feature
+vectors. The audit receipt SHA256 is
+`927381b660d52fa65877f3a46d9dfca4ed56ca3e2bc20c503d030c400db3c552`.
+This tiny support is not a population estimate.
+
+`scripts/queue_grouped_profile_audit.py` (SHA256
+`4a36e738f772fee3853bb79b495f82388b66d800e17f814a4a54ac3783ff7917`)
+runs in A30 tmux `grouped-profile-audit`. Its preflight confirmed the frozen
+plan, source hashes and live profile queue; its status at 18:03 UTC on 29
+September was `waiting_for_profile`. Once the A30 candidate-cache profile has
+completed and its train/selection summaries, support gate, parent hashes and
+manifest agree, it runs the independent role-stratified audit and writes a
+SHA256 completion receipt. If the profile fails or its tmux handle vanishes
+before completion, the audit watcher stops with a failure receipt. Neither
+watcher opens confirmation rows or trains a full consequence model.
