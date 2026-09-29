@@ -1820,3 +1820,18 @@ allocation therefore keeps A1 on H100 and B0 on A30. This observation does
 not predict the memory needed by the later per-graph A1 consequence pilot;
 that queued A30 engineering run is the required fit check before assigning
 full consequence seeds to A30.
+
+`scripts/audit_grouped_full_readiness.py` is staged on A30 as a read-only
+post-pilot gate. It verifies the frozen source and parent plan, profile and
+selection-support receipts, every cache chunk's SHA256 and byte count, both
+completed head and joint checkpoints, the two-epoch learning curves, live
+gradient paths into the A1 factor executors and both proposal backbones, and
+the full profile-selection replay and paired comparison. It then extrapolates
+measured profile cache bytes to a full 10,000-row train and 15,659-row
+selection cache with a 1.5x margin and a 40 GiB disk reserve. It reports
+whether one or two full seeds appear to fit on A30. The estimate is a planning
+check, not a substitute for measuring actual disk and GPU use when each seed
+starts. A non-finite curve, missing factor gradient, corrupt artifact, or
+unacceptable small-pilot training stability prevents freezing the full recipe.
+The script's preflight currently reports `waiting` because the B0 parent
+queue, A1 seed-42 collection, profile, audit, and pilot have not all finished.
