@@ -419,6 +419,17 @@ remain a separate distributional check. Passing this exploratory resource gate
 would justify the sealed confirmation analysis; it would not itself establish
 a paper claim.
 
+Before seeing the grouped event development outcomes, fix the full consequence
+training schedule across all three seeds and both A1/B0 arms: 12 head epochs
+with patience 4, then eight joint epochs with the first two consequence-only
+and a 0.1 historical-imitation anchor thereafter. Use the A30 profile's
+eight-row cache extraction batch, four validator workers and 16-row head
+batch. The full runs start only if the independent engineering pilot verifies
+the gradient paths, both arms' training stability, complete selection replay
+and one-seed A30 disk fit with the declared margin and reserve. These resource
+checks may stop the run, but the event readout will not be used to choose the
+training schedule.
+
 Possible outcomes remain informative. A1 may make consequence information easier
 to learn; it may require joint training before that information is useful; or an
 equally supervised shared model may match it. The program seeks evidence for a

@@ -1914,9 +1914,8 @@ The restricted rsync route supports `--ignore-missing-args`, so the watcher
 can distinguish an absent not-yet-frozen recipe from a transfer failure.
 It polls the A30 readiness status and recipe, invokes the verified importer
 when both are ready, and records the H100 import receipt. Its live status was
-`waiting_for_a30_gate` at 20:21 UTC. The full GPU seed queues remain staged;
-they will be launched only after the measured recipe and host assignment are
-fixed.
+`waiting_for_a30_gate` at 20:21 UTC. The full GPU seed queues remain gated on
+the measured recipe and host assignment.
 
 ## Grouped pressure-control initialization audit
 
@@ -1943,3 +1942,28 @@ model-dependent features; the research interpretation limits are in the
 The source and receipt were also copied into A30's isolated runtime and their
 SHA256 values and receipt source binding were verified there; the original H100
 artifacts remain intact.
+
+## Automatic release of the full grouped development seeds
+
+`scripts/release_grouped_full_campaign.py` was staged identically in both
+isolated worktrees as `release_grouped_full_campaign_v1.py` (SHA256
+`40fbdcaf648288ce32c6048eaced80b47f50b6dec1aa780c495b5d23904fdd64`).
+It has a predeclared, shared schedule: cache batch 8, four validator workers,
+12 head epochs with patience 4, head batch 16, eight joint epochs with the
+first two consequence-only, 0.1 imitation weight and a 40 GiB disk reserve.
+Four local guard tests cover waiting on live gate sessions, the A30 audit hash
+and one-seed capacity, the H100 imported recipe receipt, and the freezer's
+fixed arguments. Both real VM preflights passed in their current waiting
+states. The staged freezer CLI flags were also checked against its live help.
+
+At 20:43 UTC on 29 September, detached A30 tmux `grouped-full-a30-release`
+and H100 tmux `grouped-full-h100-release` were started and verified alive.
+Both status receipts were `waiting_for_gate`, bound to the launcher SHA256.
+Once A30's pilot and readiness audit pass, A30 atomically freezes the measured
+recipe, runs full seed 42, then verifies and summarizes all three seeds. H100
+waits for the already-running verified gate importer, then runs full seeds 43
+and 44; its queue transfers completed non-cache bundles back to A30. Both
+queues check the local parent GPU session, seed-matched transferred parent,
+recipe hashes and disk reserve before starting each seed. A failed or
+incomplete engineering gate stops the release before full GPU work. No full
+seed was running when these waiting sessions were launched.
