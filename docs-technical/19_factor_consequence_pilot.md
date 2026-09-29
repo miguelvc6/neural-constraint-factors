@@ -1688,3 +1688,14 @@ the same A30 manifest/collection interface. The V1 waiting status and log are
 preserved; V2 uses `a1_export_status_v2.json` and `a1_export_v2.log`. A
 synthetic receipt test passed both the missing-transient-receipt case and
 checkpoint/queue mismatch rejections. No A1 seed had completed at replacement.
+
+For the later full cache, measure capacity again after the profile completes.
+At 18:49 UTC, A30 had about 103 GiB free and H100 about 155 GiB free.
+The older 10,000-row training cache occupied 4.4 GiB; the grouped engineering
+caches varied from roughly 0.6 to 0.8 MB per row on six training and four
+selection rows. Extrapolating that tiny grouped sample to 10,000 training plus
+15,659 selection rows gives a broad 15–21 GB per paired seed, or 45–63 GB for
+three seeds before checkpoints, logs and scratch space. These figures are
+planning bounds, not measured full-cache size. The completed 100-per-family
+profile will give a better per-family estimate. Do not launch all three full
+caches on A30 without a fresh disk check and a safe free-space margin.
