@@ -2194,6 +2194,21 @@ alone would conceal the remaining action-selection problem. This is still a
 single-seed, small-profile development result; the released full campaign is
 the planned next check.
 
+`scripts/analyze_grouped_profile_event_feasibility.py` (A30 runtime SHA256
+`287ac57e45058942da59e852381094d5b6c17923c58ba33788c0b69c9cad05f3`)
+joins the receipt-verified profile cache, source Parquet and joint replay. Its
+completed artifact `grouped_profile_event_feasibility_v1.json` has SHA256
+`1869eec266c4f52ec2abc999f8ab47604c25669ede5afb232d3b5c68d507fabb`.
+All 95 event pools contain a primary-safe action, and **92** contain one that
+also preserves the base. Of the 95 paired choices, both arms obtain EPPF on
+3 rows, B0 alone on 10, A1 alone on 3, and neither on 79. The 100 training
+`conflictWith` profile rows have mean 78.7 factors and 29.7% unknown
+candidate/factor labels; the 95 event rows have mean 80.3 factors and 30.6%
+unknown labels. Those coarse summaries rule out a gross factor-count or
+unknown-rate explanation, but do not establish that the interaction semantics
+or feature distribution match training. The result isolates action ranking or
+consequence generalization as a live question for the full three-seed run.
+
 ### H100 full-release coordinator recovery
 
 The verified gate reached H100 and A30 began full seed 42. H100's original
