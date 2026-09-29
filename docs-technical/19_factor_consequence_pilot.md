@@ -1400,5 +1400,21 @@ recovery states, histories, config, log, exit code and export manifest into
 the corresponding A30 isolated worktree path via repository-restricted rsync.
 The export status is explicitly `sent_unverified` until A30 independently
 rehashes the destination. The B0 runs already live on A30. This watcher is
-currently waiting for A1 seed 42; the GPUs are executing the first epoch of
-both full seed-42 runs.
+last confirmed waiting for A1 seed 42. At the last live check on 29 September
+around 16:05 UTC, both full seed-42 runs were in their first epoch, with no
+observed OOM or training failure. Later progress must be read from the remote
+queue, exit and training-completion receipts; laptop SSH loss is not evidence
+that a detached run stopped.
+
+`scripts/verify_grouped_parent_collection.py` (SHA256
+`77318eae9f5b298dbbad6df3fef5e4f041ab26b150e0f7fcca2b60b54f7dd65d`)
+provides the independent A30 half of result collection. For each transferred
+A1 seed, it checks the local frozen plan and prepared config snapshot, exact
+file inventory, every SHA256 and byte count, training-completion receipt,
+effective model settings, grouped identity, log and exit receipt. It then writes
+`collection_a1_seedNN.json` in the parent-plan directory. It is idempotent when
+the verified bytes are unchanged, and rejects an incomplete or changed export.
+Run it in the A30 grouped worktree after the corresponding H100 export manifest
+arrives, with `--repository-root . --seeds 42` for one seed or the default
+three-seed roster once all exports have arrived. This source is prepared locally;
+copy it to A30 before invoking it there.
