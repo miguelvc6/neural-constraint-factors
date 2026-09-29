@@ -175,6 +175,7 @@ def build_jobs(repo: Path, seed: int, runs: dict[str, Path],
     train = root / "cache_train"
     val = root / "cache_val"
     a1, b0 = runs["a1"], runs["b0"]
+    joint_seed = 91427 + seed - 42
     python = ".venv/bin/python"
     jobs = []
     def add(job_id: str, argv: list[str], artifacts: list[Path]) -> None:
@@ -215,7 +216,7 @@ def build_jobs(repo: Path, seed: int, runs: dict[str, Path],
             "--b0-parent-directory", str(repo / b0),
             "--output-dir", str(repo / joint), "--model", arm,
             "--train-per-family", "1000", "--val-per-family", "128",
-            "--allow-capped-val", "--seed", "91427",
+            "--allow-capped-val", "--seed", str(joint_seed),
             "--epochs", str(recipe["joint_epochs"]),
             "--consequence-only-epochs", str(recipe["consequence_only_epochs"]),
             "--imitation-weight", "0.1", "--batchnorm-mode", "frozen",

@@ -1764,7 +1764,7 @@ it is not an evaluation metric or a substitute for the later paired replay.
 ## Full grouped development seed plan preparation
 
 `scripts/prepare_grouped_full_seed_plan.py` (SHA256
-`4ee6866ce38bf77d74419383644d24e23c2b54732d4b5b8f939390136ae09978`)
+`42f77c69929457fa8505141d2eb1888f5aa3b28bc204a9a6f52b241d7ba3277d`)
 is staged in the isolated worktrees on both VMs. It prepares one explicit
 per-host JSON plan for the existing resumable
 `scripts/run_factor_consequence_pilot.py` runner; it does not start GPU work.
@@ -1781,6 +1781,8 @@ and all available expressible selection rows in a shared candidate cache,
 paired A1/B0 consequence heads, equal-supervision joint runs with capped
 128-per-family checkpoint selection, and common-device replay over the full
 selection cache. The last step computes 2,000 subject-paired bootstrap draws.
+Joint optimization uses paired seed 91427, 91428 or 91429 for parent seed 42,
+43 or 44 respectively; within each pair, A1 and B0 receive the same seed.
 The plan pins parent receipts, source hashes and command arguments; the durable
 runner records per-stage logs and artifact hashes. The actual recipe and plans
 will be frozen only after the profile audit and two-arm engineering pilot pass,

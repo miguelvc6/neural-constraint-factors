@@ -72,13 +72,17 @@ class GroupedFullSeedPlanTest(unittest.TestCase):
             argv = job["argv"]
             for key, expected in (("--train-per-family", "1000"),
                                   ("--val-per-family", "128"),
-                                  ("--seed", "91427"),
+                                  ("--seed", "91428"),
                                   ("--imitation-weight", "0.1")):
                 self.assertEqual(argv[argv.index(key) + 1], expected)
             self.assertIn("--allow-capped-val", argv)
             self.assertEqual(argv[argv.index("--mask-std-at-or-below") + 1], "0.0001")
         self.assertEqual(jobs[6]["argv"][-4:], ["--validation-scope", "all", "--device", "cuda"])
         self.assertEqual(jobs[7]["argv"][-4:], ["--draws", "2000", "--seed", "91427"])
+        self.assertEqual(
+            jobs[4]["argv"][jobs[4]["argv"].index("--seed") + 1],
+            jobs[5]["argv"][jobs[5]["argv"].index("--seed") + 1],
+        )
 
 
 if __name__ == "__main__":
