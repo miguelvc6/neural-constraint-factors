@@ -918,7 +918,18 @@ training and validation cache roots, 12-epoch cap, patience 3, 16-row batch,
 1,000,000-parameter budget, AdamW rate 0.0003 and decay 0.0001, dropout 0.1,
 and head seeds as their aligned and mean-state controls. The output root is
 `derangement_ablation_v1` in each VM's study directory. Initial status files
-show the three training processes preparing; no outcome is available yet.
+showed the three training processes preparing; A30 seed 42 subsequently
+completed epoch 1 and both H100 processes remained live. The complete
+training-statistics files for **all three** deranged seeds have exactly the
+same SHA256 as their aligned A1 controls,
+`25248d7abb26dbd66bc91b04deb7f04505ae199a6d28b258992da1012a06494f`.
+An independent tensor comparison on A30 also found exact equality of every
+feature mean and standard deviation, class weight, prior and source identity
+receipt. This controls the normalization change present in the mean-state
+ablation. Saved config comparisons against the aligned heads found only the
+intended factor-state mode and wrapper hash, path differences, and the A30
+training device for seed 42; architecture, parameter count and optimization
+settings were unchanged. No final derangement outcome is available yet.
 
 `scripts/evaluate_factor_state_derangement_ablation.py` (SHA256
 `9daecf02329ddcf6eb97d852b50b4bff4050f34157c4211001a1f24e8cbf77ed`)
