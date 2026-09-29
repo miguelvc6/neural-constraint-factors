@@ -244,3 +244,15 @@ can also replay the complete v2 validation cache or its complement to the
 This is an exploratory robustness check. The complement was excluded from
 this joint pilot's checkpoint selection, but the full validation cache was
 inspected in earlier stage-0 work and is not an untouched test set.
+
+`scripts/probe_expanded_candidate_support.py` is an exploratory follow-up on
+the 13 `conflictWith` failures with no safe action among eight candidates.
+It reconstructs the frozen parent proposal logits, verifies the registered
+eight candidates and symbolic outcomes against the v2 cache, then appends
+additional unique deterministic, A1 and B0 proposals in stable round-robin
+order without consulting validator labels. The validator evaluates the
+resulting 16/32-candidate prefixes to measure whether a safe repair becomes
+available. The case list is selected from inspected failures, so this probe
+only diagnoses support. Any later training/evaluation pool revision must
+apply the same label-blind generator to all relevant rows and both models;
+it cannot treat a validator-selected action as a proposal feature.
