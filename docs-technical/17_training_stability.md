@@ -55,6 +55,20 @@ Layer normalization is an experimental comparison inside GIN/GINE message MLPs,
 not an established improvement. BatchNorm retains its previous checkpoint keys.
 Normalization is part of the strict initialization and recovery contracts.
 
+`training_config.optimizer` now accepts `adam` (the unchanged legacy default)
+or `adamw`. The historical full A1 parent used Adam with coupled weight decay;
+its gold-edit embedding and projection weights are almost zero, and two
+pressure-role hidden paths have nearly vanished. A small real-graph gradient
+audit found nonzero gradients through these paths at fresh initialization but
+zero gold-edit-path gradients in the saved parent. A scalar zero-task-gradient
+simulation shows coupled Adam decay can reach the same tiny scale over a
+comparable number of steps. This is a plausible collapse mechanism, not proof
+of the parent checkpoint's training trajectory. New controlled comparisons
+must set the optimizer explicitly in every arm and match B0/A1 optimizer,
+learning rate, weight decay, schedule, graph sample and seed. The optimizer
+choice is serialized in the training configuration and recovery contract;
+do not resume an Adam run as AdamW.
+
 AMP forwards remain enabled, but edit cross-entropy and factor BCE explicitly
 compute in FP32. Edit, auxiliary factor and combined losses are recorded
 separately. `training_progress.json` stores readable history after each saved

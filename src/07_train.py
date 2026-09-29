@@ -19,6 +19,7 @@ from torch_geometric.loader import DataLoader
 
 from modules.candidates import CandidateConfig, build_candidates, score_candidates_from_logits
 from modules.config import ModelConfig, TrainingConfig
+from modules.proposal_optimizer import make_proposal_optimizer
 from modules.identity_encoding import load_pipeline_encoder, IDENTITY_ROW_COLUMNS
 from modules.data_encoders import (
     GlobalIntEncoder,
@@ -1121,10 +1122,12 @@ def train(
     )
 
     # Optimiser / scheduler / loss boilerplate.
-    optimizer = torch.optim.Adam(
-        model.parameters(),
-        lr=train_cfg.learning_rate,
-        weight_decay=train_cfg.weight_decay,
+    optimizer = make_proposal_optimizer(model.parameters(), train_cfg)
+    logger.info(
+        "Proposal optimizer | type=%s learning_rate=%s weight_decay=%s",
+        train_cfg.optimizer,
+        train_cfg.learning_rate,
+        train_cfg.weight_decay,
     )
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer,

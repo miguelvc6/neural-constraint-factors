@@ -533,8 +533,9 @@ class TrainingConfig:
     num_epochs: int = 8  # Maximum number of training epochs.
     early_stopping_rounds: int = 2  # Patience before early stopping triggers.
     grad_clip: float | None = 0.5  # Gradient norm cap; set None to disable clipping.
-    learning_rate: float = 1e-4  # Base learning rate for Adam.
-    weight_decay: float = 5e-4  # L2 penalty applied through Adam weight decay.
+    learning_rate: float = 1e-4  # Base optimizer learning rate.
+    weight_decay: float = 5e-4  # Coupled L2 for Adam; decoupled decay for AdamW.
+    optimizer: str = "adam"  # Legacy default; explicit AdamW is opt-in.
     scheduler_factor: float = 0.5  # Multiplicative drop factor for the LR scheduler.
     scheduler_patience: int = 0  # Epochs with no improvement before lowering LR.
     num_workers: int = 0  # Worker processes used by DataLoader.
@@ -584,6 +585,11 @@ class TrainingConfig:
             filtered["validation_subset_size"] = subset_size
         if "seed" in filtered and filtered["seed"] is not None:
             filtered["seed"] = int(filtered["seed"])
+        if "optimizer" in filtered:
+            optimizer = filtered["optimizer"]
+            if not isinstance(optimizer, str) or optimizer.lower() not in {"adam", "adamw"}:
+                raise ValueError("TrainingConfig.optimizer must be 'adam' or 'adamw'")
+            filtered["optimizer"] = optimizer.lower()
         if "stream_shuffle_buffer_size" in filtered:
             buffer_size = filtered["stream_shuffle_buffer_size"]
             if isinstance(buffer_size, bool) or not isinstance(buffer_size, int) or buffer_size < 0:

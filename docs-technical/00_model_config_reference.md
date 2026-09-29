@@ -84,6 +84,8 @@ Core optimization fields:
 - `grad_clip`
 - `learning_rate`
 - `weight_decay`
+- `optimizer`: `adam` (legacy coupled L2 default) or `adamw` (opt-in
+  decoupled weight decay) for proposal-model training
 - `scheduler_factor`
 - `scheduler_patience`
 - `num_workers`
