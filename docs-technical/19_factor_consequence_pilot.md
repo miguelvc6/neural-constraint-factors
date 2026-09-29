@@ -1428,10 +1428,10 @@ file inventory, every SHA256 and byte count, training-completion receipt,
 effective model settings, grouped identity, log and exit receipt. It then writes
 `collection_a1_seedNN.json` in the parent-plan directory. It is idempotent when
 the verified bytes are unchanged, and rejects an incomplete or changed export.
-Run it in the A30 grouped worktree after the corresponding H100 export manifest
-arrives, with `--repository-root . --seeds 42` for one seed or the default
-three-seed roster once all exports have arrived. A source-identical copy was
-deployed to the isolated A30 worktree; it has not yet verified a full A1 export.
+A source-identical copy was deployed to the isolated A30 worktree; it has not
+yet verified a full A1 export. The A30 collection queue described below invokes
+it automatically after each H100 manifest arrives. It can also be run directly
+with `--repository-root . --seeds 42` for one seed if the queue needs repair.
 
 ## 29 September grouped pipeline engineering smoke
 
@@ -1491,3 +1491,14 @@ frozen config snapshot, semantic identity and queue receipt. It writes
 `b0_import_seedNN.json` only after verification. Its status is
 `grouped_parent_plan_v1/b0_import_status.json`; no B0 full parent had been
 imported at launch. This transfer does not depend on the laptop remaining on.
+
+`scripts/queue_grouped_a1_collection.py` (SHA256
+`180ac25d7dd9d40526c3dcb12bac972d83a8d86b3e87854b093c740fcb0d8870`)
+is running in A30 tmux `grouped-parent-a1-collection`. Its preflight confirmed
+the frozen A30 plan and the deployed verifier source. It waits for each A1
+export manifest, allows up to ten minutes for the transferred files to settle,
+then invokes the independent verifier and records a per-seed receipt. A failed
+integrity gate stops collection instead of marking a seed complete. At the last
+check, its `a1_collection_status.json` was `waiting_for_a1` seed 42; no A1
+export manifest had arrived. This closes the automatic H100-to-A30 collection
+loop without a laptop session.
