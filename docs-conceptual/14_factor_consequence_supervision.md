@@ -376,6 +376,19 @@ target rows as an explicit coverage denominator. This decision uses role and
 family metadata only; no new selection or confirmation validator outcomes were
 inspected. The eventual confirmation remains separate and sealed.
 
+For the grouped development comparison, pair A1 and equally supervised B0 on
+each source row and its identical candidate pool. The primary uncertainty unit
+is the canonical focus subject fixed by the partition, not a candidate, factor
+or row. Resample whole subject groups with replacement in 2,000 paired draws
+using seed 91427. Preserve the frozen event/ordinary role and use each group's
+first source-order row to assign a primary-family bootstrap stratum; keep any
+mixed-family subject intact. Report observed A1-minus-B0 differences and
+subject-bootstrap intervals separately for event, ordinary and all selection
+rows, with per-seed results and full-training seed spread alongside them.
+Missing informative contrasts or zero denominators remain explicit. These are
+development uncertainty summaries conditional on the trained seeds, not
+candidate-level significance tests or confirmation evidence.
+
 Possible outcomes remain informative. A1 may make consequence information easier
 to learn; it may require joint training before that information is useful; or an
 equally supervised shared model may match it. The program seeks evidence for a

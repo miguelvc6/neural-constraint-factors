@@ -1589,3 +1589,18 @@ manifest agree, it runs the independent role-stratified audit and writes a
 SHA256 completion receipt. If the profile fails or its tmux handle vanishes
 before completion, the audit watcher stops with a failure receipt. Neither
 watcher opens confirmation rows or trains a full consequence model.
+
+`scripts/compare_grouped_joint_replay.py` (SHA256
+`b0b5e8aff3b6dc794eb2fa179e2185f39856bab4f573996da873fc399bb14864`)
+implements the predeclared paired, subject-grouped grouped-development
+comparison. It verifies every common-device replay output hash and both row
+identities, joins only frozen selection subject/family/role metadata from the
+checksummed source Parquet, and computes A1-minus-B0 risk, regret, primary
+fixing, evidence-preserving fixing, fidelity and checkability differences.
+Bootstrap draws resample entire subjects within role and deterministic anchor-
+family strata, keeping mixed-family subjects together. The full expressible
+selection split has 6,402 event subjects and 7,104 ordinary subjects; 74
+ordinary subjects span more than one primary family. A two-row engineering
+replay smoke completed with one event and one ordinary subject, receipt SHA256
+`741bcf2cb4e784abc337c5519847a88fa4b1204e587c8a73053510372ed07ea5`.
+Its intervals are degenerate by construction and have no research meaning.
