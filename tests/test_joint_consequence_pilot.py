@@ -130,3 +130,14 @@ def test_train_constant_factor_dimension_cannot_amplify_live_gradient() -> None:
     features.sum().backward()
     assert factor.grad[0, 0].item() == 0.0
     assert factor.grad[0, 1].item() == 1.0
+
+
+def test_pressure_ablation_requires_enabled_a1_and_disables_its_messages() -> None:
+    model = SimpleNamespace(_pressure_enabled=True)
+    pilot.set_pressure_mode(model, "a1", "off")
+    assert model._pressure_enabled is False
+    import pytest
+    with pytest.raises(ValueError, match="pressure-enabled A1"):
+        pilot.set_pressure_mode(model, "a1", "off")
+    with pytest.raises(ValueError, match="pressure-enabled A1"):
+        pilot.set_pressure_mode(SimpleNamespace(_pressure_enabled=True), "b0", "off")

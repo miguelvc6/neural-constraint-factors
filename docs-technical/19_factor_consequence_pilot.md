@@ -2,6 +2,8 @@
 
 The research contract, supervision design and conditional advancement rules are
 in [validator-supervised edit consequences](../docs-conceptual/14_factor_consequence_supervision.md).
+The current research interpretation is in the
+[joint pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md).
 This first implementation trains new heads over frozen representations. It does
 not change the completed semantic pilots or their parent checkpoints.
 
@@ -169,6 +171,27 @@ consequence-only epoch followed by one joint epoch, on the two VMs. It remains
 warm-started and cannot confirm the architecture or repair the fixed-pool
 checkability limitation.
 
+The joint trainer's optional `--pressure-mode off` uses the same loaded A1
+parent and frozen consequence head, then disables only A1's explicit
+factor-to-role pressure messages during the new pilot. This is an adaptation
+diagnostic: the parent and head were originally trained with pressure enabled,
+so an off-mode accuracy gap alone conflates message removal with an initial
+representation shift. Compare its initial validation, gradient audit and
+two-epoch trajectory with the matched pressure-on run.
+The H100 20-training/20-validation-row pressure-off smoke completed with the
+frozen-BatchNorm and low-variance mask settings. Its initial and one-epoch
+macro-family NLL were 0.1352 and 0.1277; all three pressure-role gradient
+norms were zero, while the factor-executor gradient norm was 20.6. This verifies
+that the intended message path was disabled and the remaining factor pathway
+still trained. The earlier pressure-on 20-row smoke used a different first-epoch
+imitation schedule, so its learning curve is not a matched treatment comparison.
+After this gate, H100 launched the matched 100-train/32-validation-rows-per-family,
+two-epoch pressure-off arm in tmux session `joint-a1-pressureoff-100-v1` at
+`joint_v1/a1-pressureoff-100x32-seed91427-v1`. It uses the original A1 pilot
+arguments except for `--pressure-mode off` and the output path. Its frozen
+trainer source is `train_joint_consequence_pilot_v5.py`, SHA256
+`9f72ac0c03dc990a0a20539f03dee9f821039aefb768e2bdfe221ae473f193cc`.
+
 ## Matched 1,000-row joint pilot and result collection
 
 The larger development pilot launched on 29 September with the identical
@@ -254,8 +277,13 @@ checkability and consequence prediction.
 (A1/B0 before and after) on these 960 identities. It reports each model's
 change and the paired difference between those changes, with exploratory
 family-stratified source-row bootstrap intervals. It verifies both replay
-receipts and records their hashes before calculating the effect. The output
-is `joint_v1/training-effect-remainder-960-seed91427`.
+receipts and records their hashes before calculating the effect. The first
+analysis attempt stopped because the prior best replay was written before
+the explicit `checkpoint_mode` metadata field existed. The corrected
+analysis binds that legacy best-mode interpretation to the archived v3
+replay script's exact hash; its output is
+`joint_v1/training-effect-remainder-960-seed91427-v2`. The failed first
+attempt remains available for audit.
 
 `scripts/probe_expanded_candidate_support.py` is an exploratory follow-up on
 the 13 `conflictWith` failures with no safe action among eight candidates.

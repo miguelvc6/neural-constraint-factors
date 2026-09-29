@@ -289,6 +289,15 @@ def set_training_mode(model, head, batchnorm_mode: str) -> None:
         raise ValueError(batchnorm_mode)
 
 
+def set_pressure_mode(model, kind: str, mode: str) -> None:
+    if mode not in {"on", "off"}:
+        raise ValueError(f"Unknown pressure mode: {mode}")
+    if mode == "off":
+        if kind != "a1" or not getattr(model, "_pressure_enabled", False):
+            raise ValueError("Pressure-off ablation requires a pressure-enabled A1 parent")
+        model._pressure_enabled = False
+
+
 def imitation_weight_for_epoch(epoch: int, consequence_only_epochs: int,
                                joint_weight: float) -> float:
     return 0.0 if epoch <= consequence_only_epochs else joint_weight
@@ -402,6 +411,7 @@ def run(args) -> None:
         model = evaluation.load_trained_model_for_eval(
             run_directory=parent, model_cfg=model_cfg, device=device
         )
+        set_pressure_mode(model, args.model, args.pressure_mode)
         a1_config = ModelConfig.from_mapping(json.loads(
             (study / "parents/a1/config.json").read_text()
         )["model_config"])
@@ -428,7 +438,7 @@ def run(args) -> None:
             "optimizer": "AdamW separate backbone/head learning rates",
             "loss": "weighted three-class candidate/constraint CE; after consequence_only_epochs add imitation_weight * six-slot historical CE",
             "batchnorm_mode": args.batchnorm_mode,
-            "interpretation": "warm-started parents and heads; not a pressure mechanism or clean generalization claim",
+            "interpretation": "warm-started parents and heads; pressure-off arm changes the loaded A1 parent path and is not a clean full-training mechanism claim",
         }
         atomic_json(output / "config.json", config)
         optimizer = torch.optim.AdamW([
@@ -519,6 +529,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--study-root", required=True)
     p.add_argument("--output-dir", required=True)
     p.add_argument("--model", required=True, choices=("a1", "b0"))
+    p.add_argument("--pressure-mode", choices=("on", "off"), default="on")
     p.add_argument("--train-per-family", type=int, default=100)
     p.add_argument("--val-per-family", type=int, default=32)
     p.add_argument("--seed", type=int, default=91427)

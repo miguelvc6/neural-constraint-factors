@@ -130,11 +130,20 @@ def run(args) -> None:
         compare = load_module("joint_training_effect_compare", study / "compare_joint_consequence_pilot_v1.py")
         parent_provenance = verify_replay(parent)
         best_provenance = verify_replay(best)
+        best_mode = best_provenance.get("checkpoint_mode")
+        if best_mode is None:
+            # The v3 replay predated an explicit mode field and always loaded
+            # the joint best checkpoint. Bind that interpretation to its exact
+            # archived source, rather than silently defaulting for any replay.
+            source = study / "evaluate_joint_consequence_pilot_v3.py"
+            if best_provenance["source_sha256"] != sha256(source):
+                raise ValueError("Legacy best replay source hash is unrecognized")
+            best_mode = "best"
         if (parent_provenance["validation_selection"] != best_provenance["validation_selection"]
                 or parent_provenance["validation_scope"] != "remainder"
                 or best_provenance["validation_scope"] != "remainder"
                 or parent_provenance["checkpoint_mode"] != "parent"
-                or best_provenance["checkpoint_mode"] != "best"):
+                or best_mode != "best"):
             raise ValueError("Parent/best replay scopes or modes differ")
         paired = four_way_rows(compare, parent, best)
         if len(paired) != parent_provenance["rows_per_model"] or len(paired) != best_provenance["rows_per_model"]:
