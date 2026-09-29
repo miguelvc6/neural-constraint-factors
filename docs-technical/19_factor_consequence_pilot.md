@@ -2276,3 +2276,14 @@ among 1,000 training and 921 validation pilot rows, 88 graph inputs repeat,
 but no common candidate/factor key has conflicting labels. This validates
 the audit on a completed cache; the full seed-42 training and validation
 cache audit must wait for the 15,659-row validation cache to finish.
+
+`scripts/queue_grouped_cache_input_audit.py` (A30 runtime SHA256
+`18cdaf1704403c9d9055f38d6b87fb5918f0fd05b03e483468c99f1aca9fb0c9`)
+waits for the frozen A30 seed-42 runner's complete eight-job receipt before
+running that audit. It verifies the unchanged source and plan, checks both
+cache extraction contracts, and uses a symlink view of the separate train/val
+cache roots without copying their tensor chunks. The read-only preflight
+passed; detached tmux `grouped-full-seed42-cache-audit` and its Python
+process were verified live at 23:00 UTC, with status
+`waiting_for_runner`. Its eventual output and SHA256 will be recorded in
+`seed42/cache_collision_audit_queue_status_v1.json`.
