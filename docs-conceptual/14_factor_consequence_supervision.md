@@ -285,6 +285,23 @@ terms should have separately monitored gradients and losses so dense auxiliary
 labels cannot silently overwhelm repair learning. The initial scope is a small
 predeclared ablation, not an unrestricted search over loss weights.
 
+For the pressure-path mechanism control, pair A1 pressure-on and pressure-off
+from the same seeded initialization for every training seed. Hold the factorized
+graph, factor executors and auxiliary factor targets, action vocabulary,
+capacity, training rows, candidate identities and symbolic outcomes, optimizer,
+and checkpoint-selection rule fixed. Only the pressure residual pathway is
+switched off. Recompute model-dependent factor states, action features and
+normalizers for the off arm; copying pressure-on cached states would test a
+feature mismatch instead of the intended training intervention. Evaluate both
+arms on identical candidate pools and report proposal coverage separately.
+The currently frozen A1/B0 pool includes pressure-on A1 proposals, so a
+pressure-off comparison on that pool is conditional on its construction;
+replicate a promising effect on a proposal-independent fixed pool before
+claiming a general pressure-path benefit. A post-training pressure toggle is
+only a distribution-shift diagnostic. Pressure-off retains neural factors, so
+this control isolates their explicit messages rather than the entire factor
+architecture; the factor-binding control addresses a different mechanism.
+
 Semantic predictions can become an explicit interface for factor messages, but
 current violation probability alone is an inadequate gate: a satisfied secondary
 constraint must still resist a candidate that would violate it. Candidate

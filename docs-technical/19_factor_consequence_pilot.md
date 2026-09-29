@@ -1917,3 +1917,26 @@ when both are ready, and records the H100 import receipt. Its live status was
 `waiting_for_a30_gate` at 20:21 UTC. The full GPU seed queues remain staged;
 they will be launched only after the measured recipe and host assignment are
 fixed.
+
+## Grouped pressure-control initialization audit
+
+`scripts/audit_grouped_pressure_initialization.py` was staged under the H100
+isolated runtime with source SHA256
+`11e5c696ed7d9af601d256bb2863a0b0a98ad15182f0f2d12a7bbc9d140b15ca`.
+It reads the immutable prepared A1 configurations for seeds 42–44 and the
+verified B0 seed-42 checkpoint to determine the common 12,338-node input
+vocabulary. For each A1 seed, it constructs pressure-on and pressure-off
+models after resetting the same seed, changing only `pressure_enabled`, and
+compares all state tensors and parameter counts. It does not use a GPU or
+alter any running parent model.
+
+The H100 receipt at
+`.runtime/factor-consequence-20260928/grouped_pressure_initialization_audit_v1.json`
+has SHA256
+`71386e4d3ee5a7d4db27e2595de3ec019b9194d328d0e841113f4dd9511c00ae`.
+All three pairs had 98 identical initial state tensors and 32,601,625
+parameters per model. The receipt establishes a feasible paired-start control,
+not a trained pressure-off result. A later off-pressure training run must keep
+candidate identities and symbolic labels fixed while recomputing its own
+model-dependent features; the research interpretation limits are in the
+[supervision protocol](../docs-conceptual/14_factor_consequence_supervision.md).
