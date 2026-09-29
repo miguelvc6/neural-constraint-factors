@@ -1591,7 +1591,7 @@ before completion, the audit watcher stops with a failure receipt. Neither
 watcher opens confirmation rows or trains a full consequence model.
 
 `scripts/compare_grouped_joint_replay.py` (SHA256
-`b0b5e8aff3b6dc794eb2fa179e2185f39856bab4f573996da873fc399bb14864`)
+`d83d2165106ae2b8d0d3f14a1df2de7f3fb640d6aa68a68d71925f1f331e3344`)
 implements the predeclared paired, subject-grouped grouped-development
 comparison. It verifies every common-device replay output hash and both row
 identities, joins only frozen selection subject/family/role metadata from the
@@ -1600,7 +1600,22 @@ fixing, evidence-preserving fixing, fidelity and checkability differences.
 Bootstrap draws resample entire subjects within role and deterministic anchor-
 family strata, keeping mixed-family subjects together. The full expressible
 selection split has 6,402 event subjects and 7,104 ordinary subjects; 74
-ordinary subjects span more than one primary family. A two-row engineering
-replay smoke completed with one event and one ordinary subject, receipt SHA256
-`741bcf2cb4e784abc337c5519847a88fa4b1204e587c8a73053510372ed07ea5`.
+ordinary subjects span more than one primary family. The receipt binds ordered
+source keys and source-to-subject/role/family assignments for later cross-seed
+population equality. A two-row engineering replay smoke completed with one
+event and one ordinary subject, updated receipt SHA256
+`610159e3aaa07197dcdc9647fb95683f4678f81d78751dd73aebaf460e47d0a8`.
 Its intervals are degenerate by construction and have no research meaning.
+
+`scripts/summarize_grouped_joint_seeds.py` (SHA256
+`a34d4e487d1f6f85eb70a257e08f961a4918684ae01055f83d1ba550a0552068`)
+is staged on A30 for three independent paired parent seeds 42, 43 and 44. It
+requires each analysis to have a complete hashed common-device replay, clean
+matching-seed A1/B0 parent configs, identical source row and grouped-subject
+identities, the same comparison code and bootstrap protocol. It retains each
+seed's estimates and subject-bootstrap interval, reports the across-seed mean
+and range, and applies the predeclared two-percentage-point contrast and 5%
+relative regret development gate only when checkability and all three seed
+directions also qualify. It produces `inconclusive` when a denominator or
+informative contrast is missing or B0 regret is negligible. Synthetic receipt
+and gate tests pass; no real full-seed summary exists yet.

@@ -30,6 +30,10 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def digest_lines(lines: list[str]) -> str:
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
 def read_json(path: Path) -> dict:
     value = json.loads(path.read_text())
     if not isinstance(value, dict):
@@ -160,6 +164,10 @@ def metadata(source: Path, provenance: dict, pairs: dict) -> tuple[dict, dict]:
         if saved.get("status") != "complete":
             raise ValueError(f"Grouped {model} joint run no longer complete")
     return result, {"parquet_sha256": role_receipt["parquet_sha256"],
+                    "source_keys_sha256": digest_lines(sorted(result)),
+                    "subject_role_map_sha256": digest_lines([
+                        f"{key}|{result[key]['subject']}|{result[key]['role']}|{result[key]['family']}"
+                        for key in sorted(result)]),
                     "rows_by_role": counts, "subjects_by_role": {
                         role: sum(value == role for value in subject_roles.values())
                         for role in counts}}

@@ -388,6 +388,15 @@ rows, with per-seed results and full-training seed spread alongside them.
 Missing informative contrasts or zero denominators remain explicit. These are
 development uncertainty summaries conditional on the trained seeds, not
 candidate-level significance tests or confirmation evidence.
+Apply the earlier architecture-promise margins specifically to the grouped
+event development readout: at least a two-percentage-point mean known-contrast
+gain and a 5% relative reduction in mean candidate regret, with no worse
+checkability loss and the contrast/regret direction favorable in all three
+independent full-training seeds. If B0 regret is negligible or any required
+denominator is absent, call the gate inconclusive. Ordinary-selection results
+remain a separate distributional check. Passing this exploratory resource gate
+would justify the sealed confirmation analysis; it would not itself establish
+a paper claim.
 
 Possible outcomes remain informative. A1 may make consequence information easier
 to learn; it may require joint training before that information is useful; or an
