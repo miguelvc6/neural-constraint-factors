@@ -1277,6 +1277,54 @@ only permitted train and selection rows become Python objects, and no
 confirmation row contributes to the interner. A real permitted row smoke
 decoded the corrected source, interned its 24 factor instances,
 re-encoded its historical edit and passed primary-factor identity checks.
-The full H100 job runs in detached tmux `grouped-semantic-interner-v1`, writing
-`grouped_semantic_interner_v1`. Its completion receipt and train-prefix hash
-must be verified before materializing new graphs.
+The full H100 job completed in detached tmux `grouped-semantic-interner-v1`.
+Its summary SHA256 is
+`c053f901982edfda30e1afe45d16161e16785d428831cb3fb38a308d177f5cde`.
+The train prefix has 2,111,898 semantic IDs (interner SHA256
+`c9cfbaed0c553934558b972cbb11f8d0a8261dd512e2894f60c2ce745b9e05ad`);
+selection identity extension adds 126,283, producing 2,238,181 IDs
+(final interner SHA256
+`10f9e7d8b616302f4cae24470cda2ab7d70a251659d5962ec8014586c83dffee`).
+An independent load of both files verified that every training semantic ID
+and all 12,338 learned input feature IDs stay fixed across the extension.
+The final identity contract SHA256 is
+`25f77fceeea54cbbae1729dbacf027968853d0f120dcc7d0820305e77c27965b`.
+
+`scripts/materialize_grouped_training_rows.py` (SHA256
+`0c8411794731d716bea37e91ea67e3cd3ca2eec686f78212b045ee6504c0a0cd`)
+re-encodes only permitted train and checkpoint-selection rows using the fresh
+interner and output class set. It compares ordered factor IDs, primary index,
+symbolic parameter terms and copied corrected validator labels before writing
+rows. Expressible historical edits go to the imitation splits; unexpressible
+edits remain in separate verified splits for semantic analysis. It filters
+each mixed Arrow batch before converting rows to Python; Parquet row-group
+pages are necessarily decoded internally, but confirmation rows do not become
+Python objects or contribute to these artifacts. The H100 ten-row smoke
+completed with six training and four selection rows; its summary SHA256 is
+`32cb491e7ce6fff1a2b35eee5d7f2ffd161dcfae325f51290573b361cd4c7dd0`.
+The full H100 materialization completed in tmux `grouped-rows-full-v1` with
+summary SHA256
+`63549559d5be8f68b8c08fa173cf500ac3da01be8e3e43572411f1157160e7de`.
+It covers exactly 294,208 permitted training rows and 16,874 checkpoint-
+selection rows. The new class vocabulary makes 20,323 training rows and 1,215
+selection rows unexpressible as historical target actions. They remain in
+`df_train_verified` and `df_val_verified` with their unchanged validator labels;
+the imitation splits have 273,885 train and 15,659 validation rows. No
+confirmation row was materialized.
+
+`scripts/build_grouped_graph_shards.py` (SHA256
+`80529fd41208f3d62093fd617029618a90f6f8880f9b1abad87df08980ad86c4`)
+uses the audited graph constructor on explicitly named permitted splits.
+The H100 smoke built passive and factorized train/selection graphs from those
+ten rows, with graph-generation summary SHA256
+`3d2cadee12d6742676c99fb9277f9bc6c21fae3e86823975ca1b70c236072fe9`.
+The smoke graphs also passed all four training-loader provenance checks, and
+the streaming graph loader yielded exactly six train and four validation
+graphs in each representation. The full H100 train/selection graph job is
+running in tmux `grouped-graphs-full-v1` with 568 planned shards. It builds
+both passive and factorized views under
+`data/processed/grouped_conflictwith_type_20260929_minocc100`. The immutable
+interim generation was transferred to A30 through the restricted
+repository-only rsync channel in tmux `grouped-input-transfer-v1`. Independent
+SHA256 comparison of all 13 regular files, the registry symlink target and its
+resolved content matched H100 exactly. Model retraining remains outstanding.
