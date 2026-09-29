@@ -222,6 +222,24 @@ rows and estimates paired family-stratified intervals. The H100 tmux run is
 `joint-pressure-remainder960-v1`, writing to
 `joint_v1/pressure-remainder-replay-960-seed91427-v1`. Its frozen source hash
 is `e23248779d61839f72f227e7e6709f893c1d18f82e0001f9871eeae78a89ad1c`.
+The replay completed. Its 320-row sanity check reproduced every registered
+candidate choice in both arms, with macro-family NLL differences below
+`1.2e-9`. On the 960 complementary rows, pressure-on repaired 795/960 and
+pressure-off 791/960; the paired on-minus-off repair interval was about
+[-0.10,+1.04] percentage points. Checkability losses were 219 versus 221
+out of 40,285 opportunities, with an interval spanning zero. Pressure-off
+had lower consequence NLL (0.09816 versus 0.10044), while pressure-on had
+higher exact-semantic-action rate (0.4875 versus 0.4708; paired interval
+[0.0083,0.0260]). The H100 export completed through restricted rsync and
+A30 verified the eight-file bundle at
+`joint_v1/collection-pressure-remainder-replay-960-seed91427-v1.json`.
+Joining the saved replay rows to the fixed-pool diagnostic for the 34
+`conflictWith` rows with a checkability-safe repair available, pressure-on
+selected a safe repair in 32 and pressure-off in 30. Neither arm could select
+a safe repair from the 62 `conflictWith` pools without one; both repaired 49
+of those 62 while incurring 203 and 206 lost-checkability events respectively.
+This support-stratified breakdown is exploratory and should not be promoted
+to a mechanism or generalization claim.
 
 ## Matched 1,000-row joint pilot and result collection
 
@@ -386,3 +404,77 @@ the numbers with a replacement causing neither checkability loss nor secondary
 regression were 2/13/13/13. Encoded-slot equality and validator outcomes do
 not establish the factual truth of the new object, and the current paper
 metric was not changed by this diagnostic.
+
+The complete registered eight-action `oneOf` validation-pool audit used
+`scripts/audit_oneof_cache_support.py` on A30 as
+`oneof_registered_val_support_v1`; the source SHA256 was
+`818e01b3852526eb93e605a89c2941ef89c383a82f3ad2e6d23f8bb8bf21b622`.
+Its cache receipts and row/status hashes verify a complete run over all 128
+`oneOf` validation identities. All 128 pools have a raw symbolic primary fix,
+none has a base-preserving primary fix, 42 have a same-encoded-subject/predicate
+focus replacement, and 20 have a replacement without checkability loss or
+secondary regression. It does not establish factual correctness or clean-test
+performance. The first train-split audit remains as failed
+`oneof_registered_train_support_v1`: at source row
+`constraint-corrections-oneOf.tsv.gz.full.train.tsv.gz:3474`, two distinct
+pure deletions satisfy the primary validator, contradicting the script's
+single-focus assumption. The revised audit matches replacements against any
+fixing deletion. Its source SHA256 is
+`2fd4ee29217528bfea5c174a5bb830aa425dee9b00b3771329f1182a11bab7ac`.
+The A30 train run `oneof_registered_train_support_v2` completed over all 1,000
+`oneOf` training rows: all have a raw primary fix, none has a base-preserving
+fix, 317 have an encoded focus replacement, and 162 have one without measured
+checkability loss or secondary regression. Three rows have multiple fixing
+deletions, and none lacks a fixing deletion. The output status binds the
+summary and rows by SHA256. The H100 same-definition validation recheck
+`oneof_registered_val_support_v2` also completed: its counts match the A30
+v1 validation audit exactly (128/0/42/20), with no multiple fixing deletions.
+The A30 validation v2 replication completed at
+`oneof_registered_val_support_v2-a30`. Its summary and row
+SHA256 values exactly match the H100 validation v2 output. Joining the
+registered pool support to the A30 common-device 960-row joint replay found
+that both A1 and B0 selected zero primary fixes in the 96 complementary
+`oneOf` rows under the original risk policy. Each selected action preserved
+the base. Of those 96 rows, 32 offered an encoded focus replacement and 17
+offered one without checkability loss or secondary regression. The join is a
+post-hoc diagnosis of inspected validation data, not an architecture effect.
+
+The next read-only policy diagnostic is frozen as
+`scripts/audit_oneof_replacement_policy.py`, source SHA256
+`d7dc2d9d12243844ae1ccc75fe4d603020373cf084e3da5468c0778880524ac7`.
+It uses only six-slot action geometry and the exact base-preservation flag to
+identify a paired replacement at selection time, with the same primary and
+secondary weights and no proposal prior. The symbolic oracle uses post-edit
+labels only to measure the attainable ceiling; it is not a deployable selector.
+It reads the validated A30 v2 support audit and the existing common-device
+960-row A1/B0 replay, and writes to
+`oneof_replacement_policy_oracle_v1` on A30. This diagnostic does not alter
+EPPF or claim that the replacement object is factually correct.
+It completed with status-bound summary and row hashes. Of 128 validation
+`oneOf` rows, 68 offer a structural paired replacement, 42 offer one that
+actually fixes the primary validator, and 20 offer one without measured
+checkability loss or secondary regression. The symbolic oracle selected zero
+fixes under the original utility and 42 under the replacement utility. On the
+96 checkpoint-selection-complement rows, the respective oracle counts were
+zero and 32, with 17 replacement fixes free of those collateral effects.
+The common-device learned-checkpoint replay is frozen as
+`scripts/evaluate_oneof_replacement_policy.py` (SHA256
+`2dc2011a0cb77bd0f0395592c6522fcfc30a00481dc09fac27e5a10d775478c7`).
+It completed on A30 from tmux `oneof-replacement-policy-replay-v1`, writing
+`joint_v1/oneof-replacement-policy-replay-v1`. The run reused the same trained
+A1/B0 checkpoints, existing candidate pools and action-only policy, and
+verified that every old candidate choice reproduced the registered
+common-device replays. Its status binds the provenance, A1/B0 metrics, row
+records, and comparison by SHA256. On all 128 `oneOf` validation rows, A1
+and B0 each selected 42 primary fixes under the replacement policy versus
+zero under the original policy. Each selected all 20 available structural
+fixes without checkability loss or secondary regression. On the 96-row
+checkpoint-selection complement, each selected 32 fixes and all 17 such
+collateral-free fixes; both retained EPPF zero because none preserves the
+original base triple. Their primary-fix outcomes agreed on every row, but
+their chosen candidate indices agreed on only 83/128 rows (63/96 in the
+complement). A1 selected structural replacements more often overall (61
+versus B0's 53) and on the complement (44 versus 38), including nonfixing
+actions, so that count is not a factor-specific repair gain. The development
+readout saturates the supported primary fixes for both arms and remains
+insufficient for an architecture claim.
