@@ -45,6 +45,11 @@ The support problem is concentrated: none of the 96 `oneOf` graphs has a
 `conflictWith` graphs have a checkability-safe, base-preserving repair. A1
 repaired 81/96 `conflictWith`
 graphs versus B0's 35/96, while losing more checkability on that family.
+Within the 34 `conflictWith` graphs where the original pool did contain a
+checkability-safe repair, A1 selected one in 32 cases and B0 in 17. This is
+an exploratory, oracle-support stratum identified after inspecting validation;
+it motivates a predeclared feasible-conflict test rather than a paper claim
+from this subset.
 The `oneOf` limitation is partly a metric mismatch rather than just a narrow
 pool. For 20 identity-hash-selected `oneOf` validation graphs, every pool had
 a symbolic primary fix, but none preserved the original invalid base triple.
@@ -67,7 +72,13 @@ and harmful-action support before fitting, then test consequence learning,
 within-graph ranking and verified-action distillation against the strongest
 equally supervised B0. Training may use validator labels to mine examples;
 evaluation proposals must not use those labels. A pressure-path ablation can
-test adaptation from the existing A1 checkpoint, but a message-specific claim
-requires training pressure-on and pressure-off arms from a common permitted
-initialization with the other factor inputs held fixed. Stage 2 still requires
-fresh grouped partitions and independent full-training seeds.
+test adaptation from the existing A1 checkpoint. In the matched two-epoch
+warm-start pilot, pressure-on and pressure-off A1 both repaired 83.75% of the
+320 checkpoint-selection graphs; their paired repair interval spans either
+direction. Pressure-off had slightly lower consequence NLL, while pressure-on
+had slightly better known-outcome contrast accuracy. This does not support a
+repair benefit from the explicit pressure messages under that adaptation
+schedule. A message-specific claim requires training pressure-on and
+pressure-off arms from a common permitted initialization with the other factor
+inputs held fixed. Stage 2 still requires fresh grouped partitions and
+independent full-training seeds.

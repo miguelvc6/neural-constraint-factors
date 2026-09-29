@@ -191,6 +191,37 @@ two-epoch pressure-off arm in tmux session `joint-a1-pressureoff-100-v1` at
 arguments except for `--pressure-mode off` and the output path. Its frozen
 trainer source is `train_joint_consequence_pilot_v5.py`, SHA256
 `9f72ac0c03dc990a0a20539f03dee9f821039aefb768e2bdfe221ae473f193cc`.
+The full pressure-off run completed and selected epoch 2 by macro-family
+consequence NLL, as did the original pressure-on arm. The H100-native,
+checksum-verified paired analysis is
+`joint_v1/pressure-comparison-100x32-seed91427-v1`. It checks common parent,
+head, cached data, graph receipts, selected identities and all optimization
+arguments other than the pressure switch. On 320 selected validation rows,
+both arms repaired 268/320 (83.75%); the paired pressure-on minus off repair
+interval was [-1.56,+1.56] percentage points. Pressure-on had 78/14,381
+checkability losses versus pressure-off's 82/14,381, with a paired interval
+spanning zero. Known-outcome contrast was 0.9456 on versus 0.9431 off;
+pressure-off had slightly lower macro-family NLL (0.08074 versus 0.08153).
+The outcome is an adaptation diagnostic from a pressure-on parent, not an
+architecture mechanism result.
+The completed pressure-off run was exported from H100 through the restricted
+VM-to-VM rsync channel with a nine-file hash bundle. A30 verified the bundle,
+the imported checkpoint, and the matching parent, head, cache, identities and
+optimization settings; its receipt is
+`joint_v1/collection-a1-pressureoff-100x32-seed91427-v1.json`. The H100-native
+pressure comparison was likewise transferred with a separate two-file bundle
+and verified on A30 at
+`joint_v1/collection-pressure-comparison-100x32-seed91427-v1.json`.
+
+`scripts/replay_a1_pressure_pilot.py` replays both best A1 checkpoints on the
+same H100 device, explicitly restoring the pressure switch after loading each
+checkpoint because that Python attribute is absent from the state dict. It
+first checks that the 320 checkpoint-selection row choices reproduce their
+registered best-run outputs, then evaluates the 960 complementary validation
+rows and estimates paired family-stratified intervals. The H100 tmux run is
+`joint-pressure-remainder960-v1`, writing to
+`joint_v1/pressure-remainder-replay-960-seed91427-v1`. Its frozen source hash
+is `e23248779d61839f72f227e7e6709f893c1d18f82e0001f9871eeae78a89ad1c`.
 
 ## Matched 1,000-row joint pilot and result collection
 
