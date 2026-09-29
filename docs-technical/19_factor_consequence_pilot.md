@@ -1502,3 +1502,21 @@ integrity gate stops collection instead of marking a seed complete. At the last
 check, its `a1_collection_status.json` was `waiting_for_a1` seed 42; no A1
 export manifest had arrived. This closes the automatic H100-to-A30 collection
 loop without a laptop session.
+
+`scripts/queue_grouped_consequence_profile.py` (SHA256
+`04575400fa5247dfdf0787a145a547a06cafba631109b4402fc9225a95eade5a`)
+is running in A30 tmux `grouped-consequence-profile`, with status, log and exit
+under `grouped_parent_plan_v1/grouped_profile.*`. Its deployed copy passed a
+source/plan preflight and reported `waiting_for_b0_gpu` at launch on 29
+September 17:38 UTC. It waits until the B0 three-seed queue is complete so A30
+is free, and until the A1 seed-42 transfer has an independently verified A30
+receipt. It rechecks both parent checkpoint hashes and the grouped identity
+before extraction. The only enabled work is a 100-row-per-family training
+candidate-cache profile for paired seed-42 parents, the declared training
+support gate, then a 100-row-per-family checkpoint-selection cache if that gate
+passes. The train and selection sample seeds are respectively 20260928 and
+91427; batch size is eight, validator workers four, and A30 uses CUDA bf16.
+The profile reads only grouped `train` and `val`, not confirmation. Its results
+are an operational/support screen, not the full three-seed experiment. A gate
+failure or parent/transfer mismatch is recorded as `failed` and halts the
+queue without starting the larger cache or model fits.
