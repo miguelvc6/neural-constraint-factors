@@ -303,6 +303,21 @@ The frozen full-data parents in Stage 0 are not valid initializations for an
 unseen-combination or historical-label-efficiency claim; train fresh models and
 fit vocabularies/proposals only on permitted data.
 
+For this confirmation, choose the interaction from **training-only** structural
+and candidate-support audits, then freeze its exact graph-wiring predicate before
+building partitions or comparing models. Use the corrected original-training
+population as the source of a new reserved cohort; the original validation
+sample and the 10,000 training rows already used for development are not clean
+confirmation rows. Keep every row with the same encoded focus triple together
+as a minimum grouping rule, and audit stronger duplicate links before freezing
+the split. A row with the selected scoped interaction must be absent from model
+training wherever that interaction occurs among its local factors. Draw the
+confirmation cohort only from previously uninspected source groups, fit
+checkpoint-selection data separately, and defer its outcome evaluation until
+the model, candidate generator, metrics and analysis are fixed. Rebuild the
+training vocabulary and model inputs from the permitted cohort rather than
+filtering graphs while reusing full-data-fitted parents or output classes.
+
 The selected factor model and strongest equally supervised control require at
 least three independent complete-training seeds, common-device evaluation, and
 sample-size planning based on development event rates. Preserve test data for a
