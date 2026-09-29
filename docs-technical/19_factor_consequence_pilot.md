@@ -842,3 +842,12 @@ within-graph safe-action ranking and safe selection on supported graphs.
 A self-comparison using all 288 aligned A1 rows and 100 resamples returned
 exactly zero differences and zero-width intervals for all three metrics.
 No ablation effect is asserted before the three heads and replay complete.
+`scripts/coordinate_factor_state_ablation_paired.py` (SHA256
+`5509e29c0bdbd3b9d4977ff9d7bb8125515bc07268918d1c61ad2af310f74ba1`)
+is running detached on A30 as `alignment-paired-v1`. It waits for a
+checksum-valid common-device replay, then launches the paired 5,000-draw
+bootstrap. It records completion or failure in
+`alignment_ablation_v1/paired_coordinator_status.json`; its upstream receipt
+and checksum checks passed focused tests. Thus training, H100 artifact
+transfer, common-device replay and paired analysis can finish without the
+laptop connection.
