@@ -1390,3 +1390,15 @@ queue with a failure receipt instead of advancing. Its per-host status file
 is `queue_a1_status.json` or `queue_b0_status.json` in the parent-plan directory.
 These queues keep the six historical parent runs moving without a laptop SSH
 session; they do not yet create candidate consequences or evaluate confirmation.
+
+`scripts/export_grouped_parent_results.py` (SHA256
+`1bbade09dd1af1c5bd4656bd6a195b91e3e0d920c591862fb332474fa0f0ce5f`)
+runs in H100 tmux `grouped-parent-a1-export`. After each A1 seed appears in
+the verified queue receipt, it checks the training completion receipt,
+hashes the entire run directory and log, and copies the checkpoint, last and
+recovery states, histories, config, log, exit code and export manifest into
+the corresponding A30 isolated worktree path via repository-restricted rsync.
+The export status is explicitly `sent_unverified` until A30 independently
+rehashes the destination. The B0 runs already live on A30. This watcher is
+currently waiting for A1 seed 42; the GPUs are executing the first epoch of
+both full seed-42 runs.
