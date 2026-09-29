@@ -1881,3 +1881,17 @@ passed on both VMs with a provisional allocation of seed 42 to A30 and seeds
 43–44 to H100. Both reported that local GPU training and the recipe are still
 pending. The allocation will be fixed after the A30 pilot measures A1 fit and
 the cache/storage projection; no full queue has started.
+
+`scripts/collect_grouped_full_seeds.py` (SHA256
+`92d14261852cb6dd32e7a0f05f8b5f31f856acfeba4a782964a61ad36dd8404a`)
+is staged on A30 with a source-identical `queue_grouped_full_seeds.py` helper.
+Its read-only preflight passed for the provisional 42-local/43–44-H100
+allocation. Once launched with the frozen recipe, it waits for A30's local
+runner receipt and H100's manifest-last bundles, verifies each H100 import
+against local parents and the same recipe SHA256, then runs the portable
+three-seed subject-paired summary on A30. The summary reports event,
+ordinary and aggregate development results and the predeclared event
+resource gate. Both a pass and a fail are retained as results; the collector
+does not open the sealed confirmation cohort. It has a lock and explicit
+resume contract. It is staged, not running, because no recipe or full seed
+exists yet.
