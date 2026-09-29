@@ -1243,3 +1243,40 @@ feature IDs are not reused. A synthetic row-counting test passed, and the
 detached H100 tmux run `grouped-feature-fit-v1` is writing
 `grouped_feature_vocabulary_v1`. This stage does not yet fit the output
 classes or rebuild graphs.
+
+The initial feature/output runs produced valid train-only results, but their
+Python scan materialized mixed Parquet batches before selecting permitted
+rows. The corrected v2 sources filter each Arrow batch **before** Python row
+materialization: `fit_grouped_input_features.py` SHA256
+`11c46bbf2247d58b311b74c4b57d45c5cacc9ce5c097167d4d7d1e19e1debf8f`
+and `fit_grouped_output_vocabulary.py` SHA256
+`d3d724240f5d946d245156919ea7e810a01186e01e32b828ed57981012282246`.
+Both detached H100 v2 jobs completed. Their summary SHA256s are respectively
+`2d06ca40906806d8c8bc5c381989fe059923162e4d063ec676e9a885fc6232dc`
+and `91687e91968af4cec477bad0691dfabb3749e0f8dcf0d6c0086f66c400aac9e5`.
+The v1 and v2 fitted *artifacts* have identical SHA256s: the feature seed
+encoder `c63c812b964ceec341a3136777fc6e589860a9fa186597b388d7540da58ed472`,
+feature term list `4bac4b312ad88ce4c67dfa769e04622cd3b7285032f9217873584778df53b071`,
+and output vocabulary
+`75efe3d156fcff01ebab935ba0fbbf00a253c55534dfd693bf3a8a06cefc374c`.
+Only v2 is an input to subsequent stages. The feature table has 12,338
+embedding IDs, including 3,603 frequent factor-node terms; 2,063,281
+distinct semantic IDs occurred in permitted training graph inputs. The output
+vocabulary has 754 entity and 218 predicate classes. Of 1,765,248 historical
+slots in permitted training rows, 20,454 have no class under the fresh
+train-only fixed-feature policy; later supervised imitation must mask or
+exclude those rows rather than map an absent target to `NONE` or neural UNK.
+
+`scripts/build_grouped_semantic_interner.py` (SHA256
+`f8b614f734ac885b46fc6e9c3dd37c2f66f4d142e51f8e1b6ed20f05cca6c759`)
+uses those frozen v2 artifacts. It appends lossless semantic bookkeeping IDs
+for permitted training rows, saves that train-prefix interner, then appends
+only checkpoint-selection terms without changing learned node-feature or
+output-class IDs. Arrow necessarily decodes mixed Parquet row-group pages;
+only permitted train and selection rows become Python objects, and no
+confirmation row contributes to the interner. A real permitted row smoke
+decoded the corrected source, interned its 24 factor instances,
+re-encoded its historical edit and passed primary-factor identity checks.
+The full H100 job runs in detached tmux `grouped-semantic-interner-v1`, writing
+`grouped_semantic_interner_v1`. Its completion receipt and train-prefix hash
+must be verified before materializing new graphs.

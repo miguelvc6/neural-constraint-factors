@@ -53,6 +53,7 @@ def update_counts(counter: Counter[int], factor_counter: Counter[int], row: dict
 
 def run(args: argparse.Namespace) -> None:
     import numpy as np
+    import pyarrow as pa
     import pyarrow.parquet as pq
 
     repository = Path(args.repository_root).resolve()
@@ -112,12 +113,14 @@ def run(args: argparse.Namespace) -> None:
             "updated_at": datetime.now(timezone.utc).isoformat(),
         })
         for batch in file.iter_batches(batch_size=1024, columns=list(INPUT_COLUMNS)):
-            values = batch.to_pylist()
-            for item in values:
-                if selected[row]:
+            end = row + len(batch)
+            mask = selected[row:end]
+            if np.any(mask):
+                permitted = pa.Table.from_batches([batch]).filter(pa.array(mask))
+                for item in permitted.to_pylist():
                     update_counts(counter, factor_counter, item)
-                row += 1
-            if row % 100000 < len(values):
+            row = end
+            if row % 100000 < len(batch):
                 write_json(output / "status.json", {
                     "status": "counting_train_only", "source_rows_scanned": row,
                     "train_rows": len(train_indices),
@@ -157,8 +160,10 @@ def run(args: argparse.Namespace) -> None:
             "stage": "grouped_train_only_graph_input_feature_fit",
             "interpretation_limit": (
                 "The old full-data interner was used only to decode semantic IDs. "
-                "Feature inclusion uses distinct presence within each permitted training row; "
-                "no held-out graph input, candidate, validator outcome or historical target was read. "
+                "Feature inclusion uses distinct presence within each permitted training row. "
+                "Only permitted rows were materialized in Python from mixed Parquet batches; "
+                "no held-out graph input contributed to the fit, and no candidate, validator "
+                "outcome or historical target column was requested. "
                 "This is a seed feature table; training semantic interning and output-class fitting remain."
             ),
             "source_sha256": sha256(Path(__file__).resolve()),
