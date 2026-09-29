@@ -1021,12 +1021,23 @@ fixed eight-action pool has a base-preserving primary fix that preserves or
 harms the *same* previously satisfied secondary factor. Candidate outcomes
 do not determine group membership. The audit reads no validation or test rows
 or outcomes, and its output explicitly remains a sample-support estimate,
-not a predefined final holdout. A one-graph join and scope-extraction smoke
-passed on A30. The full audit launched there in detached tmux
+not a predefined final holdout. A one-graph join and scope-extraction smoke,
+plus a synthetic shared-versus-disjoint-scope and same-factor-contrast check,
+passed on A30. The full audit ran there in detached tmux
 `training-scoped-interactions-v1`, writing the immutable
 `training_scoped_factor_interactions_v1` directory and a separate log under
-the study root; the completion status and summary checksum will be recorded
-after it finishes.
+the study root. It completed on all 10,000 rows after verifying the 826 graph
+shards containing sampled rows. The independently recomputed summary SHA256
+is `f353410fb1904dc62105baf85542820acd11c5dfc9b3bdc56f7b43bcf77998b4`.
+All 522,119 factor instances had at least one predicate-scope edge, and every
+primary factor touched the focus predicate. Some different-family pair shared
+a local predicate in 9,818 graphs and the focus predicate in 9,247.
+`conflictWith|type` had 8,587 any-scope, 4,727 focus-scope and 1,142
+primary-focus graphs. Of the latter, 36 had primary-fixing actions that both
+preserved and harmed the same previously satisfied secondary factor in the
+eight-action pool. The analogous `conflictWith|itemRequiresStatement` counts
+were 6,982, 2,601, 987 and 11. These are balanced-sample resource counts;
+the linked conceptual document explains their research implication.
 
 In parallel, `scripts/index_training_scoped_interactions.py` (SHA256
 `89b80f8111c2c7b920a7f142fd1cbbe2b915fa2e6d73cca65bd129367d3df03a`)

@@ -570,3 +570,24 @@ The most frequent primary-fix secondary regressions in this sample are
 training-pool construction, but do not by themselves define a clean grouped
 holdout or prove a model has learned the hard distinction. The proxy does not
 certify factual truth or all unknown-outcome behavior.
+
+An exact training-only graph-wiring audit sharpens the grouped-holdout and
+candidate-support problem. Of the same 10,000 sampled training graphs, 9,818
+contain some pair of different factor families sharing a local predicate
+occurrence; 9,247 have a pair sharing the focus predicate. The
+`conflictWith|type` pair shares a local predicate in 8,587 graphs and the
+focus predicate in 4,727. In 1,142 graphs one of these two families is primary
+and both touch the focus predicate. Yet only **36** of those graphs have two
+base-preserving primary-fixing actions in the fixed eight-action pool such
+that one preserves and another worsens the *same* previously satisfied
+secondary factor. The analogous count for
+`conflictWith|itemRequiresStatement` is **11** among 987 primary-focus-overlap
+graphs. These are training-sample resource counts, not validation effects or
+exact full-safety labels. They show that simply holding out a frequent family
+pair would discard much of training, while the most relevant consequence
+contrast remains too thin in the current pool. The planned grouped test should
+fix a precise scoped interaction after the full training-population structural
+index completes, and the shared training candidate grammar needs enough
+safe-versus-harmful primary-fix contrasts before a large model campaign is
+justified. The [execution record](../docs-technical/19_factor_consequence_pilot.md)
+binds this audit to source and graph checksums.
