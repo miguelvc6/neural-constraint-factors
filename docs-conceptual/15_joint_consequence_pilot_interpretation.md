@@ -397,6 +397,17 @@ the registered scores. These alternatives are diagnostics, not coefficients
 to tune on inspected validation; report all directions, including any that
 favor B0.
 
+One further fixed-pool diagnostic isolates the harder decision within the
+original eight actions. On each of the 96 inspected graphs, compare the
+registered bottleneck scores of fully safe actions against (a) unsafe actions
+that still preserve the focus statement and (b) unsafe actions that preserve
+the focus statement **and** fix the primary constraint but lose checkability
+or regress a secondary constraint. Average pair accuracy by graph, reporting
+the number of informative graphs for each contrast. These categories use
+validator outcomes only for analysis, never for scoring or candidate
+membership. If support is small or the A1 advantage vanishes on (b), avoid
+claiming that the factor pathway specifically recognizes collateral harm.
+
 The sensitivity replay reproduced the bottleneck scores exactly. A1 exceeded
 B0 on graph-level safe-option AUROC in all three seeds for **each** of the four
 fixed scores. Within-graph safe-action ranking favored A1 in every seed under
@@ -406,3 +417,18 @@ Thus the development signal is not created solely by the bottleneck rule, but
 it is also not exclusive to an explicit collateral-factor aggregation. The
 mechanistic attribution must rest on matched feature/pathway interventions,
 not on choosing the most favorable score.
+
+The hard-pair audit leaves the collateral-specific claim unproven. Against
+unsafe base-preserving actions, A1's mean safe-action pair accuracy was
+**0.887, 0.845, 0.900** across seeds versus B0's **0.695, 0.706, 0.831**,
+on all 28 informative graphs. Yet only **three** graphs in the eight-action
+pool contain both a fully safe action and an unsafe *primary-fixing*
+base-preserving action; their A1-minus-B0 directions were −0.125, 0 and
++0.208. The existing cap-80 expansion raises that hard contrast count only
+to **four** graphs. Thus the observed factor advantage concerns safe-option
+recognition and ranking within the bounded pool; there is insufficient
+evidence that it specifically distinguishes collateral damage among
+alternative primary fixes. A future mechanism test needs a label-blind
+challenge pool rich in both safe and collateral-harming primary repairs,
+with the same candidates for A1 and B0 and a factual-validity audit for
+proposed additions.

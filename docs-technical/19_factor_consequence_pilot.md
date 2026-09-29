@@ -799,3 +799,22 @@ scores. Within-graph pair accuracy was positive in all seeds under
 bottleneck, primary-only and original-risk; geometric mean was positive in
 seeds 42 and 43, negative by 0.108 in seed 44. This is a sensitivity
 diagnostic on inspected validation, not a score-selection exercise.
+
+`scripts/analyze_conflictwith_hard_safe_pairs.py` (SHA256
+`34c108b21ee6574b8f1e68744a3cc53da2230eb2a6593fb8d0e8792207a3f773`)
+joins the registered bottleneck scores to the same checksum-verified
+validation cache and reports two diagnostic contrasts without using labels
+for scores: fully safe versus unsafe base-preserving actions, and fully safe
+versus unsafe base-preserving **primary fixes**. Its candidate-category test
+passed. The A30 output `conflictwith_hard_safe_pairs96_v1` completed with
+verified summary SHA256
+`22e9ceff6d2d977bd2838643c50ec15bf35b168b5bafa63586737aadf0a6d6c6`
+and rows SHA256
+`ba39300bd585721c9c67a450b7cc67b74ef9f5394a4e10d512f5511ad11e7ba5`.
+The first contrast has 28 informative graphs and A1-minus-B0 mean per-graph
+pair accuracy +0.192/+0.139/+0.069 across seeds 42–44. The second has only
+three informative graphs and differences −0.125/0/+0.208. The frozen cap-80
+support rows contain only four graphs with both a fully safe and an unsafe
+base-preserving primary fix (versus three at eight actions); extending this
+generic candidate pool does not materially improve support for the narrower
+collateral-harm discrimination test.
