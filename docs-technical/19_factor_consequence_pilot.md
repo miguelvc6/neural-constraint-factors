@@ -1007,3 +1007,23 @@ fixes, the most frequent secondary-regression graph pairs were
 `conflictWith|type` (160) and `conflictWith|itemRequiresStatement` (85).
 These are training-pool resource counts, not model outcomes; they use the
 script's explicitly narrower observed-collateral proxy.
+
+`scripts/audit_training_scoped_factor_interactions.py` (SHA256
+`ca918a363b24e3070929bd5c1cc011adca519e8e143984335c94bbe7728e956c`)
+is the next training-only grouped-holdout resource audit. It joins the 10,000
+checksum-verified sampled training rows to their exact factorized graph shards
+by split index, source key, ordered factor IDs and primary index. It counts
+family pairs whose factors share an actual graph-local predicate occurrence,
+including the focus predicate, rather than treating family co-occurrence or
+shared constrained-property IDs as scope overlap. For focus-scoped
+primary/secondary pairs, it separately counts training graphs in which the
+fixed eight-action pool has a base-preserving primary fix that preserves or
+harms the *same* previously satisfied secondary factor. Candidate outcomes
+do not determine group membership. The audit reads no validation or test rows
+or outcomes, and its output explicitly remains a sample-support estimate,
+not a predefined final holdout. A one-graph join and scope-extraction smoke
+passed on A30. The full audit launched there in detached tmux
+`training-scoped-interactions-v1`, writing the immutable
+`training_scoped_factor_interactions_v1` directory and a separate log under
+the study root; the completion status and summary checksum will be recorded
+after it finishes.
