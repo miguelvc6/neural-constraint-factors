@@ -287,7 +287,7 @@ def recode(args: argparse.Namespace) -> None:
         repository, off_cfg, args.split, source_split["per_family"], source_split["seed"])
     sampled = [{key: value for key, value in row.items() if key != "gold_edit_slots"}
                for row in sampled]
-    if (sample_receipt != source_split["samples"] or
+    if (sample_receipt != source_split["samples"]["a1"] or
             cache_builder.digest_json(sampled) != source_split["row_identities_sha256"] or
             len(graphs) != source_summary["rows"]):
         raise ValueError("Pressure-off graph sample differs from source cache")

@@ -2044,8 +2044,8 @@ the v2 queue was launched.
 ### Fixed-candidate pressure-off feature extraction
 
 `scripts/recode_grouped_pressure_off_cache.py` (SHA256
-`10c68b3c539178688367968dd06330eb0bb1d78eef01f74631cb99deaa698d0f`)
-is staged in H100's isolated runtime. It verifies the completed source cache,
+`4e83b00c10081e7b3ae9a3be61b3f5685c96346b3a51c16b12b1e786c8a80da6`)
+is staged in both isolated runtimes. It verifies the completed source cache,
 the independently trained pressure-off parent receipt, and the original
 pressure-on parent hash, then reloads the identical A1 graph rows. It replaces
 only A1 factor states, graph embedding, input-embedding factor metadata,
@@ -2061,10 +2061,10 @@ candidate-pool provenance records that the original pool includes pressure-on
 A1 proposals, so the resulting comparison remains conditional on that pool.
 Two H100 unit checks passed for fixed-field change detection and rejection of
 a tampered source chunk; a real grouped two-row cache passed source-contract and
-fixed-field hashing checks. GPU feature extraction awaits completed off parents
-and the primary full caches. It has not produced off-pressure cache results or
-been added to the GPU queue yet; storage and source-cache placement must be
-checked after the primary campaign measures its full artifacts.
+fixed-field hashing checks. A separate smoke on the grouped cache's graph
+selection verified the A1 sample receipt and row identity digest. GPU feature
+extraction awaits completed off parents and the primary full caches. It has
+not produced off-pressure cache results.
 
 The off-parent joint trainer is staged on H100 as
 `train_joint_consequence_pressure_off_parent_v1.py` (SHA256
@@ -2075,3 +2075,41 @@ parent's loaded pressure state. The earlier post-training toggle diagnostic
 still works. Its focused H100 mode check passed. The primary campaign's frozen
 trainer copy and source hash remain unchanged. The off joint trainer has not
 started; it needs derived caches and a matching off-arm head first.
+
+`scripts/transfer_grouped_pressure_off_parent.py` (SHA256
+`931d48d0e59665fd0805740bab44718b6d62dc2ad4807ca5b79ecb84a5a1fad4`)
+uses the existing restricted H100-to-A30 rsync route to send the verified
+seed-42 off-parent artifacts, training log, exit code, plan, audit, and queue
+receipt. It sends a file-hash manifest last. A30 independently verifies that
+manifest and the training receipt before publishing an import receipt. Both
+host preflights and a local tampered-checkpoint rejection test passed. Detached
+tmux sessions `grouped-pressure-off-export` on H100 and
+`grouped-pressure-off-import` on A30 were verified live at 21:34 UTC, in
+`waiting_for_off_parent_queue` and `waiting_for_manifest` states respectively.
+
+`scripts/evaluate_grouped_pressure_off_a1.py` (SHA256
+`d681f449339f7721d99691236cb4d5598ab2ad07281ef5373f3a378ce0cd1915`)
+replays the off-arm A1 joint checkpoint over the complete grouped selection
+cache. `scripts/compare_grouped_pressure_control.py` (SHA256
+`5a635f0ba851f748844e8637f0fd7a6d546569eb130d2dfb6077f78a2fb74e67`)
+verifies the original pressure-on replay and new off replay, parent training
+settings, source identities, selection rules, and source cache manifest. It
+uses the existing subject-paired bootstrap helper for event, ordinary, and
+aggregate contrasts. The two new tools are staged on both VMs; H100 imports
+against the frozen staged paired helpers passed. A local mismatch test rejects
+an off parent with a changed hidden width.
+
+`scripts/queue_grouped_pressure_off_consequence.py` (SHA256
+`b376c304baa95f478a3b626237197c151858ddaf303c1c36cabf717c20b2ff32`)
+is live as `grouped-pressure-off-consequence-a30` and
+`grouped-pressure-off-consequence-h100` in detached tmux. Both source/hash
+preflights passed, and their 21:44 UTC status receipts were
+`waiting_for_prerequisites`. After the frozen primary release and independent
+off parents are verified, A30 runs off seed 42 and H100 runs off seeds 43–44.
+For each seed, the durable runner will recode train and validation features
+without validator calls, fit an off-arm head, train the matched joint model,
+replay all 15,659 selection rows, and save the subject-paired on/off analysis.
+The same frozen primary recipe fixes the head and joint schedules and 40 GiB
+free-space floor. One local test checked the seed-43 fixed-pool job and matched
+optimization arguments. No off consequence seed has begun; H100-to-A30 result
+consolidation remains to be prepared.
