@@ -769,3 +769,16 @@ inference, require unchanged candidate labels, and compare safe-option AUROC,
 within-graph ranking and safe selection to the original aligned A1 and B0
 readouts on one CPU device. H100-owned seed artifacts must first be transferred
 to A30 and verified; no result is asserted before that replay completes.
+
+`scripts/coordinate_factor_state_ablation.py` (SHA256
+`77796b23ad699d96c1b3a1fd8e81b0758d92a06b6ffde5b49cefe5b1fcfc32ac`)
+is running as detached H100 `alignment-export-v1` and A30
+`alignment-evaluate-v1` tmux sessions. The H100 side waits for complete,
+checksum-valid seed-43 and seed-44 outputs, transfers each through the
+pre-existing repository-restricted rsync channel, and publishes each status
+file last. The A30 side waits for all three complete outputs and verifies their
+receipts before running the staged common-device replay. Both coordinators
+write explicit completion/failure statuses under `alignment_ablation_v1` and
+have a four-hour timeout. One focused checksum-completion test passed. At the
+first progress check, all three training heads had completed epoch 1 and were
+still running; no outcome or model comparison is yet available.
