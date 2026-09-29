@@ -45,19 +45,29 @@ def atomic_json(path: Path, value) -> None:
     temp.replace(path)
 
 
-def selected_failure_keys(rows_path: Path) -> list[str]:
+def selected_keys(rows_path: Path, *, selection: str, limit: int, seed: int) -> list[str]:
     keys = []
     with rows_path.open() as stream:
         for line in stream:
             item = json.loads(line)
-            a1, b0 = item["a1"], item["b0"]
-            if (a1["primary_fix"] and a1["lost_checkable"] > 0
-                    and not (b0["primary_fix"] and b0["lost_checkable"] > 0)
-                    and item["pool"]["checkability_safe_repair_count"] == 0):
+            if selection == "a1-only-bad-repair":
+                a1, b0 = item["a1"], item["b0"]
+                chosen = (a1["primary_fix"] and a1["lost_checkable"] > 0
+                          and not (b0["primary_fix"] and b0["lost_checkable"] > 0)
+                          and item["pool"]["checkability_safe_repair_count"] == 0)
+            elif selection == "oneof-sha":
+                chosen = item["identity"]["constraint_type"] == "oneOf"
+            else:
+                raise ValueError(f"Unknown selection: {selection}")
+            if chosen:
                 keys.append(str(item["identity"]["source_key"]))
     if len(set(keys)) != len(keys) or not keys:
-        raise ValueError("Failure identity list is empty or duplicated")
-    return sorted(keys)
+        raise ValueError("Selected identity list is empty or duplicated")
+    if selection == "oneof-sha":
+        keys.sort(key=lambda key: (hashlib.sha256(f"{seed}:oneof:{key}".encode()).hexdigest(), key))
+    else:
+        keys.sort()
+    return keys[:limit] if limit else keys
 
 
 def candidate_sources(context, heuristics, logits_a, logits_b):
@@ -160,13 +170,12 @@ def run(args) -> None:
         from modules.inference_policy import InferencePolicy
         from modules.repair_eval import evaluate_paper_metric_instance
 
-        input_dir = study / "pool_expansion_inputs"
+        input_dir = study / args.input_dir
         input_status = json.loads((input_dir / "status.json").read_text())
         if input_status.get("status") != "complete" or sha256(input_dir / "rows.jsonl") != input_status["rows_sha256"]:
             raise ValueError("Fixed-pool diagnostic input failed checksum verification")
-        keys = selected_failure_keys(input_dir / "rows.jsonl")
-        if args.limit:
-            keys = keys[:args.limit]
+        keys = selected_keys(input_dir / "rows.jsonl", selection=args.selection,
+                             limit=args.limit, seed=args.seed)
         cache = probe.Cache(train_directory=study / "cache_train_v2",
                             val_directory=study / "cache_val_v2")
         rows = {str(row["identity"]["source_key"]): row for row in cache.rows("val")
@@ -276,9 +285,11 @@ def run(args) -> None:
                                                   "updated_at": datetime.now(timezone.utc).isoformat()})
         summary = {
             "stage": "exploratory_label_blind_candidate_expansion_support",
-            "interpretation_limit": "Identities were selected from inspected validation failures. Added candidate proposals are label-blind, but observed support is diagnostic only; no model was trained on this pool.",
+            "interpretation_limit": "The validation pool was previously inspected. Added candidate proposals are label-blind, but observed support is diagnostic only; no model was trained on this pool.",
             "source_sha256": sha256(Path(__file__).resolve()),
             "input_rows_sha256": sha256(input_dir / "rows.jsonl"),
+            "selection": {"mode": args.selection, "limit": args.limit, "seed": args.seed,
+                          "source_keys_sha256": hashlib.sha256("\n".join(keys).encode()).hexdigest()},
             "cache_provenance": cache.provenance,
             "model_parent_checkpoint_sha256": {
                 kind: sha256(study / "parents" / kind / "checkpoint.pth") for kind in models
@@ -315,6 +326,10 @@ if __name__ == "__main__":
     parser.add_argument("--study-root", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--cap", type=int, default=32)
+    parser.add_argument("--input-dir", default="pool_expansion_inputs")
+    parser.add_argument("--selection", choices=("a1-only-bad-repair", "oneof-sha"),
+                        default="a1-only-bad-repair")
+    parser.add_argument("--seed", type=int, default=91427)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--cpu-threads", type=int, default=4)

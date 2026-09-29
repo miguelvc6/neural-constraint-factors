@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 
@@ -28,3 +29,23 @@ def test_expansion_keeps_original_order_and_deduplicates() -> None:
         original, deterministic, a1, b0, cap=11, reverse=True
     )
     assert reversed_pool[8:] == [tuple([8] * 6), tuple([10] * 6), tuple([9] * 6)]
+
+
+def test_oneof_selection_is_independent_of_row_order_and_model_results(tmp_path: Path) -> None:
+    rows = [
+        {"identity": {"constraint_type": family, "source_key": key}, "a1": {"primary_fix": value}}
+        for family, key, value in (
+            ("oneOf", "case-c", False), ("type", "case-x", True),
+            ("oneOf", "case-a", True), ("oneOf", "case-b", False),
+        )
+    ]
+    first = tmp_path / "first.jsonl"
+    second = tmp_path / "second.jsonl"
+    first.write_text("\n".join(json.dumps(row) for row in rows) + "\n")
+    for row in rows:
+        row["a1"]["primary_fix"] = not row["a1"]["primary_fix"]
+    second.write_text("\n".join(json.dumps(row) for row in reversed(rows)) + "\n")
+    a = expanded.selected_keys(first, selection="oneof-sha", limit=2, seed=91427)
+    b = expanded.selected_keys(second, selection="oneof-sha", limit=2, seed=91427)
+    assert a == b
+    assert len(a) == 2 and set(a) <= {"case-a", "case-b", "case-c"}

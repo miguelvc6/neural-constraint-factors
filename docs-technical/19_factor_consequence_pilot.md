@@ -302,3 +302,35 @@ this exploratory H100 probe uses fp32 and one graph at a time. Its
 recomputed top-eight proposal list can differ numerically; that equality is
 reported, not required. The original eight candidates remain the exact
 registered prefix regardless of this difference.
+H100 completed `expanded_pool_13_cap80_v2`, transferred it to A30, and A30
+verified the five-file hash bundle. A safe repair appeared by candidate 32
+in just one of the 13 selected `conflictWith` failures, with no additional
+safe repairs through 80 candidates. That one action regressed a secondary
+constraint, so none of the 13 had a fully safe repair under this expansion.
+
+A30 also ran the unchanged fixed-pool diagnostic on the 960 complementary
+validation identities, producing
+`joint_v1/pool-diagnostic-remainder-960-seed91427-v1` with a completed
+status and row/summary hashes. The eight-action pool held a checkability-safe
+primary repair in 787/960 rows and a fully safe primary repair in 774/960.
+Among 36 A1-only repair-with-checkability-loss rows, only three offered a
+checkability-safe alternative in that pool. Of the other 33, 32 were
+`conflictWith` and one was `type`. This remains inspected validation data,
+not a fresh-test estimate of support.
+The per-family pool ceiling is especially restrictive for `oneOf`: none of
+its 96 rows has any primary repair among the eight candidates. For
+`conflictWith`, 88/96 have a primary repair but only 34/96 have one that
+preserves checkability. The existing eight-action pool supports a fully safe
+repair in 774/960 rows overall. These counts make candidate coverage a
+required readout before interpreting a new ranking or distillation loss.
+
+The expanded-pool probe now accepts an explicit diagnostic input directory
+and a `oneof-sha` selection mode. It ranks `oneOf` source identities by a
+seeded SHA256 key without consulting model results or validator labels, then
+preserves each registered eight-action prefix while expanding to a fixed cap.
+A30 launched a 20-identity, cap-80 check as
+`oneof_pool_sha20_cap80_v1` in tmux session `oneof-pool-sha20-cap80-v1`.
+The frozen probe source is `probe_expanded_candidate_support_v2.py`, SHA256
+`151e0e3dddf8bccc6f576d0249b6b0151b32d3f4745c03ed142f18c3d93b5c6a`.
+Its input is the completed 960-row fixed-pool diagnostic; no `oneOf` outcome
+was used to select the 20 identities. This remains inspected validation data.

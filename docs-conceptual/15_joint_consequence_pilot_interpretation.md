@@ -37,9 +37,16 @@ repair-with-checkability-loss cases in the 320 checkpoint-selection graphs,
 13 `conflictWith` cases offered no action among the original eight that both
 repaired the primary constraint and preserved checkability. Adding up to 80
 label-blind proposals to those *selected failures* exposed a safe repair in
-only one case. This diagnostic cannot estimate general-population support,
-but it shows why reweighting a ranking loss over the current pool cannot cure
-most of these observed losses.
+only one case, and even that action regressed a secondary constraint. In the
+960 complementary validation graphs, 36 A1-only bad-repair rows included just
+three with any checkability-safe repair in the original eight-action pool.
+The support problem is concentrated: none of the 96 `oneOf` graphs has a
+primary repair among eight candidates, and only 34 of 96 `conflictWith` graphs
+have a checkability-safe primary repair. A1 repaired 81/96 `conflictWith`
+graphs versus B0's 35/96, while losing more checkability on that family.
+These diagnostics cannot estimate fresh-test support, but they show why
+reweighting a ranking loss over the current pool cannot cure most of these
+observed losses.
 
 The next Stage 1 intervention should first measure and improve the availability
 of useful actions with a shared, label-blind proposal generator on a declared
