@@ -486,9 +486,10 @@ The next matched development control asks whether this loss is specifically
 about the *binding* between a factor and its state, rather than simply removing
 within-family state variation. Before viewing its result, fix a deterministic
 source-key-and-family rotation of factor states within each graph. Every family
-with at least two factors receives a nonzero cyclic shift, so no factor keeps
-its own state position; singleton families remain unchanged. Apply the same label-blind
-transformation in head training and validation. Unlike family means, this
+with at least two factors receives a nonzero cyclic shift, so no state remains
+in its original factor position; singleton families remain unchanged. Apply
+the same label-blind transformation in head training and validation. Unlike
+family means, this
 retains the exact multiset of states in every graph and should preserve the
 training normalizer apart from floating-point summation order. Retain the
 same three seeds, parent representations, candidate pools, head size, loss,
@@ -501,3 +502,12 @@ gain of at least .10 and a safe-selection-rate gain of at least .20, both
 positive in all three seeds, would justify advancing this binding hypothesis
 to fresh-data testing. These are exploratory resource gates on the already
 inspected development set, not confirmatory significance thresholds.
+
+A training-only support audit cautions against defining the eventual grouped
+holdout by family names alone. In the verified 10,000-graph training sample,
+`conflictWith` and `type` occur together in 9,053 graphs, and 689 graphs contain
+all ten factor families. Excluding every graph with a common pair would remove
+much of the training data and muddle the comparison. The holdout needs a
+specified local scope interaction and an exact overlap audit; shared
+constrained-property IDs are only a preliminary proxy. The execution record
+contains the audit counts and provenance.
