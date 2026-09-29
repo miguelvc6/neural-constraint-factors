@@ -2112,4 +2112,30 @@ replay all 15,659 selection rows, and save the subject-paired on/off analysis.
 The same frozen primary recipe fixes the head and joint schedules and 40 GiB
 free-space floor. One local test checked the seed-43 fixed-pool job and matched
 optimization arguments. No off consequence seed has begun; H100-to-A30 result
-consolidation remains to be prepared.
+consolidation is described below.
+
+`scripts/transfer_grouped_pressure_off_results.py` (SHA256
+`564afed8ae42c05549a04a4fff21ccbe54d8c7ba1f748c90e4f71f153caa7f4d`)
+will send completed H100 off-parent runs for seeds 43–44, their full non-cache
+head/joint/replay results, comparison files, logs, plans and runner ledgers to
+A30. It leaves the bulk fixed-candidate caches on H100 and sends a file-hash
+manifest last over the restricted rsync route. A30 independently verifies the
+manifest, parent receipts, runner ledgers and comparison results before
+publishing its import receipt. Both host preflights and a local rejection test
+for an incomplete result file passed. Detached tmux
+`grouped-pressure-off-results-export` and
+`grouped-pressure-off-results-import` were verified live at 21:49 UTC in
+`waiting_for_off_results` and `waiting_for_manifest` states.
+
+`scripts/summarize_grouped_pressure_control.py` (SHA256
+`4d799a1c3d0efc888a474b1b43407e9c8c7136f9951c3aae8898d279c384a3ec`)
+waits on A30's local seed and the verified H100 import. It checks each
+15,659-row paired comparison, matching subject/role identities across seeds,
+the event and ordinary cohort sizes, per-seed hashes and source receipts.
+For each metric it reports the three individual on-minus-off estimates and
+subject-paired intervals, the arithmetic mean and range of seed deltas, and
+how many seeds favor pressure-on in the metric's declared direction. It does
+not open confirmation data or manufacture a significance claim from three
+seeds. The local summary test and live A30 preflight passed. Detached tmux
+`grouped-pressure-three-seed-summary` was verified live at 21:52 UTC in
+`waiting_for_prerequisites` state. No result summary exists yet.
