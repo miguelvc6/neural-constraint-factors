@@ -1105,3 +1105,14 @@ frozen repairability probe; a synthetic label test passed. Its detached H100
 tmux run is `training-scoped-feasibility-v1`, writing
 `training_scoped_feasibility_v1`. This is a training-only feasibility audit;
 it cannot itself establish an A1 advantage.
+
+`scripts/coordinate_training_structural_export.py` (SHA256
+`3daa7b1973d28b279a252572370c0917e5aa3853eecf0c051ca4ed3eb3487245`)
+waits for the index, all six closure cases, coordinator, and feasibility audit
+to have checksum-valid completion receipts. It rechecks the bitmap and case
+hashes, writes a SHA256 manifest of the source, outputs, and logs, and uses
+the existing repository-restricted H100-to-A30 rsync channel. The manifest is
+transferred last. Its detached H100 tmux session is
+`training-structural-export-v1`; the A30 destination is
+`incoming_h100_training_structural_v1` in the study directory. The A30
+manifest still requires independent verification after transfer.
