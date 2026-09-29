@@ -1835,3 +1835,13 @@ starts. A non-finite curve, missing factor gradient, corrupt artifact, or
 unacceptable small-pilot training stability prevents freezing the full recipe.
 The script's preflight currently reports `waiting` because the B0 parent
 queue, A1 seed-42 collection, profile, audit, and pilot have not all finished.
+The A30 tmux session `grouped-full-readiness` now runs
+`scripts/queue_grouped_full_readiness.py` from a source-frozen runtime copy
+(SHA256 `550135bd1195e7212d11222780d3384a0327c92421fbc5e6f1ba35c93bba2eb0`).
+It checks that the pilot's tmux session is alive while waiting, invokes the
+auditor when the pilot completes, and records either `ready_for_recipe`,
+`needs_training_stability_review`, or a concrete failure in
+`grouped_full_readiness_queue_status_v1.json`. Its preflight passed and its
+live status was `waiting_for_pilot` at 19:52 UTC. This watcher audits and
+reports; the measured full recipe still needs to be fixed before the full
+seed plans are generated and launched.
