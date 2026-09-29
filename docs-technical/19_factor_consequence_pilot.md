@@ -139,6 +139,19 @@ comparison. It retains original source, cache, graph-shard, checkpoint and
 head hashes, selected row hashes, gradients, curves, validation rows and
 checkpoint receipts in an output directory that must not preexist.
 
+For the fresh grouped cohort, this trainer now accepts explicit
+`--source-root`, `--train-cache-directory`, `--val-cache-directory`,
+`--head-directory`, `--a1-parent-directory` and `--b0-parent-directory` paths;
+omitting them keeps the earlier pilot layout. The new source SHA256 is
+`a8af7378fa63b0c1922005f353a53b2096c30a903a4e1d6bffc79ac22337d694`.
+Before any update, it verifies that *both* supplied parent checkpoints and
+configs match the train and selection cache manifests, and that the selected
+head has a complete receipt bound to those cache chunks. The output records
+all artifact roots. This adaptation has passed syntax and argument-path checks
+locally, but requires a remote GPU integration smoke against the completed
+grouped parent, cache and head artifacts before a substantive run. It has not
+yet been deployed to either VM.
+
 Two 20-train/20-validation-row engineering smokes ran one update epoch with
 BatchNorm in training mode. Both completed and had nonzero gradient through
 their encoders. The A1 first factor-executor gradient norm was about 2,994,

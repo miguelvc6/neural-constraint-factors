@@ -3,7 +3,8 @@
 
 This development run deliberately reuses the frozen-screen parents and heads.
 It tests gradient flow and short-run feasibility, not a clean architecture claim.
-Only original train/validation cache rows and their matching graph shards are read.
+Only the supplied train/selection cache rows and their matching graph shards
+are read. Artifact roots can be supplied explicitly for a fresh grouped cohort.
 """
 from __future__ import annotations
 
@@ -54,6 +55,10 @@ def load_module(name: str, path: Path):
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def artifact_directory(study: Path, explicit: str | None, default: str) -> Path:
+    return (Path(explicit) if explicit else study / default).resolve()
 
 
 def select_rows(cache, split: str, per_family: int, seed: int):
@@ -333,12 +338,17 @@ def evaluate(model, head, kind, rows, graphs_a1, graphs_b0, statistics, device,
     return aggregated, records
 
 
-def load_head(probe, kind: str, study: Path, cache, device):
-    head_dir = study / "results_v2" / f"{kind}-seed42"
+def load_head(probe, kind: str, study: Path, cache, device, *, head_directory: Path | None = None):
+    head_dir = head_directory or study / "results_v2" / f"{kind}-seed42"
     config_path = head_dir / "config.json"
     checkpoint_path = head_dir / "best.pt"
     statistics_path = head_dir / "training_statistics.pt"
     config = json.loads(config_path.read_text())
+    status = json.loads((head_dir / "status.json").read_text())
+    if (config.get("model") != kind or status.get("status") != "complete" or
+            status.get("best_checkpoint_sha256") != sha256(checkpoint_path) or
+            status.get("summary_sha256") != sha256(head_dir / "summary.json")):
+        raise ValueError("Consequence head identity or completion receipt differs")
     for key in ("train_root_manifest_sha256", "train_manifest_sha256",
                 "val_root_manifest_sha256", "val_manifest_sha256"):
         if config["cache_provenance"][key] != cache.provenance[key]:
@@ -353,6 +363,8 @@ def load_head(probe, kind: str, study: Path, cache, device):
         config["parameter_budget"], config["dropout"],
     ).to(device)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    if checkpoint.get("config") != config:
+        raise ValueError("Consequence head checkpoint/config provenance differs")
     head.load_state_dict(checkpoint["model"])
     return head, statistics, {"head_config_sha256": sha256(config_path),
                               "head_checkpoint_sha256": sha256(checkpoint_path),
@@ -369,7 +381,17 @@ def run(args) -> None:
                                           "started_at": datetime.now(timezone.utc).isoformat()})
     try:
         study = Path(args.study_root).resolve()
-        source = study / "source"
+        source = artifact_directory(study, args.source_root, "source")
+        train_cache = artifact_directory(study, args.train_cache_directory, "cache_train_v2")
+        val_cache = artifact_directory(study, args.val_cache_directory, "cache_val_v2")
+        parent_dirs = {
+            "a1": artifact_directory(study, args.a1_parent_directory, "parents/a1"),
+            "b0": artifact_directory(study, args.b0_parent_directory, "parents/b0"),
+        }
+        head_dir = artifact_directory(study, args.head_directory,
+                                      f"results_v2/{args.model}-seed42")
+        if not (source / "src/09_eval.py").is_file():
+            raise FileNotFoundError(f"Source checkout is missing evaluation code: {source}")
         sys.path.insert(0, str(source / "src"))
         sys.path.insert(0, str(source / "scripts"))
         os.chdir(source)
@@ -391,11 +413,20 @@ def run(args) -> None:
         policy.prepare_environment()
         device = torch.device(args.device)
         policy.configure(device)
-        cache = probe.Cache(train_directory=study / "cache_train_v2",
-                            val_directory=study / "cache_val_v2")
+        cache = probe.Cache(train_directory=train_cache, val_directory=val_cache)
+        cache_manifests = [json.loads((directory / "manifest.json").read_text())
+                           for directory in (train_cache, val_cache)]
+        for name, directory in parent_dirs.items():
+            actual = {"checkpoint_sha256": sha256(directory / "checkpoint.pth"),
+                      "config_sha256": sha256(directory / "config.json")}
+            for manifest in cache_manifests:
+                if manifest["parents"][name] != actual:
+                    raise ValueError(f"{name.upper()} parent differs from consequence cache")
         train_rows, train_selection = select_rows(cache, "train", args.train_per_family, args.seed)
         val_rows, val_selection = select_rows(cache, "val", args.val_per_family, args.seed)
-        head, statistics, head_receipt = load_head(probe, args.model, study, cache, device)
+        head, statistics, head_receipt = load_head(
+            probe, args.model, study, cache, device, head_directory=head_dir
+        )
         statistics = dict(statistics)
         if args.mask_std_at_or_below < 0:
             raise ValueError("mask_std_at_or_below must be nonnegative")
@@ -404,7 +435,7 @@ def run(args) -> None:
             name: int((value["std"] <= args.mask_std_at_or_below).sum())
             for name, value in statistics["normalizers"].items()
         } if args.mask_std_at_or_below > 0 else {}
-        parent = study / "parents" / args.model
+        parent = parent_dirs[args.model]
         parent_config = parent / "config.json"
         parent_checkpoint = parent / "checkpoint.pth"
         model_cfg = ModelConfig.from_mapping(json.loads(parent_config.read_text())["model_config"])
@@ -413,7 +444,7 @@ def run(args) -> None:
         )
         set_pressure_mode(model, args.model, args.pressure_mode)
         a1_config = ModelConfig.from_mapping(json.loads(
-            (study / "parents/a1/config.json").read_text()
+            (parent_dirs["a1"] / "config.json").read_text()
         )["model_config"])
         a1_train, a1_train_receipt = load_selected_graphs(source, a1_config, "train", train_rows)
         a1_val, a1_val_receipt = load_selected_graphs(source, a1_config, "val", val_rows)
@@ -426,7 +457,11 @@ def run(args) -> None:
         config = {
             "stage": "warm_start_joint_consequence_development_pilot",
             "args": vars(args), "source_sha256": sha256(Path(__file__).resolve()),
-            "source_commit": json.loads((study / "cache_train_v2/manifest.json").read_text())["extract_source_commit"],
+            "source_commit": cache_manifests[0]["extract_source_commit"],
+            "artifact_roots": {"source": str(source), "train_cache": str(train_cache),
+                               "val_cache": str(val_cache), "head": str(head_dir),
+                               "a1_parent": str(parent_dirs["a1"]),
+                               "b0_parent": str(parent_dirs["b0"])},
             "cache_provenance": cache.provenance,
             "parent_config_sha256": sha256(parent_config),
             "parent_checkpoint_sha256": sha256(parent_checkpoint),
@@ -527,6 +562,12 @@ def run(args) -> None:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--study-root", required=True)
+    p.add_argument("--source-root", help="Source checkout; default: STUDY_ROOT/source")
+    p.add_argument("--train-cache-directory", help="Training cache; default: STUDY_ROOT/cache_train_v2")
+    p.add_argument("--val-cache-directory", help="Selection cache; default: STUDY_ROOT/cache_val_v2")
+    p.add_argument("--head-directory", help="Completed head; default: STUDY_ROOT/results_v2/MODEL-seed42")
+    p.add_argument("--a1-parent-directory", help="A1 run; default: STUDY_ROOT/parents/a1")
+    p.add_argument("--b0-parent-directory", help="B0 run; default: STUDY_ROOT/parents/b0")
     p.add_argument("--output-dir", required=True)
     p.add_argument("--model", required=True, choices=("a1", "b0"))
     p.add_argument("--pressure-mode", choices=("on", "off"), default="on")
