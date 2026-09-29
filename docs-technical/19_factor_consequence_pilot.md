@@ -1865,3 +1865,19 @@ epochs with best epoch 3. This is checkpoint-selection variation between
 development seeds, not a transfer or runtime failure. B0 seed 44 and A1 seed
 42 were still live, so no full-seed plan could yet pass its complete parent
 and pilot gate.
+
+`scripts/queue_grouped_full_seeds.py` (SHA256
+`cf312700ed013f30ecfadf2f3d946bdbbaea5b0d16b9d9743ac3cdfb4cf90d41`)
+is staged on both hosts, but not launched. It waits for the local parent GPU
+queue to finish and for the seed-matched remote parent receipt to arrive,
+requiring the transfer watcher to remain live while a receipt is missing. For
+each seed it verifies the frozen recipe and parents, writes or checks an
+unchanged plan, runs the durable eight-job consequence pipeline, and checks
+the completed ledger. On H100 it then sends the non-cache result bundle to
+A30; A30 still verifies that bundle before including it in the comparison.
+The per-host queue has a lock and an explicit resume mode, so a resumed queue
+cannot silently change its recipe or seed assignment. Read-only preflights
+passed on both VMs with a provisional allocation of seed 42 to A30 and seeds
+43–44 to H100. Both reported that local GPU training and the recipe are still
+pending. The allocation will be fixed after the A30 pilot measures A1 fit and
+the cache/storage projection; no full queue has started.
