@@ -318,9 +318,9 @@ checkability-safe alternative in that pool. Of the other 33, 32 were
 `conflictWith` and one was `type`. This remains inspected validation data,
 not a fresh-test estimate of support.
 The per-family pool ceiling is especially restrictive for `oneOf`: none of
-its 96 rows has any primary repair among the eight candidates. For
-`conflictWith`, 88/96 have a primary repair but only 34/96 have one that
-preserves checkability. The existing eight-action pool supports a fully safe
+its 96 rows has a *base-preserving* primary repair among the eight candidates.
+For `conflictWith`, 88/96 have a base-preserving primary repair but only 34/96
+have one that also preserves checkability. The existing eight-action pool supports a fully safe
 repair in 774/960 rows overall. These counts make candidate coverage a
 required readout before interpreting a new ranking or distillation loss.
 
@@ -334,3 +334,24 @@ The frozen probe source is `probe_expanded_candidate_support_v2.py`, SHA256
 `151e0e3dddf8bccc6f576d0249b6b0151b32d3f4745c03ed142f18c3d93b5c6a`.
 Its input is the completed 960-row fixed-pool diagnostic; no `oneOf` outcome
 was used to select the 20 identities. This remains inspected validation data.
+The completed probe found no base-preserving repair at budgets 8, 16, 32 or
+80. All 20 rows did have some action at each budget that made the primary
+`oneOf` constraint satisfied, but every such action removed the base triple.
+The candidate counts at cap 80 ranged from 58 to 80. This distinguishes a
+raw validator fix from an admissible repair under the paper's base-preservation
+rule; additional ranking of these actions cannot resolve that conflict.
+`scripts/analyze_oneof_replacement_support.py` binds the completed expansion
+by hashes and checks an encoded focus-replacement rule: the candidate deletes
+the registered focus triple, adds the same encoded subject and predicate with
+a different object, and the symbolic validator marks the primary constraint
+satisfied. It reports checkability and secondary regression separately.
+The first audit attempt assumed focus deletion was always candidate index one;
+the frozen failure remains in `oneof_replacement_audit_sha20_cap80_v1`.
+The corrected audit, source SHA256
+`0f2128351255c5f56f105a4f17d0c231b70d58276fbb3550e6764a48dab5917a`,
+completed in `oneof_replacement_audit_sha20_cap80_v2`. At budgets 8/16/32/80,
+the numbers of rows with any encoded focus replacement were 6/20/20/20;
+the numbers with a replacement causing neither checkability loss nor secondary
+regression were 2/13/13/13. Encoded-slot equality and validator outcomes do
+not establish the factual truth of the new object, and the current paper
+metric was not changed by this diagnostic.

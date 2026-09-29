@@ -41,16 +41,28 @@ only one case, and even that action regressed a secondary constraint. In the
 960 complementary validation graphs, 36 A1-only bad-repair rows included just
 three with any checkability-safe repair in the original eight-action pool.
 The support problem is concentrated: none of the 96 `oneOf` graphs has a
-primary repair among eight candidates, and only 34 of 96 `conflictWith` graphs
-have a checkability-safe primary repair. A1 repaired 81/96 `conflictWith`
+*base-preserving* primary repair among eight candidates, and only 34 of 96
+`conflictWith` graphs have a checkability-safe, base-preserving repair. A1
+repaired 81/96 `conflictWith`
 graphs versus B0's 35/96, while losing more checkability on that family.
-These diagnostics cannot estimate fresh-test support, but they show why
+The `oneOf` limitation is partly a metric mismatch rather than just a narrow
+pool. For 20 identity-hash-selected `oneOf` validation graphs, every pool had
+a symbolic primary fix, but none preserved the original invalid base triple.
+At budget 16, 13/20 had a paired edit that deleted the focus statement and
+added a different object for the same encoded subject and predicate, with no
+measured checkability loss or secondary regression. The present
+base-preserving repair measure still counts all of them as failures. These
+diagnostics cannot establish factual correctness of the new objects or
+fresh-test support, but they show why
 reweighting a ranking loss over the current pool cannot cure most of these
 observed losses.
 
-The next Stage 1 intervention should first measure and improve the availability
-of useful actions with a shared, label-blind proposal generator on a declared
-development population. Apply it identically to A1 and B0, record safe-repair
+Before another repair-learning comparison, define and register a
+replacement-aware `oneOf` readout that distinguishes a paired correction from
+deletion-only; retain the original base-preserving measure alongside it. For
+`conflictWith`, the next Stage 1 intervention should measure and improve the
+availability of useful actions with a shared, label-blind proposal generator
+on a declared development population. Apply it identically to A1 and B0, record safe-repair
 and harmful-action support before fitting, then test consequence learning,
 within-graph ranking and verified-action distillation against the strongest
 equally supervised B0. Training may use validator labels to mine examples;
