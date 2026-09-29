@@ -326,6 +326,43 @@ test inspection prevents that interpretation. Smaller historical-label budgets,
 verified factor interventions, or reduced validator-call budgets are secondary
 claims to pursue only when their own controls and practical benefit are clear.
 
+### Training-origin confirmation partition frozen on 29 September 2026
+
+The selected interaction is a `conflictWith` and a `type`
+factor sharing the **focus predicate**. A graph containing that interaction is
+excluded from model training regardless of which family is primary. The event
+readout specifically concerns graphs with primary `conflictWith`; opposite-
+primary rows are not allowed to leak into training. This choice used only the
+training-origin structural and candidate-support audits above. Its larger
+eligible cohort and stronger hard-contrast support motivated the choice over
+`conflictWith|itemRequiresStatement` before inspecting any newly reserved
+outcomes.
+
+Keep every row with the same canonical focus subject in one group. This is
+stronger than the minimum identical-focus-triple rule and is feasible under
+the completed resource audit. Reproduce the earlier 10,000-row development
+sample exactly; any subject group containing one of those rows is barred from
+checkpoint selection and confirmation. Event groups are never used for model
+training. Among clean event groups, a fixed SHA256 subject-hash allocation
+reserves 10% for checkpoint selection and 25% for confirmation; other event
+groups are quarantined. Among clean non-event groups, it reserves 3% for
+checkpoint selection and 5% for ordinary-distribution confirmation; other
+ordinary groups train the models. Non-event groups containing a development
+sample row may train, but cannot be evaluation groups. The exact salt,
+thresholds, role arrays and source receipts are in the
+[partition implementation](../docs-technical/19_factor_consequence_pilot.md).
+
+Partition construction may inspect only original-training source identity,
+primary family, subject and the verified structural interaction bitmap. It
+must not read historical edit targets or validator/candidate outcomes in the
+selection or confirmation cohorts. The confirmation outcome rows stay sealed
+until the candidate generator, model/ablation roster, training schedule,
+metrics and analysis are fixed. The original validation and test cohorts
+remain outside this new confirmation. This partition does not by itself make
+the old feature table, output classes, graphs or full-data checkpoints valid:
+rebuild them from the permitted training cohort, with an explicit unknown-
+term policy for held-out evaluation identities.
+
 Possible outcomes remain informative. A1 may make consequence information easier
 to learn; it may require joint training before that information is useful; or an
 equally supervised shared model may match it. The program seeks evidence for a

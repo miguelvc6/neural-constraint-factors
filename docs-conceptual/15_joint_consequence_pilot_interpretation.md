@@ -641,3 +641,14 @@ primary-`conflictWith` evaluation rows would leak the interaction into
 training. For `conflictWith|type`, the broader focus exclusion leaves 331,142
 ordinary original-training graphs before removing inspected development
 groups; 305,883 lie in focus-triple groups with no inspected example.
+
+A stronger subject-level closure still leaves 317,495 ordinary training
+graphs and 79,720 previously uninspected primary-`conflictWith` event graphs
+eligible for a reserved cohort. This supports subject grouping as a feasible
+defense against exact focus-triple and same-subject leakage. It also changes
+the distribution: only 1,783 primary-`oneOf` training graphs remain after
+the broad exclusion. The confirmatory interpretation should therefore center
+on the specified interaction and report ordinary-family support honestly;
+it should not promise a broad ten-family result from this partition. This is
+still a resource audit, not an assigned test set or proof that different
+subjects lack semantic near-duplicates.

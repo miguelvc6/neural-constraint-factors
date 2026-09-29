@@ -1172,3 +1172,74 @@ row. The corresponding `conflictWith|itemRequiresStatement` counts are 663,092
 and 496,564. The direction-specific counts describe eligible evaluation
 cohorts; using them alone as the training exclusion would leak the selected
 focus interaction through opposite-direction examples.
+
+`scripts/audit_grouped_holdout_eligibility.py` (SHA256
+`f83b0e0258b1fec34602a6eb5f21284f22b41167aef44bbbf975fce43c438e68`)
+checks the stronger subject-level grouping for the provisional
+`conflictWith|type` focus event. It reads only the verified full structural
+bitmap and original-training source key, subject and primary-family identity
+columns; it reproduces the inspected 10,000-source-key digest before counting
+groups. A synthetic test checked that an opposite-primary event removes its
+entire subject group from training and that only uninspected groups contribute
+confirmation-eligible rows. The H100 detached run
+`grouped-holdout-eligibility-v1` completed with summary SHA256
+`92663e84e5868f542ff4ad82cf0a7b63d89a403d60c5b03606e2d294f056fa9c`.
+The four-file export manifest SHA256
+`ab13b96653528e48fbdc9e317a983b0f3975080c4a54b080bd70d89766058745`
+was independently verified on A30 at
+`incoming_h100_grouped_holdout_eligibility_v1/verification.json`.
+
+Of 854,576 original-training rows, 523,434 have the specified focus overlap.
+Closing **every subject group** containing one of those rows excludes 537,081
+rows and leaves 317,495 ordinary training rows. The held-out side includes
+80,902 primary-`conflictWith` event rows, 79,720 of which are in subject
+groups untouched by the development sample. The clean ordinary pool has
+292,222 rows. Both `conflictWith` and `type` remain primary in the ordinary
+pool (21,280 and 51,966 rows), but primary `oneOf` falls to 1,783. The full
+summary reports all ten ordinary-family counts. This audit does not yet
+assign model-selection/test groups or verify semantic near-duplicates beyond
+the subject key.
+
+`scripts/build_grouped_holdout_partition.py` (SHA256
+`6bc8d554e4d735eaaebbc5d2b1964b7e1376fecbba8b854589981078c5bec64d`)
+implements the [frozen research partition](../docs-conceptual/14_factor_consequence_supervision.md)
+using only the original-training source key, parent row, subject and primary
+family, plus the verified focus-interaction bitmap. It reproduces the
+10,000-row development sample, checks unique source/parent identities, and
+assigns entire subjects via the first 64 SHA256 bits of
+`factor-consequence-subject-holdout-20260929-v1|<subject ID>`, reduced modulo
+1,000,000. Clean interaction groups use buckets 0–99,999 for checkpoint
+selection and 100,000–349,999 for confirmation; other event groups are
+quarantined. Clean ordinary groups use 0–29,999 for selection and
+30,000–79,999 for confirmation; other ordinary groups train the models.
+Inspected ordinary groups can train; inspected event groups are quarantined.
+Only primary-`conflictWith` event rows are materialized as event evaluation
+rows. The summary binds role arrays, source Parquet, legacy decoder (for
+identity only), structural index, source script and all hash thresholds.
+
+Independent H100 and A30 runs produced the **same** summary SHA256
+`c2b0d9c641b31723ba47e2b5ba41676dcefd4567fcc2c8133945cb9c630f3f14`
+and matching checksums for all seven role files. Their row counts are 294,208
+permitted train, 8,098 event selection, 20,000 event confirmation, 8,776
+ordinary selection, 14,511 ordinary confirmation, and 508,983 quarantined.
+The train cohort has 19,621 primary-`conflictWith` and 47,943 primary-`type`
+rows, but only 1,716 primary-`oneOf` rows. Both runs checked that no focus
+interaction enters training, no inspected subject group enters either
+evaluation cohort, and event evaluation uses the specified primary family.
+The clean confirmation identities are now frozen; their outcome columns have
+not been read. The role files live at `grouped_holdout_partition_v1` within
+each VM's study directory.
+
+`scripts/fit_grouped_input_features.py` (SHA256
+`bad609dc0c0f2a6a165d606230f3f83f497a3eb627e5b060a8da142ababa7ff8`)
+is the first replacement for the old full-data-fitted model input. It reads
+only graph-input semantic columns for the permitted train row indices,
+counting each semantic term at most once per graph. A term becomes a learned
+node feature only after appearing in at least 100 permitted training graphs;
+the six role tokens and unknown token are reserved. Factor-node feature
+frequencies also come only from those permitted rows. The original full-data
+interner is used solely to decode integer IDs into canonical terms; its
+feature IDs are not reused. A synthetic row-counting test passed, and the
+detached H100 tmux run `grouped-feature-fit-v1` is writing
+`grouped_feature_vocabulary_v1`. This stage does not yet fit the output
+classes or rebuild graphs.
