@@ -1760,3 +1760,30 @@ against an actual grouped training graph. Loading through the evaluation
 model loader and running `forward_for_evaluation` produced finite edit logits
 of shape `[1, 6, 12335]`. This checks runtime compatibility after transfer;
 it is not an evaluation metric or a substitute for the later paired replay.
+
+## Full grouped development seed plan preparation
+
+`scripts/prepare_grouped_full_seed_plan.py` (SHA256
+`4ee6866ce38bf77d74419383644d24e23c2b54732d4b5b8f939390136ae09978`)
+is staged in the isolated worktrees on both VMs. It prepares one explicit
+per-host JSON plan for the existing resumable
+`scripts/run_factor_consequence_pilot.py` runner; it does not start GPU work.
+It refuses to prepare a plan until the pilot's complete status hash and profile
+audit hash have been fixed in a separate recipe, the frozen parent plan and
+source files match, both seed-matched parents and transfer receipts are complete,
+and the host has the recipe's free-disk reserve. The recipe also fixes the
+head/joint epoch counts and extraction batch size after the engineering profile
+measures resources. The A30 runtime now has a source-identical copy of the
+role-count verifier beside this plan generator.
+
+Each generated seed plan contains the same 1,000-per-family training sample
+and all available expressible selection rows in a shared candidate cache,
+paired A1/B0 consequence heads, equal-supervision joint runs with capped
+128-per-family checkpoint selection, and common-device replay over the full
+selection cache. The last step computes 2,000 subject-paired bootstrap draws.
+The plan pins parent receipts, source hashes and command arguments; the durable
+runner records per-stage logs and artifact hashes. The actual recipe and plans
+will be frozen only after the profile audit and two-arm engineering pilot pass,
+so no full grouped consequence job has been launched by this preparation.
+Metadata-only counts confirm at least 1,000 expressible training rows in each
+of the ten families; the smallest has 1,426 primary `oneOf` rows.
