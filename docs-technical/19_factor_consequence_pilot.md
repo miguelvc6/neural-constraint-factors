@@ -2274,8 +2274,15 @@ Its completed pilot-cache smoke audit
 `4ab4c017494c6889f4f0ea36c8dc71d81d58b15915ebac9e9a6e3028c7a77195`:
 among 1,000 training and 921 validation pilot rows, 88 graph inputs repeat,
 but no common candidate/factor key has conflicting labels. This validates
-the audit on a completed cache; the full seed-42 training and validation
-cache audit must wait for the 15,659-row validation cache to finish.
+the audit on a completed cache. A30's full seed-42 validation cache finished
+15,659 rows in 123 chunks by 23:34 UTC; its completion summary has SHA256
+`5943605c68727ec29eab291b97e55b8cc556106f7ae444d088adf8253ef92ce7`.
+It reports 420,600 of 942,821 factor instances with candidate-label
+variation and zero **within-chunk** exact-input label collisions. The full
+training summary has SHA256
+`3e14701e78db568101c28c0456953bb5c7783eef7555dc2938d7c159c1f68959`.
+The cross-chunk/full-split audit still waits for the complete eight-job
+seed-42 runner so it does not compete with head or joint training.
 
 `scripts/queue_grouped_cache_input_audit.py` (A30 runtime SHA256
 `18cdaf1704403c9d9055f38d6b87fb5918f0fd05b03e483468c99f1aca9fb0c9`)
