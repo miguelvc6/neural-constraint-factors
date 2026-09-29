@@ -2065,3 +2065,13 @@ fixed-field hashing checks. GPU feature extraction awaits completed off parents
 and the primary full caches. It has not produced off-pressure cache results or
 been added to the GPU queue yet; storage and source-cache placement must be
 checked after the primary campaign measures its full artifacts.
+
+The off-parent joint trainer is staged on H100 as
+`train_joint_consequence_pressure_off_parent_v1.py` (SHA256
+`2189a6d08a684bdc4fe71457175c9aef0020f7cea1adae051092896837c9b045`).
+It accepts an independently trained A1 parent whose pressure pathway is
+already disabled when `--pressure-mode off` is requested, and records the
+parent's loaded pressure state. The earlier post-training toggle diagnostic
+still works. Its focused H100 mode check passed. The primary campaign's frozen
+trainer copy and source hash remain unchanged. The off joint trainer has not
+started; it needs derived caches and a matching off-arm head first.

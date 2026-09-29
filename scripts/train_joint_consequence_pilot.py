@@ -307,10 +307,14 @@ def set_training_mode(model, head, batchnorm_mode: str) -> None:
 def set_pressure_mode(model, kind: str, mode: str) -> None:
     if mode not in {"on", "off"}:
         raise ValueError(f"Unknown pressure mode: {mode}")
-    if mode == "off":
-        if kind != "a1" or not getattr(model, "_pressure_enabled", False):
-            raise ValueError("Pressure-off ablation requires a pressure-enabled A1 parent")
-        model._pressure_enabled = False
+    if kind == "a1":
+        if mode == "on" and not getattr(model, "_pressure_enabled", False):
+            raise ValueError("Pressure-on A1 run requires a pressure-enabled parent")
+        # An independently trained pressure-off parent is already in the
+        # requested mode. The older toggle diagnostic starts from an on parent.
+        model._pressure_enabled = mode == "on"
+    elif mode == "off":
+        raise ValueError("Pressure-off ablation requires an A1 parent")
 
 
 def imitation_weight_for_epoch(epoch: int, consequence_only_epochs: int,
@@ -455,6 +459,7 @@ def run(args) -> None:
         model = evaluation.load_trained_model_for_eval(
             run_directory=parent, model_cfg=model_cfg, device=device
         )
+        parent_pressure_enabled = bool(getattr(model, "_pressure_enabled", False)) if args.model == "a1" else None
         set_pressure_mode(model, args.model, args.pressure_mode)
         a1_config = ModelConfig.from_mapping(json.loads(
             (parent_dirs["a1"] / "config.json").read_text()
@@ -486,6 +491,7 @@ def run(args) -> None:
             "optimizer": "AdamW separate backbone/head learning rates",
             "loss": "weighted three-class candidate/constraint CE; after consequence_only_epochs add imitation_weight * six-slot historical CE",
             "batchnorm_mode": args.batchnorm_mode,
+            "parent_pressure_enabled": parent_pressure_enabled,
             "interpretation": "warm-started parents and heads; pressure-off arm changes the loaded A1 parent path and is not a clean full-training mechanism claim",
         }
         atomic_json(output / "config.json", config)
