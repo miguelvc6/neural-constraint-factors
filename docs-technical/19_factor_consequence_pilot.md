@@ -1027,3 +1027,20 @@ passed on A30. The full audit launched there in detached tmux
 `training_scoped_factor_interactions_v1` directory and a separate log under
 the study root; the completion status and summary checksum will be recorded
 after it finishes.
+
+In parallel, `scripts/index_training_scoped_interactions.py` (SHA256
+`89b80f8111c2c7b920a7f142fd1cbbe2b915fa2e6d73cca65bd129367d3df03a`)
+was staged on H100. It scans **all** 854,576 corrected original-training
+graphs, verifies every graph shard against its manifest and joins each graph
+to the matching training Parquet row. Its row-aligned 64-bit arrays mark, for
+each pair of familiar factor families, any shared local-predicate scope,
+shared focus-predicate scope, and a primary/secondary focus overlap. The
+family-to-type-ID mapping is derived from the training Parquet rows; no
+candidate outcomes or validation/test records are read. A synthetic bitmap
+test and one real graph/Parquet identity join passed before launch. A30 and
+H100 copies of the source Parquet and graph manifest have identical SHA256s.
+The H100 scan runs in detached tmux `training-scope-index-v1` and writes
+`training_scope_index_v1` under the study root. Its output remains a
+structural index for selecting and sizing a later grouped partition, not a
+test result; completion receipts and bitmap hashes will be recorded when it
+finishes.
