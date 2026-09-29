@@ -830,3 +830,15 @@ completed with verified summary SHA256
 A1/B0 safe selections by paired seed were 8/3, 8/0, 5/3 at budget 10;
 12/6, 14/0, 9/8 at budget 20; and 16/8, 15/1, 11/12 at budget 30.
 The score is not a calibrated probability and the sample is already inspected.
+
+`scripts/analyze_factor_state_ablation_paired.py` (SHA256
+`ab5b83f925337bc453c469b3679dd3ebff39dfab3d4fb055e943b3f42a98aac0`)
+is staged on A30 for the completed common-device ablation replay. It requires
+checksum-valid aligned and ablated row receipts, identical source graphs and
+candidate safe labels across arms, and exact recomputation of saved metrics.
+It then resamples the 96 source graphs jointly across seeds to estimate the
+aligned-minus-retrained-ablation differences in safe-option AUROC,
+within-graph safe-action ranking and safe selection on supported graphs.
+A self-comparison using all 288 aligned A1 rows and 100 resamples returned
+exactly zero differences and zero-width intervals for all three metrics.
+No ablation effect is asserted before the three heads and replay complete.
