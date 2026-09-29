@@ -945,3 +945,19 @@ adapted only for the new paths and staged scripts, and run in detached tmux
 runs in `deranged-paired-v1` and calls the already self-checked, checksum-bound
 5,000-draw paired analysis after replay. All three coordinator receipts are
 running. The full chain can complete without the laptop connection.
+
+For later grouped-holdout planning, `scripts/audit_training_factor_family_support.py`
+(SHA256 `ba7246eb5c1ddbedab5d091eeda144205d4b4900bb650fddbf114108533b2eb9`)
+scanned **only** the checksum-verified 10,000-row per-family training cache.
+Its A30 `training_factor_family_support_v1` summary completed with verified
+SHA256 `a23935205a1bdacde32744a05d8d59954ec11aad5a2274b07fc344f9914f1458`.
+Only 38 sampled graphs contained one factor family; 689 contained all ten.
+`conflictWith|type` co-occurred in 9,053/10,000 graphs and
+`conflictWith|single` in 8,931, whereas `oneOf|symmetric` occurred in 1,227.
+Among primary-`conflictWith` graphs, 995/1,000 also contained a
+`valueRequiresStatement` factor. Thus a holdout defined merely by the
+presence of a common family pair would discard much of the training sample.
+The additional same-constrained-property counts are only a proxy for scope
+overlap; exact graph-scope and event support must be checked before any
+compositional partition is fixed. No validation or test rows informed this
+frequency audit.
