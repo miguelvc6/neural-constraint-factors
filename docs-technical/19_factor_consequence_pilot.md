@@ -1327,4 +1327,66 @@ both passive and factorized views under
 interim generation was transferred to A30 through the restricted
 repository-only rsync channel in tmux `grouped-input-transfer-v1`. Independent
 SHA256 comparison of all 13 regular files, the registry symlink target and its
-resolved content matched H100 exactly. Model retraining remains outstanding.
+resolved content matched H100 exactly.
+
+The full graph generation completed with summary SHA256
+`08e6a368eea870f5f9e20852015f266de9e5f6aeb9ec5149d015fc44ee0d1719`:
+568 graph shards for the 273,885-row imitation train split and 15,659-row
+checkpoint-selection split in both passive and factorized representations.
+`scripts/export_grouped_graphs.py` (SHA256
+`76745faa12fcaeb4c9596c2e312fc5f75261e8622f933aae06f76a5c012f9cb7`)
+waited for a checksum-valid completion receipt, audited the shard manifests,
+then transferred the complete 1,147-file, 2,516,587,793-byte processed
+generation through the restricted rsync channel. A30 independently rehashed
+every file. Both inventories have digest
+`6563f4b771cfb6c7e76bf7e2ea4c1349df9658d9dad4f7f25124a085c59737c9`.
+
+The two main VM checkouts remain at `22b5451`, while the local research branch
+has later training-stability code. A bundle of commit `85d47d9` was verified
+and installed into isolated `.runtime/grouped-training-worktree` checkouts on
+both VMs. The grouped interim/processed generations, fixed registry and
+hierarchy are hard-linked into each checkout; `.venv` points to the existing
+same-host environment. The graph constructor and audit code did not differ
+between the main checkout and this branch, so the completed graph bytes are
+compatible with the newer training loader. Both worktrees verified the fresh
+identity contract's 12,338 input features. Keep `PYTHONPATH=src` for every
+training command so imports resolve from the isolated checkout.
+
+`scripts/prepare_grouped_parent_models.py` (SHA256
+`df223a95bb07e1a7f23a536e0686acbe61679b69fc080a04eb0ecf8c43fb9146`)
+validated every H100 graph shard, the four training graph manifests, identity,
+labels and fresh class vocabulary before writing six seed-42/43/44 historical
+parent configurations. A30 independently validated all six config hashes and
+four graph provenance manifests. The frozen plan SHA256 is
+`e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199`;
+immutable prepared-config snapshots are retained because the training CLI
+writes an effective config into each run directory. Both parents use the
+requested four configured layers, hidden/head width 400, input embeddings 128,
+role embeddings 16 and dropout 0.17, with batch normalization and a shared
+30-epoch/patience-8/shuffle-8192 schedule. B0's passive graph and edit loss
+remain a historical baseline; A1 keeps factor graphs, pressure and factor
+loss. This parent pair is **not** an equal-consequence-supervision control.
+
+One-epoch GPU integration smokes on six train and four selection graphs passed
+independently: B0 on A30 and A1 on H100. Both wrote best/last checkpoints,
+histories and `training_complete.json` with exit code zero. The tiny smoke
+losses and accuracies are not research estimates. The full seed-42 parent runs
+started in detached tmux sessions `grouped-parent-b0-s42` on A30 and
+`grouped-parent-a1-s42` on H100. Their logs and exit receipts live in each
+worktree's `.runtime/factor-consequence-20260928/grouped_parent_plan_v1`.
+The seed-43/44 configs are prepared, but those runs and the equally supervised
+consequence models remain outstanding. No confirmation rows or outcomes have
+been used.
+
+`scripts/queue_grouped_parent_runs.py` (SHA256
+`552952f96cce1b901b675d346de099795f6dad6bdfe6a155048ac78952916f92`)
+runs in separate detached sessions `grouped-parent-a1-queue` on H100 and
+`grouped-parent-b0-queue` on A30. Each queue checks the frozen prepared-config
+snapshot and source commit, waits for its already-running seed-42 session,
+verifies the completion receipt and checkpoint/config/history hashes, then
+launches seeds 43 and 44 sequentially on that same GPU. A nonzero exit,
+vanished seed-42 session, changed config or mismatched artifact stops the
+queue with a failure receipt instead of advancing. Its per-host status file
+is `queue_a1_status.json` or `queue_b0_status.json` in the parent-plan directory.
+These queues keep the six historical parent runs moving without a laptop SSH
+session; they do not yet create candidate consequences or evaluate confirmation.
