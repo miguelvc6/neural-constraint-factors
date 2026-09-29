@@ -1967,3 +1967,31 @@ queues check the local parent GPU session, seed-matched transferred parent,
 recipe hashes and disk reserve before starting each seed. A failed or
 incomplete engineering gate stops the release before full GPU work. No full
 seed was running when these waiting sessions were launched.
+
+## Prepared full-training pressure-off control
+
+`scripts/prepare_grouped_pressure_off_parents.py` (SHA256
+`b2fe5a0b21940aadefed79067444055281b404df51e8cf9495d60eeb51a9fa15`)
+was staged and run in the H100 isolated worktree after its read-only preflight
+passed. It bound the frozen grouped parent plan, the completed three-seed
+initialization-parity audit, each immutable prepared A1 config and the grouped
+semantic identity contract. For seeds 42–44 it created separate model configs
+whose `model_config` differs from the pressure-on parent only in
+`pressure_enabled: true -> false`; training configs and identity contracts are
+identical as parsed JSON values. The three new config SHA256 values are
+`6a0a374902057ef24e56522d4ef7e3c5f41d3ab922503901f175faa0ea024ec3`,
+`42d8f1b9f10d9df9589b3f15d56ae0b3f4db8f6e23d326b1056dcf3cce454671`,
+and `b681f9b5576ea14bcbce55bbc62950ea4e3f9c52054b8e092faa8f317a564122`.
+The roster at `grouped_pressure_off_parent_plan_v1/plan.json` has SHA256
+`f27486feace7ba285de144e5c52a6345055feb8f75d438c5453b2db8de526a74`.
+An independent post-write check confirmed the three config hashes, single
+model-setting difference, unchanged training settings, sealed confirmation
+boundary and absence of checkpoints. The plan and three configs were copied
+into A30's `incoming_h100_pressure_off_prep_v1` runtime directory and their
+hashes and pressure flags were rechecked there.
+
+This is preparation, not a pressure-off training or mechanism result. A later
+comparison needs independently trained off parents, recalculated off-model
+features and normalizers, and identical candidate identities and symbolic
+labels in both arms as specified in the
+[supervision protocol](../docs-conceptual/14_factor_consequence_supervision.md).
