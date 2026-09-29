@@ -1813,3 +1813,10 @@ It checks each imported joint config/checkpoint hash against the replay
 provenance and rebinds its parent hashes to the A30 worktree before computing
 the three-seed event/ordinary/aggregate summaries. It does not rewrite
 H100-authored provenance or treat its absolute paths as A30 paths.
+
+At 19:40 UTC, H100's active batch-256 A1 parent held about 27 GiB of GPU
+memory, exceeding the A30's 24 GiB physical memory. The current parent
+allocation therefore keeps A1 on H100 and B0 on A30. This observation does
+not predict the memory needed by the later per-graph A1 consequence pilot;
+that queued A30 engineering run is the required fit check before assigning
+full consequence seeds to A30.
