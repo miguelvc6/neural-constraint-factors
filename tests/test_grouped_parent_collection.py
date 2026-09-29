@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,10 @@ class GroupedParentCollectionTest(unittest.TestCase):
         self.repo = Path(self.temporary.name)
         self.study = self.repo / collection.STUDY
         self.study.mkdir(parents=True)
+        role_source = self.repo / "src/modules/data_encoders.py"
+        role_source.parent.mkdir(parents=True)
+        shutil.copy2(Path(__file__).resolve().parents[1] /
+                     "src/modules/data_encoders.py", role_source)
         self.variant = "grouped_conflictwith_type_20260929_minocc100"
         identity = {"input_features": 12338}
         identity_path = self.repo / "data/interim" / self.variant / "identity_contract.json"
@@ -34,13 +39,16 @@ class GroupedParentCollectionTest(unittest.TestCase):
             "identity_contract": identity,
             "comparison_protocol": {"system": "A1", "seed": 42,
                                     "confirmation_rows_used": 0},
-            "model_config": {"hidden_channels": 400, "num_factor_types": 0},
+            "model_config": {"hidden_channels": 400, "num_factor_types": 29,
+                             "constraint_representation": "factorized",
+                             "use_role_embeddings": True, "num_role_types": 4},
             "training_config": {"seed": 42, "num_epochs": 30},
         }
         snapshot = self.study / "prepared_configs/a1_42.json"
         write_json(snapshot, initial)
         effective = json.loads(snapshot.read_text())
-        effective["model_config"]["num_factor_types"] = 10
+        effective["model_config"]["num_factor_types"] = 29
+        effective["model_config"]["num_role_types"] = 8
         write_json(self.run_dir / "config.json", effective)
         (self.run_dir / "checkpoint.pth").write_bytes(b"best checkpoint")
         write_json(self.run_dir / "training_history.json", {"loss": [0.4]})

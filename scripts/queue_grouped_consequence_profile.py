@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,11 @@ CACHE = Path(".runtime/factor-consequence-20260928/grouped_profile_seed42_v1")
 PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
 BUILDER_SHA256 = "fbcc4c16745d386ad13911952f45a85c170c7c99fa2401efe37a7a807c300861"
 CHECKER_SHA256 = "eedcd5a7915510ee5685a782c07361594087e61394bccdedbe7a5d894902236a"
-VERIFIER_SHA256 = "77318eae9f5b298dbbad6df3fef5e4f041ab26b150e0f7fcca2b60b54f7dd65d"
+QUEUE_VERIFIER = Path(".runtime/factor-consequence-20260928/queue_grouped_parent_runs_v1.py")
+QUEUE_VERIFIER_SHA256 = "552952f96cce1b901b675d346de099795f6dad6bdfe6a155048ac78952916f92"
+A1_VERIFIER = Path(".runtime/factor-consequence-20260928/grouped_verifier_v2/verify_grouped_parent_collection.py")
+VERIFIER_SHA256 = "d9cfd3e0810ec1b787a43a4271d015c07f22d9d4b0533b613943ede08f0b3bcd"
+CONFIG_HELPER_SHA256 = "3163ba071a263941687f10007d971ef2bab038e46da17be97845a0bdbd9b2eaf"
 
 
 def sha256(path: Path) -> str:
@@ -47,6 +52,16 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load grouped verifier: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def check_sources(repo: Path, expected_commit: str) -> dict:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo,
                                      text=True).strip()
@@ -55,7 +70,9 @@ def check_sources(repo: Path, expected_commit: str) -> dict:
     expected = {
         "scripts/build_factor_consequence_cache.py": BUILDER_SHA256,
         "scripts/check_factor_consequence_profile.py": CHECKER_SHA256,
-        "scripts/verify_grouped_parent_collection.py": VERIFIER_SHA256,
+        str(QUEUE_VERIFIER): QUEUE_VERIFIER_SHA256,
+        str(A1_VERIFIER): VERIFIER_SHA256,
+        str(A1_VERIFIER.with_name("verify_grouped_parent_config.py")): CONFIG_HELPER_SHA256,
     }
     for name, digest in expected.items():
         if sha256(repo / name) != digest:
@@ -89,9 +106,11 @@ def check_ready(repo: Path, plan: dict) -> tuple[bool, str, dict]:
                 raise RuntimeError(f"A1 collection failed: {collection.get('error')}")
         return False, "waiting_for_a1_seed42", {}
 
-    sys.path.insert(0, str(repo / "scripts"))
-    from queue_grouped_parent_runs import verify_completion
-    from verify_grouped_parent_collection import verify_seed
+    verify_completion = load_module("grouped_profile_parent_queue_v1",
+                                    repo / QUEUE_VERIFIER).verify_completion
+    sys.path.insert(0, str((repo / A1_VERIFIER).parent))
+    verify_seed = load_module("grouped_profile_a1_verifier_v2",
+                              repo / A1_VERIFIER).verify_seed
 
     b0_config = repo / plan["runs"]["B0:42"]["config"]
     identity_path = repo / "data/interim" / plan["variant"] / "identity_contract.json"

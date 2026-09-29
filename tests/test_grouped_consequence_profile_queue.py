@@ -2,7 +2,6 @@
 import importlib.util
 import json
 from pathlib import Path
-import sys
 import tempfile
 import types
 import unittest
@@ -59,8 +58,9 @@ class GroupedConsequenceProfileQueueTest(unittest.TestCase):
         a1_module = types.ModuleType("verify_grouped_parent_collection")
         a1_module.verify_seed = lambda *_: {
             "seed": 42, "checkpoint_sha256": "a1hash"}
-        with patch.dict(sys.modules, {"queue_grouped_parent_runs": b0_module,
-                                      "verify_grouped_parent_collection": a1_module}):
+        with patch.object(queue, "load_module", side_effect=lambda name, _path:
+                          b0_module if name == "grouped_profile_parent_queue_v1"
+                          else a1_module):
             ready, reason, parents = queue.check_ready(self.repo, self.plan)
             self.assertTrue(ready)
             self.assertEqual(reason, "ready")

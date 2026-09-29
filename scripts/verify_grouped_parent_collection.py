@@ -8,6 +8,8 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
+from verify_grouped_parent_config import effective_model_matches_plan
+
 
 STUDY = Path(".runtime/factor-consequence-20260928/grouped_parent_plan_v1")
 
@@ -110,10 +112,8 @@ def verify_seed(repo: Path, study: Path, plan: dict, seed: int) -> dict:
     if (config.get("identity_contract") != identity or
             config.get("comparison_protocol") != initial["comparison_protocol"] or
             config.get("training_config") != initial["training_config"] or
-            {k: v for k, v in config.get("model_config", {}).items()
-             if k != "num_factor_types"} !=
-            {k: v for k, v in initial["model_config"].items()
-             if k != "num_factor_types"} or
+            not effective_model_matches_plan(
+                repo, initial["model_config"], config.get("model_config", {}), "A1") or
             config["comparison_protocol"].get("system") != "A1" or
             config["comparison_protocol"].get("seed") != seed or
             config["comparison_protocol"].get("confirmation_rows_used") != 0):

@@ -7,12 +7,16 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import time
 
 
 STUDY = Path(".runtime/factor-consequence-20260928/grouped_parent_plan_v1")
-VERIFIER_SHA256 = "77318eae9f5b298dbbad6df3fef5e4f041ab26b150e0f7fcca2b60b54f7dd65d"
+PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
+VERIFIER = Path(".runtime/factor-consequence-20260928/grouped_verifier_v2/verify_grouped_parent_collection.py")
+VERIFIER_SHA256 = "d9cfd3e0810ec1b787a43a4271d015c07f22d9d4b0533b613943ede08f0b3bcd"
+CONFIG_HELPER_SHA256 = "3163ba071a263941687f10007d971ef2bab038e46da17be97845a0bdbd9b2eaf"
 
 
 def sha256(path: Path) -> str:
@@ -39,16 +43,20 @@ def run(args: argparse.Namespace) -> None:
     study = repo / STUDY
     plan_path = study / "plan.json"
     plan = json.loads(plan_path.read_text())
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo,
+                                     text=True).strip()
     if (plan.get("stage") != "fresh_grouped_historical_parent_training_roster" or
-            plan.get("confirmation_rows_used") != 0):
+            plan.get("confirmation_rows_used") != 0 or
+            commit != args.expected_commit or sha256(plan_path) != PLAN_SHA256):
         raise ValueError("A30 grouped parent plan is not frozen")
     seeds = [int(value) for value in args.seeds.split(",")]
     if (not seeds or len(seeds) != len(set(seeds)) or
             any(seed not in plan["seeds"] for seed in seeds) or
             args.poll_seconds < 1 or args.timeout_seconds < 1 or args.settle_seconds < 1):
         raise ValueError("Invalid seed roster or collection polling interval")
-    verifier_path = repo / "scripts/verify_grouped_parent_collection.py"
-    if sha256(verifier_path) != VERIFIER_SHA256:
+    verifier_path = repo / VERIFIER
+    if (sha256(verifier_path) != VERIFIER_SHA256 or
+            sha256(verifier_path.with_name("verify_grouped_parent_config.py")) != CONFIG_HELPER_SHA256):
         raise ValueError("A30 collection verifier source changed")
     sys.path.insert(0, str(verifier_path.parent))
     from verify_grouped_parent_collection import verify_seed
@@ -112,6 +120,7 @@ def run(args: argparse.Namespace) -> None:
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--repository-root", required=True)
+    result.add_argument("--expected-commit", required=True)
     result.add_argument("--seeds", default="42,43,44")
     result.add_argument("--poll-seconds", type=int, default=60)
     result.add_argument("--settle-seconds", type=int, default=600)

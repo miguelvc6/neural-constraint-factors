@@ -1699,3 +1699,58 @@ three seeds before checkpoints, logs and scratch space. These figures are
 planning bounds, not measured full-cache size. The completed 100-per-family
 profile will give a better per-family estimate. Do not launch all three full
 caches on A30 without a fresh disk check and a safe free-space margin.
+
+## 29 September parent transfer and watcher repair (19:11 UTC)
+
+The parent trainer resolves the configured `num_role_types: 4` to eight roles
+from the grouped graph. This is intentional behavior in `src/07_train.py`,
+using `src/modules/data_encoders.py` (SHA256
+`791784a97a54938221448557e26e0075dcd9171435c5f3ace1e1374162473382`).
+The initial transfer verifiers rejected this legitimate effective configuration.
+`scripts/verify_grouped_parent_config.py` (SHA256
+`3163ba071a263941687f10007d971ef2bab038e46da17be97845a0bdbd9b2eaf`)
+now permits only this source-pinned role expansion and factor-count inference;
+all other planned model settings must match exactly. The A30 A1 collector,
+H100 A1 exporter and H100 B0 importer use this common check. This repair does
+not alter the frozen training checkout or either running parent.
+
+The H100 B0 importer V3 (`scripts/import_grouped_b0_parents.py`, SHA256
+`8dc254bc1f140d4d80765f96d0914db0b15c267e82f0e29fbbf5c4c2a5ec935c`)
+also handles the parent queue's transient per-seed receipt: when the queue is
+already training a later seed, it independently checks the earlier seed's
+durable zero exit, `training_complete.json`, full artifact hashes, frozen
+identity/config and plan instead of waiting for the overwritten status field.
+It runs in H100 tmux `grouped-parent-b0-import-v3`, with
+`b0_import_status_v3.json`. B0 seed 42 was transferred and independently
+verified on H100; its checkpoint SHA256 is
+`9b8eb09d6a2262854fdbda7e66326b30e05db24fc41b532813547dde706508cb`,
+and the import receipt SHA256 is
+`f172391f5cfe8204fc1a4a8bd0ced697489876fde103b2b76e229f2ec5c92272`.
+The earlier V2 failure status is preserved. The H100 A1 exporter V3
+(`scripts/export_grouped_parent_results.py`, SHA256
+`d2bd63c2ed8b3a77262cbd4675e5c7eede5b848305c9de50ca08cef552dca155`)
+runs in tmux `grouped-parent-a1-export-v3`, waiting for A1 seed 42; it retains
+the same A30 manifest interface and keeps earlier watcher statuses and logs.
+
+On A30, the waiting-only collection, profile, audit and pilot watchers were
+replaced under their original tmux session names with source-frozen V2 runtime
+copies. Their prior waiting statuses and logs were preserved. The A1 collection
+uses the new verifier (SHA256
+`d9cfd3e0810ec1b787a43a4271d015c07f22d9d4b0533b613943ede08f0b3bcd`)
+and still requires an independently verified A30 manifest. The profile watcher
+(`scripts/queue_grouped_consequence_profile.py`, SHA256
+`c9b3cbae30e13ec6e711ae4e69cf7172c0c876cc563fb2a74669f2af73d72f7e`)
+loads the staged parent-queue verifier from its actual runtime path and checks
+its source hash, resolving a latent import failure. The audit watcher is also
+bound to this V2 profile source. The pilot first restart refused an existing
+old waiting directory; that directory and its failed-start log were preserved,
+and the pilot relaunched with a fresh status directory. At 19:11 UTC, all four
+A30 watchers were alive and in expected waiting states, with no pilot GPU work
+started.
+
+At that check, B0 seed 42 had finished 30 epochs (best epoch 22) and B0 seed
+43 was training on A30. A1 seed 42 was in epoch 10 on H100, with seeds 43 and
+44 queued afterward. B0 seed 44 is queued on A30. No full grouped A1 export,
+paired consequence result, mechanism ablation, or confirmation result exists
+yet. The engineering profile waits until the B0 parent queue releases A30's
+GPU and A1 seed 42 has a verified A30 collection receipt.

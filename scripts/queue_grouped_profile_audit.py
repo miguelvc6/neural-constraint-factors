@@ -15,7 +15,8 @@ STUDY = Path(".runtime/factor-consequence-20260928/grouped_parent_plan_v1")
 CACHE = Path(".runtime/factor-consequence-20260928/grouped_profile_seed42_v1")
 PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
 AUDITOR_SHA256 = "a06d9b820dbe2608f4c2ac4bfb0b0a5c5c27baae8aad9b1e738c4997f7aefbdd"
-PROFILE_QUEUE_SHA256 = "04575400fa5247dfdf0787a145a547a06cafba631109b4402fc9225a95eade5a"
+PROFILE_QUEUE_SHA256 = "c9b3cbae30e13ec6e711ae4e69cf7172c0c876cc563fb2a74669f2af73d72f7e"
+PROFILE_QUEUE = Path(".runtime/factor-consequence-20260928/queue_grouped_consequence_profile_v2.py")
 
 
 def sha256(path: Path) -> str:
@@ -52,7 +53,7 @@ def preflight(repo: Path, expected_commit: str) -> None:
     for path, digest in ((repo / STUDY / "plan.json", PLAN_SHA256),
                          (repo / ".runtime/factor-consequence-20260928/audit_grouped_consequence_profile.py",
                           AUDITOR_SHA256),
-                         (repo / ".runtime/factor-consequence-20260928/queue_grouped_consequence_profile.py",
+                         (repo / PROFILE_QUEUE,
                           PROFILE_QUEUE_SHA256)):
         if sha256(path) != digest:
             raise ValueError(f"Grouped profile audit source/plan changed: {path}")

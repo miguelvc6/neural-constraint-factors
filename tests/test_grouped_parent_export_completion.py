@@ -4,11 +4,14 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+import shutil
+import sys
 
 import pytest
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts/export_grouped_parent_results.py"
+sys.path.insert(0, str(SOURCE.parent))
 SPEC = importlib.util.spec_from_file_location("grouped_parent_export_tested", SOURCE)
 assert SPEC is not None and SPEC.loader is not None
 exporter = importlib.util.module_from_spec(SPEC)
@@ -22,6 +25,10 @@ def write_json(path: Path, payload: dict) -> None:
 
 def completed_seed(root: Path, monkeypatch) -> tuple[Path, dict]:
     study = root / ".runtime/factor-consequence-20260928/grouped_parent_plan_v1"
+    role_source = root / "src/modules/data_encoders.py"
+    role_source.parent.mkdir(parents=True)
+    shutil.copy2(Path(__file__).resolve().parents[1] /
+                 "src/modules/data_encoders.py", role_source)
     model = root / "models/a1_seed42"
     model.mkdir(parents=True)
     identity = {"name": "grouped-fixture"}
@@ -29,11 +36,16 @@ def completed_seed(root: Path, monkeypatch) -> tuple[Path, dict]:
     write_json(identity_path, identity)
     initial = {"comparison_protocol": {"system": "A1", "seed": 42},
                "training_config": {"seed": 42},
-               "model_config": {"hidden_channels": 400}}
+               "model_config": {"hidden_channels": 400,
+                                "constraint_representation": "factorized",
+                                "use_role_embeddings": True,
+                                "num_role_types": 4,
+                                "num_factor_types": 29}}
     snapshot = study / "prepared_configs/a1.json"
     write_json(snapshot, initial)
     effective = {**initial, "identity_contract": identity,
-                 "model_config": {**initial["model_config"], "num_factor_types": 10}}
+                 "model_config": {**initial["model_config"],
+                                  "num_role_types": 8}}
     write_json(model / "config.json", effective)
     (model / "checkpoint.pth").write_bytes(b"checkpoint")
     write_json(model / "training_history.json", {"epochs": 3})

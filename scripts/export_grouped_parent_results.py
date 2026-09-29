@@ -10,8 +10,11 @@ from pathlib import Path
 import subprocess
 import time
 
+from verify_grouped_parent_config import effective_model_matches_plan
+
 
 PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
+CONFIG_HELPER_SHA256 = "3163ba071a263941687f10007d971ef2bab038e46da17be97845a0bdbd9b2eaf"
 
 
 def sha256(path: Path) -> str:
@@ -74,10 +77,8 @@ def verified_local_seed(repo: Path, study: Path, plan: dict, seed: int,
             config.get("identity_contract") != json.loads(identity_path.read_text()) or
             config.get("comparison_protocol") != initial["comparison_protocol"] or
             config.get("training_config") != initial["training_config"] or
-            {k: v for k, v in config.get("model_config", {}).items()
-             if k != "num_factor_types"} !=
-            {k: v for k, v in initial["model_config"].items()
-             if k != "num_factor_types"}):
+            not effective_model_matches_plan(
+                repo, initial["model_config"], config.get("model_config", {}), "A1")):
         raise ValueError(f"A1 seed {seed} effective config differs from frozen plan")
     optional = queue.get("receipts", {}).get(key)
     if optional is not None and (
@@ -102,11 +103,13 @@ def run(args: argparse.Namespace) -> None:
             plan["confirmation_rows_used"] != 0 or
             plan.get("seeds") != [42, 43, 44]):
         raise ValueError("Grouped export plan, checkout or confirmation scope differs")
+    if sha256(Path(__file__).with_name("verify_grouped_parent_config.py")) != CONFIG_HELPER_SHA256:
+        raise ValueError("H100 grouped parent config verifier changed")
     if args.preflight_only:
         print(json.dumps({"status": "preflight_ok", "plan_sha256": PLAN_SHA256,
                           "source_commit": commit}, sort_keys=True), flush=True)
         return
-    status_path = study / "a1_export_status_v2.json"
+    status_path = study / "a1_export_status_v3.json"
     if status_path.exists():
         raise FileExistsError(status_path)
     write_json(status_path, {"status": "waiting_for_a1",
