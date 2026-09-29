@@ -147,10 +147,11 @@ omitting them keeps the earlier pilot layout. The new source SHA256 is
 Before any update, it verifies that *both* supplied parent checkpoints and
 configs match the train and selection cache manifests, and that the selected
 head has a complete receipt bound to those cache chunks. The output records
-all artifact roots. This adaptation has passed syntax and argument-path checks
-locally, but requires a remote GPU integration smoke against the completed
-grouped parent, cache and head artifacts before a substantive run. It has not
-yet been deployed to either VM.
+all artifact roots. This adaptation passed syntax and argument-path checks
+locally, then the tiny H100 CPU end-to-end smoke described below. It still
+requires a GPU integration smoke against the completed fresh grouped parents,
+cache and heads before a substantive run. A source-identical runtime copy was
+deployed on H100 without changing its active training checkout.
 
 Two 20-train/20-validation-row engineering smokes ran one update epoch with
 BatchNorm in training mode. Both completed and had nonzero gradient through
@@ -1429,5 +1430,50 @@ effective model settings, grouped identity, log and exit receipt. It then writes
 the verified bytes are unchanged, and rejects an incomplete or changed export.
 Run it in the A30 grouped worktree after the corresponding H100 export manifest
 arrives, with `--repository-root . --seeds 42` for one seed or the default
-three-seed roster once all exports have arrived. This source is prepared locally;
-copy it to A30 before invoking it there.
+three-seed roster once all exports have arrived. A source-identical copy was
+deployed to the isolated A30 worktree; it has not yet verified a full A1 export.
+
+## 29 September grouped pipeline engineering smoke
+
+Both VM SSH aliases were reachable at the subsequent live check even though
+the laptop VPN control reported disconnected. The seed-42 training and queue
+tmux handles were live on both VMs; H100's A1 export watcher was also live.
+At 17:13 UTC, A30 B0 had completed 13 epochs (best checkpoint-selection epoch
+8) and H100 A1 had completed 3 (best epoch 3). Neither seed-42 full run had an
+exit or training-completion receipt yet. These in-progress validation numbers
+are not final comparisons. The prepared A30 collection verifier's remote
+SHA256 matched
+`77318eae9f5b298dbbad6df3fef5e4f041ab26b150e0f7fcca2b60b54f7dd65d`,
+and its CLI help passed.
+
+The H100 CPU candidate-cache smoke with the one-epoch grouped parent smokes
+completed for two training and two selection rows, with exit code zero in each
+split. Each training row had eight distinct actions and eight distinct
+`candidate_edit` vectors; the earlier collapsed-action-feature failure did not
+recur in these two rows. Only one of 33 factor instances varied across
+candidates, and one of the two rows had any primary repair available. These
+counts are too small to estimate candidate support. The first two-row training
+sample lacked a factor type present in selection, which the head loader
+correctly rejected. An expanded six-row training cache covered all ten factor
+types in the two-row selection cache. Joint checksum and identity validation
+then passed for six training and two selection rows; the train and selection
+summary SHA256s are respectively
+`1d873dfa4ac4d50b8be0019bdaeb2f62230f82a8ace35d7c6f07ffba8f6633b8`
+and `571cb4998fe45edea6d9f945ebfac2a69a37e101cdc01f4877a717f14e722fa5`.
+
+Using those same caches, two-epoch frozen-encoder A1 and B0 consequence-head
+smokes both exited zero and wrote completed status/checkpoint receipts. Their
+status SHA256s are `fb3d892f26fe1dacd12d2dee9f068a76e90d47c4910c4c717238799b3d0495ea`
+and `6d1a649f6ce6de19df953c2b081246ee80b11a5fdd9dbcfb8264f5ad3ce8438f`.
+The source-identical explicit-path joint trainer then ran one consequence-only
+and one joint-imitation update epoch on one training and one selection graph per
+arm, on H100 CPU with CUDA hidden and BatchNorm statistics frozen. Both arms
+exited zero and wrote best/last checkpoints, curves and completion receipts.
+The recorded first-update A1 factor-executor gradient norm was 3.67; the A1
+node-embedding and all three pressure-role gradients were nonzero, as was B0's
+node-embedding gradient. Joint status SHA256s are
+`b7f5e9e9a121ed17212c0c3c3dc99a0dacd0fb36d7086884e23129a1c8bee14f`
+and `7a2319d0bf936f2f08b7752139a1e1e8113245155896d88fad304375f29790c3`.
+The tiny NLL values are engineering diagnostics only. Production cache sizing,
+full-parent action-feature diversity, equally supervised model training and
+confirmation evaluation remain outstanding.
