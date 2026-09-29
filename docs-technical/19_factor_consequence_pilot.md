@@ -478,3 +478,97 @@ versus B0's 53) and on the complement (44 versus 38), including nonfixing
 actions, so that count is not a factor-specific repair gain. The development
 readout saturates the supported primary fixes for both arms and remains
 insufficient for an architecture claim.
+
+## Expanded `oneOf` candidate and training artifacts
+
+The research rationale and fixed learning protocol are in the
+[joint pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md).
+`scripts/probe_expanded_oneof_train_support.py` extends the original 1,000
+training `oneOf` candidate pools from eight to sixteen actions without using
+post-edit labels to propose actions. The output is
+`oneof_train_pool_all1000_cap16_v1` on A30. The complementary 96 validation
+graphs are extended by `scripts/probe_expanded_candidate_support.py` in
+`oneof_pool_remainder96_cap16_v1` on H100. Existing eight-action prefixes are
+preserved. `scripts/analyze_oneof_replacement_support.py` calculates structural
+replacement and symbolic-support counts at each candidate budget.
+
+`scripts/build_oneof_train_extension.py` and
+`scripts/build_oneof_val_extension.py` attach verified symbolic outcomes and
+the same frozen 412-dimensional recoded action features as the v2 cache for
+each new action. They write `extensions.pt`, `summary.json`, and a
+checksum-binding `status.json` under `oneof_train_extension_all1000_cap16_v1`
+and `oneof_val_extension_remainder96_cap16_v2`, respectively. The training
+extension was built on H100 and copied to A30 with matching hashes. Both
+builders verify the registered eight-action prefix, graph identities, parent
+checkpoints, and frozen recoder. `scripts/evaluate_expanded_oneof_policy.py`
+replays the two fixed joint checkpoints on the expanded validation pool and
+writes a common-device comparison under
+`joint_v1/oneof-expanded16-policy-replay-v1` on A30.
+
+`scripts/train_oneof_expanded_rank_pilot.py` implements the matched A1/B0
+learning run described in the conceptual document. It refuses an existing
+output directory, checks complete extension receipts and cache provenance,
+checks registered eight-action prefixes, checks warm-start checkpoint hashes,
+and binds script, data, graph-shard, head, and parent hashes in its output
+configuration. Both arms use one fixed objective and schedule; the final epoch
+checkpoint is used regardless of validation performance. Each VM writes its
+own checkpoint, learning curve, gradient audit, validation rows, and
+checksum-bound completion status. The training script and inputs are frozen as
+numbered copies in each VM's study runtime before launch.
+
+The expanded candidate and extension outputs completed with checksum-bound
+statuses. The A30 training pool `oneof_train_pool_all1000_cap16_v1` and H100
+validation pool `oneof_pool_remainder96_cap16_v1` each preserve their original
+eight actions. H100's `oneof_train_extension_all1000_cap16_v1` was copied to
+A30 with identical status, summary, and tensor hashes; its 1,000 rows all
+contain 16 candidates. H100's
+`oneof_val_extension_remainder96_cap16_v2` was likewise copied to A30 and
+verified. The fixed-checkpoint readout is
+`joint_v1/oneof-expanded16-policy-replay-v1` on A30, with separate A1/B0 row,
+metric, comparison and provenance hashes. Source SHA256s are
+`d7a7edb9d311b1501ffe11ed9a1278a9da319d8583b3c1e88cf96efeaf47796f`
+for the train expander,
+`760bbd07ab5419bf470894f1c59cd36b0aebfa1216f5a72b0bad7f4c437cfa0d`
+for the train extension,
+`b95b852974af5d2ef755cfdcf4e6cf442d0ee29ed47e25a584540bd11be7e8fb`
+for the validation extension, and
+`957264d306bb1455a0005d625415dbd8060cd48e22b705a500bb76a601b6ee6c`
+for the expanded fixed-checkpoint replay.
+
+The first two-row smoke of the new trainer stopped before an update because
+it called `set_pressure_mode`, an API absent from the frozen joint-trainer v4
+on both VMs. Its failed v1 outputs remain diagnostic artifacts. The corrected
+trainer v2 (SHA256
+`29d4c0e38b68b112b0b1bdf32e5ef2e663d586eafe9faddec4335d88d04aaf4b`)
+checks A1's enabled pressure path directly. Both v2 smokes completed two
+epochs with nonzero backbone and head gradients, including A1 factor-executor
+and pressure-role gradients. They exercised the full extension, loss, metric,
+checkpoint and receipt path before the full launch.
+
+The full fixed-schedule runs completed in tmux sessions
+`oneof-rank-full-a1-v2` on H100 and `oneof-rank-full-b0-v2` on A30, writing
+`oneof_rank_full_a1_cap16_v2` and `oneof_rank_full_b0_cap16_v2` under their
+respective study roots. H100's complete A1 run, including both checkpoints,
+curves, validation rows, gradient audit and copied log, was exported via the
+existing restricted VM-to-VM rsync channel by
+`scripts/export_oneof_rank_pilot.py` (SHA256
+`f91f059ba0807b354fc4361441598e2388ce36a2d517a411fcfc041ca544ff34`).
+The A30 destination is `incoming_h100_oneof_rank_full_a1_cap16_v2`; its
+11-file SHA256 manifest matches H100's manifest hash
+`2a9c2812046077a45524fcf8d38332b5d8773f5d16ae751b6747f3c1e52a933e`.
+The local B0 run also has a log and verified 11-file manifest. Both completion
+statuses bind the final epoch-2 checkpoints and validation rows.
+
+`scripts/compare_oneof_expanded_rank_pilot.py` (SHA256
+`22140b522cb4a3850487fa69d3b86327241daa98c5cfd0ca05ca595fc1786887`)
+verified identical shared inputs, schedules and validation source identities,
+then wrote the paired development analysis to
+`oneof_rank_paired_analysis_cap16_v1` on A30, including 5,000 paired source-row
+bootstrap draws. `scripts/evaluate_oneof_rank_paired.py` (SHA256
+`8203cf61f269cd02a849d150637a858c5c996e94ee818a029448d526bbfbbfb1`)
+reloaded both final checkpoints, both original graph representations and the
+same expanded candidates on A30 in fp32. Its output,
+`oneof_rank_common_device_cap16_v1`, completed with verified metric, row,
+comparison and provenance hashes. All 96 selected action indices matched the
+respective original-host readout for each arm. The scientific interpretation
+and caveats are in the linked conceptual document.

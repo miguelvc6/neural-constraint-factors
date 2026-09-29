@@ -143,3 +143,54 @@ training pressure-on and pressure-off arms from a common permitted
 initialization with the other factor
 inputs held fixed. Stage 2 still requires fresh grouped partitions and
 independent full-training seeds.
+
+## Expanded `oneOf` supervision pilot (exploratory)
+
+The original eight-action pools hide a candidate-support problem. A shared,
+label-blind expansion to 16 actions exposes an encoded focus replacement that
+fixes the primary validator in 960/1,000 training graphs and 92/96
+checkpoint-selection-complement validation graphs. Of these, 590 and 60,
+respectively, have no measured checkability loss or secondary regression. The
+original eight-action counts were 317/1,000 and 32/96 for fixes, and 162 and
+17 for fixes without those measured collateral effects. No replacement
+preserves the original invalid triple, so the original EPPF measure remains
+zero by definition. A symbolic fix does not establish that the proposed new
+object is factually true.
+
+With the warm-started joint checkpoints held fixed, the replacement-aware
+policy selects a primary fix on 42/96 validation graphs for A1 and 63/96 for
+B0; the corresponding no-measured-collateral counts are 18 and 42. Both select
+zero fixes under the original base-loss policy. Thus the expanded pool reveals
+learnable signal but currently favors B0. It would be misleading to claim a
+factor advantage from the pool or policy correction alone.
+
+The matched *learning* pilot used exactly the same 16 action candidates,
+symbolic three-class factor labels, loss weights and replacement-aware policy
+for A1 and B0. It warm-started each from its existing two-epoch joint checkpoint
+and trained for two further epochs on all 1,000 expanded `oneOf` training graphs.
+The fixed objective was weighted factor-outcome cross-entropy plus 0.5 times
+cross-entropy on factors whose labels vary within the action pool, plus 0.2
+times a listwise loss that places mass on the minimum measured-risk action set.
+The risk used primary weight 1, secondary-preservation weight 0.5, and the
+structural paired-replacement base-loss waiver. Epoch 2 added the same 0.1
+historical imitation anchor in both arms. The final epoch was the evaluation
+checkpoint; the 96 already-inspected complementary validation graphs were
+diagnostic only and did not select coefficients or checkpoints.
+
+The common-device final replay agrees with both original-host action readouts
+on all 96 graphs. A1 improved from 42 to **84** primary fixes, and B0 from 63
+to **87**. Fixes without measured collateral effects rose from 18 to **56** for
+A1 and from 42 to **57** for B0, against a pool ceiling of 60. Both models
+selected 92 structural replacements, lost checkability on 34/3,862
+opportunities, and made no secondary regression. A1 and B0 chose the same
+candidate in 91/96 graphs; among the five disagreements, B0 fixed the primary
+constraint in three cases where A1 did not, while two disagreements had the
+same measured outcome. Final factor-outcome NLL was 0.086 for A1 versus 0.066
+for B0. The exploratory paired bootstrap interval for A1 minus B0 primary
+fixes is −7 to 0 graphs. The strongest supported conclusion is that richer
+validator supervision and the corrected action policy help **both** models,
+largely closing the original A1 gap but not demonstrating a factor-specific
+advantage. The validation set was inspected during design, the encoders and
+heads were warm-started, and factual truth of replacement objects remains
+unverified. A positive mechanism claim still requires independent seeds, a
+fresh grouped test, and an ablation that isolates the factor pathway.

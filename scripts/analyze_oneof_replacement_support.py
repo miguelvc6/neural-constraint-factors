@@ -108,7 +108,9 @@ def run(args: argparse.Namespace) -> None:
             raw = [json.loads(line) for line in stream]
         if len(raw) != source_summary["rows"]:
             raise ValueError("Expanded row count differs from summary")
-        budgets = tuple(sorted({8, 16, 32, int(source_summary["cap"])}))
+        cap = int(source_summary["cap"])
+        budgets = tuple(sorted(budget for budget in {8, 16, 32, cap}
+                               if budget <= cap))
         rows = [analyze_record(record, budgets) for record in raw]
         keys = [r["identity"]["source_key"] for r in rows]
         if len(set(keys)) != len(keys):
