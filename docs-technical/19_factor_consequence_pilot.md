@@ -1940,3 +1940,6 @@ not a trained pressure-off result. A later off-pressure training run must keep
 candidate identities and symbolic labels fixed while recomputing its own
 model-dependent features; the research interpretation limits are in the
 [supervision protocol](../docs-conceptual/14_factor_consequence_supervision.md).
+The source and receipt were also copied into A30's isolated runtime and their
+SHA256 values and receipt source binding were verified there; the original H100
+artifacts remain intact.
