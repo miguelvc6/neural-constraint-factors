@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -35,6 +36,43 @@ def write_rows(path: Path, records: list[dict]) -> None:
         for record in records:
             stream.write(json.dumps(record, allow_nan=False) + "\n")
     temp.replace(path)
+
+
+def validation_rows_for_scope(cache, trainer, *, per_family: int, seed: int,
+                              scope: str, trained_selection: dict):
+    selected, selected_receipt = trainer.select_rows(cache, "val", per_family, seed)
+    if selected_receipt != trained_selection:
+        raise ValueError("Checkpoint-selection validation identities differ from training")
+    if scope == "selected":
+        return selected, selected_receipt
+    selected_keys = {str(row["identity"]["source_key"]) for row in selected}
+    all_rows = list(cache.rows("val"))
+    keys = [str(row["identity"]["source_key"]) for row in all_rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Full validation cache has duplicate source identities")
+    if not selected_keys.issubset(keys):
+        raise ValueError("Checkpoint-selection identities are absent from the full cache")
+    rows = (all_rows if scope == "all" else
+            [row for row in all_rows if str(row["identity"]["source_key"]) not in selected_keys]
+            if scope == "remainder" else None)
+    if rows is None:
+        raise ValueError(f"Unknown validation scope: {scope}")
+    rows.sort(key=lambda row: int(row["identity"]["split_row_index"]))
+    counts = Counter(str(row["identity"]["constraint_type"]) for row in rows)
+    receipt = {
+        "split": "val", "scope": scope, "rows": len(rows),
+        "per_family": dict(sorted(counts.items())),
+        "families": sorted(counts),
+        "selection": "all completed v2 validation cache rows" if scope == "all"
+                     else "completed v2 validation cache rows excluding checkpoint-selection identities",
+        "source_keys_sha256": hashlib.sha256(
+            "\n".join(str(row["identity"]["source_key"]) for row in rows).encode()
+        ).hexdigest(),
+        "excluded_checkpoint_selection_sha256": selected_receipt["source_keys_sha256"],
+    }
+    if not rows:
+        raise ValueError("Requested validation scope is empty")
+    return rows, receipt
 
 
 def run(args) -> None:
@@ -109,17 +147,20 @@ def run(args) -> None:
         policy.configure(device)
         cache = probe.Cache(train_directory=study / "cache_train_v2",
                             val_directory=study / "cache_val_v2")
-        val_rows, selection = trainer.select_rows(
-            cache, "val", configurations["a1"]["args"]["val_per_family"],
-            configurations["a1"]["args"]["seed"],
+        val_rows, selection = validation_rows_for_scope(
+            cache, trainer,
+            per_family=configurations["a1"]["args"]["val_per_family"],
+            seed=configurations["a1"]["args"]["seed"],
+            scope=args.validation_scope,
+            trained_selection=configurations["a1"]["val_selection"],
         )
-        if selection != configurations["a1"]["val_selection"]:
-            raise ValueError("Replay validation selection differs from training")
         a1_parent_config = study / "parents/a1/config.json"
         a1_cfg = ModelConfig.from_mapping(json.loads(a1_parent_config.read_text())["model_config"])
         a1_graphs, a1_graph_receipt = trainer.load_selected_graphs(source, a1_cfg, "val", val_rows)
-        if (a1_graph_receipt != configurations["a1"]["graph_receipts"]["a1_val"]
-                or a1_graph_receipt != configurations["b0"]["graph_receipts"]["a1_val"]):
+        if args.validation_scope == "selected" and (
+            a1_graph_receipt != configurations["a1"]["graph_receipts"]["a1_val"]
+                or a1_graph_receipt != configurations["b0"]["graph_receipts"]["a1_val"]
+        ):
             raise ValueError("A1 validation graph shards differ from trained pilot")
         b0_graphs = {}
         source_receipts = {"a1": a1_graph_receipt}
@@ -135,7 +176,8 @@ def run(args) -> None:
             model_cfg = ModelConfig.from_mapping(json.loads(parent_config.read_text())["model_config"])
             if kind == "b0":
                 b0_graphs, b0_graph_receipt = trainer.load_selected_graphs(source, model_cfg, "val", val_rows)
-                if b0_graph_receipt != config["graph_receipts"]["b0"]["val"]:
+                if (args.validation_scope == "selected"
+                        and b0_graph_receipt != config["graph_receipts"]["b0"]["val"]):
                     raise ValueError("B0 validation graph shards differ from trained pilot")
                 source_receipts["b0"] = b0_graph_receipt
             model = evaluation.load_trained_model_for_eval(
@@ -172,7 +214,10 @@ def run(args) -> None:
             "a1_best_sha256": sha256(a1_dir / "best.pt"),
             "b0_best_sha256": sha256(b0_dir / "best.pt"),
             "paired": pair, "graph_receipts": source_receipts,
-            "validation_selection": selection, "device": str(device),
+            "validation_selection": selection, "validation_scope": args.validation_scope,
+            "checkpoint_selection_val": configurations["a1"]["val_selection"],
+            "interpretation_limit": "Validation cache was inspected in earlier stage-0 work; the remainder is disjoint from this joint pilot's checkpoint-selection rows but is not a fresh held-out test.",
+            "device": str(device),
             "rows_per_model": len(val_rows),
         }
         atomic_json(output / "provenance.json", provenance)
@@ -209,6 +254,8 @@ if __name__ == "__main__":
     parser.add_argument("--b0-run-name", default="b0-100x32-seed91427")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--cpu-threads", type=int, default=4)
+    parser.add_argument("--validation-scope", choices=("selected", "remainder", "all"),
+                        default="selected")
     parser.add_argument("--wait-seconds", type=int, default=0)
     parser.add_argument("--collection-session", default="joint-a1-verify-v1")
     run(parser.parse_args())

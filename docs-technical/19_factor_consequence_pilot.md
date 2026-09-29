@@ -227,3 +227,20 @@ checkability. It reports a stricter ceiling with no secondary regression and
 checks the exact cached outcomes against the replay-selected candidate
 indices. This separates a scorer-ranking failure from missing candidate
 support before choosing the next training intervention.
+
+On the 320 checkpoint-selection rows, the fixed-pool audit found 16 A1-only
+repair-with-checkability-loss cases. Three `valueRequiresStatement` cases
+contain a checkability-safe repair in the eight-candidate pool; 13
+`conflictWith` cases do not. The missing alternatives mean a new ranking loss
+over this pool cannot remove most of that specific excess checkability loss.
+The next pool revision should be shared by A1 and B0, generated without
+validation labels, and examined for both repair and checkability support.
+
+Before changing the candidate generator, `evaluate_joint_consequence_pilot.py`
+can also replay the complete v2 validation cache or its complement to the
+320 checkpoint-selection identities. The complement run is
+`joint_v1/comparison-remainder-960-seed91427`, with
+`joint_v1/paired-analysis-remainder-960-seed91427` as its paired analysis.
+This is an exploratory robustness check. The complement was excluded from
+this joint pilot's checkpoint selection, but the full validation cache was
+inspected in earlier stage-0 work and is not an untouched test set.
