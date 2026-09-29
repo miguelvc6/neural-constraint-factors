@@ -54,11 +54,11 @@ def local_gpu_ready(repo: Path, host: str) -> bool:
 
 
 def parent_files_ready(repo: Path, seed: int, host: str, parent_plan: dict) -> bool:
-    missing = []
+    missing_parents = []
     for arm in ("a1", "b0"):
         run = (repo / parent_plan["runs"][f"{arm.upper()}:{seed}"]["config"]).parent
         if not (run / "training_complete.json").is_file():
-            missing.append(f"{arm} parent")
+            missing_parents.append(f"{arm} parent")
     if host == "a30":
         transfer = repo / STUDY / f"collection_a1_seed{seed}.json"
         watcher = "grouped-parent-a1-collection"
@@ -68,15 +68,19 @@ def parent_files_ready(repo: Path, seed: int, host: str, parent_plan: dict) -> b
         watcher = "grouped-parent-b0-import-v3"
         watcher_status = repo / STUDY / "b0_import_status_v3.json"
     if not transfer.is_file():
-        missing.append("parent transfer")
-    if not missing:
-        return True
-    state = read_json(watcher_status)
-    if state.get("status") == "failed":
-        raise RuntimeError(f"Grouped parent transfer failed: {state}")
-    if not has_session(watcher):
-        raise RuntimeError(f"Grouped seed {seed} waits for {missing}, but {watcher} is absent")
-    return False
+        state = read_json(watcher_status)
+        if state.get("status") == "failed":
+            raise RuntimeError(f"Grouped parent transfer failed: {state}")
+        if state.get("status") == "complete":
+            raise ValueError(f"Grouped {watcher} completed without seed {seed} receipt")
+        if not has_session(watcher):
+            raise RuntimeError(f"Grouped seed {seed} waits for its parent transfer, but {watcher} is absent")
+    if missing_parents:
+        arm = PARENT[host][0]
+        parent_queue = read_json(repo / STUDY / f"queue_{arm}_status.json")
+        if parent_queue.get("status") == "complete":
+            raise ValueError(f"Grouped parent queue completed without seed {seed} artifacts: {missing_parents}")
+    return not missing_parents and transfer.is_file()
 
 
 def verify_runner(repo: Path, seed: int, host: str, plan_path: Path) -> dict:

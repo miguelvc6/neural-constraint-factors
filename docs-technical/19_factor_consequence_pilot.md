@@ -2148,3 +2148,81 @@ not open confirmation data or manufacture a significance claim from three
 seeds. The local summary test and live A30 preflight passed. Detached tmux
 `grouped-pressure-three-seed-summary` was verified live at 21:52 UTC in
 `waiting_for_prerequisites` state. No result summary exists yet.
+
+### Grouped frozen-head role diagnostic after the profile gate
+
+The seed-42 grouped engineering pilot completed on 29 September, and its
+readiness audit returned `ready_for_recipe` with both joint-training stability
+flags true. The resulting frozen full-development recipe has SHA256
+`5d34e57dfc5e496da45dfa0604f57ccec929f3481a6a0d1485d49f9099a6fbcb`.
+The new, read-only `scripts/analyze_grouped_profile_head_roles.py` checks the
+saved head-prediction hashes, cache receipts, and selection Parquet identities,
+then applies the same canonical-subject paired bootstrap used by the later
+full-seed comparison. Its A30 runtime copy has SHA256
+`4b9426aeb00f434e91ad356705a1592c0dddf3f56a5cc317e0b9b5d408b3d4b6`;
+the completed JSON diagnostic is
+`grouped_profile_head_role_diagnostic_v1.json` (SHA256
+`febee2a53605933e0ea06df4ca0ecc95161feed250387bec44ffb9db306b5a82`).
+The A1 and B0 learned heads contain 998,790 and 999,235 parameters,
+respectively.
+
+| Profile selection scope | Rows / subjects | A1 vs B0 known-outcome contrast | A1 vs B0 EPPF | A1 vs B0 risk regret |
+| --- | ---: | ---: | ---: | ---: |
+| All | 921 / 883 | 0.869 vs 0.754 | 0.722 vs 0.547 | 0.237 vs 0.411 |
+| Grouped event | 95 / 95 | 0.512 vs 0.600 | 0.032 vs 0.179 | 0.901 vs 0.755 |
+| Ordinary | 826 / 788 | 0.910 vs 0.772 | 0.801 vs 0.590 | 0.161 vs 0.371 |
+
+For the event rows, the paired A1-minus-B0 EPPF difference is -0.147
+(2,000-draw canonical-subject 95% interval [-0.221, -0.084]); the regret
+difference is +0.145 ([+0.082, +0.216], where lower is better). All 95 event
+pools have a primary-safe candidate, but the frozen heads select one in only
+3 A1 and 17 B0 rows. A1's all-row checkability-loss rate is 166/32,265
+versus B0's 106/32,265; its paired interval includes zero. These are
+single-seed frozen-head **development profile** diagnostics. The ordinary-row
+gain must not be mistaken for a grouped-event gain; neither the joint model
+nor the three full seeds are represented by this table.
+
+The separately completed two-epoch **joint** profile replay over the same
+921 rows is saved in `grouped_profile_pilot_seed42_v1/replay_all/paired_subject_analysis_v2.json`
+(SHA256 `30c89092d661a16e7983e5e627053b51d49eff08d82afcd9f36088f4b363d6ce`).
+Joint A1 improves overall EPPF (0.757 vs 0.642 for B0) and lowers the
+overall checkability-loss rate (0.00118 vs 0.00459), yet the grouped event
+remains adverse: event EPPF is 6/95 vs 13/95, and event risk regret is 0.870
+vs 0.796 (paired A1-minus-B0 interval [+0.005, +0.147]). The event contrast
+accuracy gap largely disappears (0.571 vs 0.561), so classification contrast
+alone would conceal the remaining action-selection problem. This is still a
+single-seed, small-profile development result; the released full campaign is
+the planned next check.
+
+### H100 full-release coordinator recovery
+
+The verified gate reached H100 and A30 began full seed 42. H100's original
+release then stopped before preparing seed 43: its queue incorrectly required
+the completed B0-import tmux session to remain live while it waited for the
+still-running A1 parent. The B0 transfer receipts for all three seeds were
+already complete. This was a coordinator wait-condition error, not a training
+failure. A regression test now covers the case of a completed transfer and
+an unfinished local parent.
+
+The repaired coordinator is staged only as H100 runtime
+`queue_grouped_full_seeds_recovery_v2.py` (SHA256
+`3a58e4b4de933e444500e5f7c29bbc5ed9dea139509e9ab758142e3e1de5da69`).
+It waits for the parent queue independently and checks a transfer watcher only
+when the corresponding transfer receipt is absent. The recovery controller
+`recover_grouped_full_h100_release_v1.py` (SHA256
+`bbf19b79bd9b28dd7c75b3b1d410eaa9978e7be66f47e403af265485aeafb339`)
+verified the unchanged Git checkout, frozen recipe and gate, and exact known
+failure. It preserved the original failed release, queue and log with manifest
+SHA256 `b9f3e352db2c4ae2caaa89d17d702d06fa3f97c5c32072a3890645178087d141`.
+The failed pressure-dependent watcher statuses/logs were likewise preserved
+under `recovery_h100_v1/dependent_failures` (manifest SHA256
+`ad19b5a564219bf740bf9120c9dbed9136ce51eb921531469510e21f95d14e56`).
+
+At 22:31 UTC, the repaired H100 queue was live in tmux
+`grouped-full-h100-release`, waiting for A1 parent seed 43. The pressure-off
+parent, parent export, consequence, and result export sessions were restarted
+and verified in their corresponding waiting states. No H100 full-seed plan or
+scientific job had started before recovery, and this coordinator fix changes
+none of the frozen candidate, model, training, replay, or comparison commands.
+The H100 release remains incomplete until seeds 43 and 44 finish and their
+transfer manifests pass verification.

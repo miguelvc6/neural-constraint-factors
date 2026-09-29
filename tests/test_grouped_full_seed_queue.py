@@ -40,6 +40,8 @@ class GroupedFullSeedQueueTest(unittest.TestCase):
             repo = Path(directory)
             plan = {"runs": {arm + ":42": {"config": f"models/{arm}/config.json"}
                              for arm in ("A1", "B0")}}
+            write_json(repo / STUDY / "queue_b0_status.json",
+                       {"status": "running"})
             write_json(repo / STUDY / "a1_collection_status.json",
                        {"status": "waiting_for_a1"})
             with patch("queue_grouped_full_seeds.has_session", return_value=True):
@@ -60,6 +62,25 @@ class GroupedFullSeedQueueTest(unittest.TestCase):
                        return_value={"host": "a30-seed42", "jobs": [1]}):
                 with self.assertRaisesRegex(ValueError, "plan differs"):
                     ensure_plan(repo, "a30", 42, recipe)
+
+    def test_completed_transfer_does_not_require_its_old_session(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            plan = {"runs": {arm + ":43": {"config": f"models/{arm}/config.json"}
+                             for arm in ("A1", "B0")}}
+            write_json(repo / STUDY / "queue_a1_status.json",
+                       {"status": "running"})
+            write_json(repo / STUDY / "b0_import_status_v3.json",
+                       {"status": "complete"})
+            write_json(repo / STUDY / "b0_import_seed43.json",
+                       {"status": "verified"})
+            write_json(repo / "models/B0/training_complete.json",
+                       {"status": "complete"})
+            with patch("queue_grouped_full_seeds.has_session", return_value=False):
+                self.assertFalse(parent_files_ready(repo, 43, "h100", plan))
+            write_json(repo / "models/A1/training_complete.json",
+                       {"status": "complete"})
+            self.assertTrue(parent_files_ready(repo, 43, "h100", plan))
 
     def test_runner_roster_and_plan_hash_must_match(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
