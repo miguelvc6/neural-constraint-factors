@@ -520,3 +520,17 @@ sample can even teach the hard safe-versus-harmful primary-fix distinction.
 Its labels are used only for this training-support audit, never to alter
 evaluation candidate membership. Unknown outcomes and factual validity remain
 outside that narrower proxy.
+
+The completed training-only audit confirms the contrast bottleneck. Among
+1,000 sampled primary-`conflictWith` training graphs, 917 have a
+base-preserving primary fix in the original eight actions, 316 have one with
+no observed secondary regression or checkability loss, and 646 have a harmful
+one. Only **45** contain *both* kinds of primary fix. Across all ten primary
+families, the both-kind count is **155/10,000**; primary-`oneOf` contributes
+zero because its repairs cannot preserve the original invalid base triple.
+The most frequent primary-fix secondary regressions in this sample are
+`conflictWith`→`type` (160 graphs) and
+`conflictWith`→`itemRequiresStatement` (85). These counts support targeted
+training-pool construction, but do not by themselves define a clean grouped
+holdout or prove a model has learned the hard distinction. The proxy does not
+certify factual truth or all unknown-outcome behavior.

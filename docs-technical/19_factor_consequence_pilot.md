@@ -972,4 +972,14 @@ explicit and does not equate its proxy with factual validity. A synthetic
 safe/harmful contrast and all 128 rows of the first cache chunk passed the
 focused row check. The full verified-cache pass launched on A30 in tmux
 `training-contrasts-audit-v1`, writing
-`training_primary_fix_contrasts_v1`. Results are pending.
+`training_primary_fix_contrasts_v1`. It completed with verified summary
+SHA256 `bd9de4b55679da4b62ee3553ed2fe01803bebd4c703a3214dd75c667a08484dc`.
+On all 10,000 training graphs, 8,832 had a base-preserving primary fix, 8,136
+had a no-observed-collateral fix, 851 had an observed-harmful fix, and only
+155 had both kinds. For primary `conflictWith`, the corresponding counts among
+1,000 graphs were 917, 316, 646 and **45**. For primary `oneOf`, all four were
+zero under the base-preserving definition. Among base-preserving primary
+fixes, the most frequent secondary-regression graph pairs were
+`conflictWith|type` (160) and `conflictWith|itemRequiresStatement` (85).
+These are training-pool resource counts, not model outcomes; they use the
+script's explicitly narrower observed-collateral proxy.
