@@ -1520,3 +1520,19 @@ The profile reads only grouped `train` and `val`, not confirmation. Its results
 are an operational/support screen, not the full three-seed experiment. A gate
 failure or parent/transfer mismatch is recorded as `failed` and halts the
 queue without starting the larger cache or model fits.
+
+`scripts/evaluate_grouped_joint_consequence.py` (SHA256
+`d3725697943e2a32230e83ba345356cec9c11c5448fd79d93e2e36ef5714aaf6`)
+provides common-device replay for a future paired grouped joint run. It takes
+explicit source, trainer, run, parent, head and cache directories; checks the
+paired selection/cache provenance, source commit, saved artifact hashes and
+per-arm parent/head receipts; reloads the selected checkpoint; and writes
+per-arm metrics, source-keyed rows and a hashed completion receipt. It can
+replay the exact checkpoint-selection rows or all completed selection-cache
+rows without reading confirmation. A source-identical copy, together with the
+grouped joint trainer, is staged on A30 for later consolidated evaluation.
+On H100, a CPU replay of the completed one-row grouped joint engineering smokes
+reproduced both saved best validation losses and both row-file hashes exactly
+(A1 0.4934005794; B0 0.5582313601). The two-row `all` selection-cache path
+also completed with every output hash verified. These small samples test the
+evaluation plumbing only; they are not estimates of a factor-model benefit.
