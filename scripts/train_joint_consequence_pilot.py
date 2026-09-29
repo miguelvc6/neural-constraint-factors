@@ -61,13 +61,16 @@ def artifact_directory(study: Path, explicit: str | None, default: str) -> Path:
     return (Path(explicit) if explicit else study / default).resolve()
 
 
-def select_rows(cache, split: str, per_family: int, seed: int):
+def select_rows(cache, split: str, per_family: int, seed: int,
+                *, allow_capped: bool = False):
     if per_family < 1:
         raise ValueError("per_family must be positive")
     groups = defaultdict(list)
     for row in cache.rows(split):
         groups[str(row["identity"]["constraint_type"])].append(row)
     selected = []
+    selected_counts = {}
+    capped_families = {}
     for family in sorted(groups):
         ordered = sorted(
             groups[family],
@@ -75,9 +78,13 @@ def select_rows(cache, split: str, per_family: int, seed: int):
                 f"{seed}:{split}:{row['identity']['source_key']}".encode()
             ).hexdigest(),
         )
-        if len(ordered) < per_family:
+        if len(ordered) < per_family and not allow_capped:
             raise ValueError(f"Only {len(ordered)} {split} rows for {family}")
-        selected.extend(ordered[:per_family])
+        count = min(len(ordered), per_family)
+        selected.extend(ordered[:count])
+        selected_counts[family] = count
+        if count < per_family:
+            capped_families[family] = count
     selected.sort(key=lambda row: int(row["identity"]["split_row_index"]))
     identity_digest = hashlib.sha256(
         "\n".join(str(row["identity"]["source_key"]) for row in selected).encode()
@@ -86,6 +93,9 @@ def select_rows(cache, split: str, per_family: int, seed: int):
         "split": split,
         "rows": len(selected),
         "per_family": per_family,
+        "actual_per_family": selected_counts,
+        "capped_families": capped_families,
+        "small_family_policy": "use_all_available" if allow_capped else "require_full_quota",
         "families": sorted(groups),
         "selection": "SHA256(seed:split:source_key) rank within family, independent of labels",
         "source_keys_sha256": identity_digest,
@@ -423,7 +433,10 @@ def run(args) -> None:
                 if manifest["parents"][name] != actual:
                     raise ValueError(f"{name.upper()} parent differs from consequence cache")
         train_rows, train_selection = select_rows(cache, "train", args.train_per_family, args.seed)
-        val_rows, val_selection = select_rows(cache, "val", args.val_per_family, args.seed)
+        val_rows, val_selection = select_rows(
+            cache, "val", args.val_per_family, args.seed,
+            allow_capped=args.allow_capped_val,
+        )
         head, statistics, head_receipt = load_head(
             probe, args.model, study, cache, device, head_directory=head_dir
         )
@@ -573,6 +586,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--pressure-mode", choices=("on", "off"), default="on")
     p.add_argument("--train-per-family", type=int, default=100)
     p.add_argument("--val-per-family", type=int, default=32)
+    p.add_argument("--allow-capped-val", action="store_true",
+                   help="Select every available row in validation families below the quota")
     p.add_argument("--seed", type=int, default=91427)
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--batch-graphs", type=int, default=4)

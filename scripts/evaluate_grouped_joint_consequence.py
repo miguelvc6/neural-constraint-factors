@@ -87,9 +87,15 @@ def selected_rows(cache, trainer, configurations: dict, scope: str) -> tuple[lis
     if a1["val_selection"] != b0["val_selection"]:
         raise ValueError("Paired checkpoint-selection identities differ")
     args = a1["args"]
-    selected, receipt = trainer.select_rows(
-        cache, "val", args["val_per_family"], args["seed"]
-    )
+    if args.get("allow_capped_val", False):
+        selected, receipt = trainer.select_rows(
+            cache, "val", args["val_per_family"], args["seed"],
+            allow_capped=True,
+        )
+    else:
+        selected, receipt = trainer.select_rows(
+            cache, "val", args["val_per_family"], args["seed"]
+        )
     if receipt != a1["val_selection"]:
         raise ValueError("Current val cache differs from checkpoint selection")
     if scope == "selected":

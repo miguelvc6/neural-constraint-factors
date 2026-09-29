@@ -1619,3 +1619,26 @@ relative regret development gate only when checkability and all three seed
 directions also qualify. It produces `inconclusive` when a denominator or
 informative contrast is missing or B0 regret is negligible. Synthetic receipt
 and gate tests pass; no real full-seed summary exists yet.
+
+The grouped expressible selection source has only 21 `oneOf` and 101
+`valueRequiresStatement` rows. Its joint trainer's earlier strict
+`--val-per-family 128` contract would therefore fail before training. Before
+reading any new grouped validator outcomes, the joint trainer gained an
+explicit `--allow-capped-val` option: retain the source-key SHA256 ranking and
+take all available rows when a family has fewer than the declared quota.
+Training still requires its full per-family quota. The selection receipt now
+records requested quota, actual per-family counts, capped families, and policy;
+common-device replay reconstructs and checks that exact receipt. This is
+checkpoint selection only; final development evaluation still replays all
+15,659 expressible selection rows. The grouped expressible training source has
+at least 1,426 rows in every primary family, so the planned 1,000-per-family
+joint training sample retains its strict quota. The source-identical staged V2 trainer
+SHA256 is `ece88193651b23207af0aa067681d3c5f76ad5ecae0318912305150301942c11`
+and the grouped replay SHA256 is
+`87ad4b453e06e1e0538957f084e31ac7096b5a95d836135c7d0071275953211a`.
+A H100 metadata-only execution of those staged sources selected 1,146 rows,
+including 114 event rows, with caps of 21 and 101 respectively. The replay
+helper reproduced the exact ordered selected identities and source-key SHA256
+`3e425fbe306625f2beb4e1f81c301b9b4d1034d1761376901f2ee9eeabcde342`.
+This differs from the cache builder's separately ranked 128-per-family sample
+of 117 event rows; neither sample consulted candidate outcomes.

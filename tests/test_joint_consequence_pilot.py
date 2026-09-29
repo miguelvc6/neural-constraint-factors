@@ -47,6 +47,36 @@ def test_subset_selection_is_independent_of_candidate_labels() -> None:
     assert repeated_receipt["source_keys_sha256"] == receipt["source_keys_sha256"]
 
 
+def test_capped_validation_sampler_keeps_small_family_without_label_selection() -> None:
+    rows = [
+        {"identity": {"split": "val", "split_row_index": index,
+                      "constraint_type": family, "source_key": f"{family}:{index}"},
+         "candidate_outcome": torch.tensor([[index % 3]])}
+        for family, size in (("conflictWith", 5), ("oneOf", 2))
+        for index in range(size)
+    ]
+    try:
+        pilot.select_rows(FakeCache(rows), "val", 4, 91427)
+    except ValueError as error:
+        assert "oneOf" in str(error)
+    else:
+        raise AssertionError("Strict sampler accepted an undersized family")
+    selected, receipt = pilot.select_rows(
+        FakeCache(rows), "val", 4, 91427, allow_capped=True
+    )
+    assert len(selected) == 6
+    assert receipt["actual_per_family"] == {"conflictWith": 4, "oneOf": 2}
+    assert receipt["capped_families"] == {"oneOf": 2}
+    keys = [row["identity"]["source_key"] for row in selected]
+    for row in rows:
+        row["candidate_outcome"][:] = 2
+    repeated, repeated_receipt = pilot.select_rows(
+        FakeCache(rows), "val", 4, 91427, allow_capped=True
+    )
+    assert [row["identity"]["source_key"] for row in repeated] == keys
+    assert repeated_receipt == receipt
+
+
 def test_b0_scope_pooling_backpropagates_to_aligned_base_nodes() -> None:
     graph = SimpleNamespace(
         factor_node_index=torch.tensor([3]),

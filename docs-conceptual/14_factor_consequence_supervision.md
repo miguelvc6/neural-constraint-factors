@@ -369,7 +369,11 @@ family development sampler would include only 117 event rows, before checking
 whether any candidate contrast is informative. Its profile-sized subset is an
 engineering and support check, not the grouped interaction readout. For the
 final grouped development comparison, cache and evaluate the complete 15,659-
-row expressible checkpoint-selection split for each paired parent seed. Report
+row expressible checkpoint-selection split for each paired parent seed. For
+the joint trainer's smaller checkpoint-selection pass, request 128 rows per
+primary family and take all available rows in families below that quota;
+the selection is determined by source-key hashes, not validator outcomes.
+Report
 event and ordinary results separately under the frozen source-group roles, as
 well as the aggregate, and retain the 1,215 excluded unexpressible historical-
 target rows as an explicit coverage denominator. This decision uses role and
