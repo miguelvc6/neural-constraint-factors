@@ -893,3 +893,44 @@ and 16 versus 2 across the three seeds.
 The common-device replay removes evaluation-device variation, while the
 seed-42 training-device difference remains a caveat. These are frozen-parent,
 selected-head, inspected-validation results, not fresh full-model evidence.
+
+## Matched factor-state binding control
+
+The [interpretation and predeclared development gate](../docs-conceptual/15_joint_consequence_pilot_interpretation.md)
+specify the next control before its results. `scripts/train_factor_state_derangement_ablation.py`
+(SHA256 `caa14f7cb197b35aa8f8f7ca25c6490a0280ce595965b58c78ce9709e27b9ec2`)
+wraps the same immutable consequence trainer and, for each graph and factor
+family with at least two factors, rotates the cached state vectors by a
+nonzero shift chosen from the SHA256 of source key and family. It uses no
+candidate or validator outcome. The exact state multiset in each graph/family
+remains intact; only its binding to factor metadata changes. A synthetic test
+checked determinism, nontrivial rotation, unchanged labels, singleton
+behavior and unchanged input. A full read of the 96 checksum-verified
+`conflictWith` cache rows checked unchanged candidate outcomes and identical
+per-family state multisets. It found 7,057 positionally reassigned factor
+vectors of 7,192; 7,053 vectors changed numerically because some states were
+identical.
+
+The wrapper is staged with the same SHA256 on both VMs. Seed 42 launched on
+A30 in tmux `deranged-a1-seed42-v1`; seeds 43 and 44 launched concurrently on
+H100 in `deranged-a1-seed43-v1` and `deranged-a1-seed44-v1`. All use the same
+training and validation cache roots, 12-epoch cap, patience 3, 16-row batch,
+1,000,000-parameter budget, AdamW rate 0.0003 and decay 0.0001, dropout 0.1,
+and head seeds as their aligned and mean-state controls. The output root is
+`derangement_ablation_v1` in each VM's study directory. Initial status files
+show the three training processes preparing; no outcome is available yet.
+
+`scripts/evaluate_factor_state_derangement_ablation.py` (SHA256
+`9daecf02329ddcf6eb97d852b50b4bff4050f34157c4211001a1f24e8cbf77ed`)
+is staged on A30. It replays the three completed heads on one CPU device with
+the same 96 source graphs, checks the transformation mode and wrapper hash,
+and compares against the same aligned A1/B0 readouts. The H100 export and A30
+evaluation coordinators use `scripts/coordinate_factor_state_derangement.py`
+(SHA256 `ed8c010380851af51855fae3efb2b9953590ab47f3dc1bd767a53507af8c8bbd`),
+adapted only for the new paths and staged scripts, and run in detached tmux
+`deranged-export-v1` and `deranged-evaluate-v1`. The A30 paired coordinator,
+`scripts/coordinate_factor_state_derangement_paired.py` (SHA256
+`19283a6635992013083d930f065edd13f85b8ee1427d1e7dccf9c26e48dd3b31`),
+runs in `deranged-paired-v1` and calls the already self-checked, checksum-bound
+5,000-draw paired analysis after replay. All three coordinator receipts are
+running. The full chain can complete without the laptop connection.
