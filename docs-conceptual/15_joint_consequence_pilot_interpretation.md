@@ -587,7 +587,10 @@ exact full-safety labels. They show that simply holding out a frequent family
 pair would discard much of training, while the most relevant consequence
 contrast remains too thin in the current pool. The planned grouped test should
 fix a precise scoped interaction after the full training-population structural
-index completes, and the shared training candidate grammar needs enough
-safe-versus-harmful primary-fix contrasts before a large model campaign is
-justified. The [execution record](../docs-technical/19_factor_consequence_pilot.md)
+index completes. Safe-option *feasibility recognition* and abstention remain
+testable when the candidate pool contains graphs both with and without a safe
+action; a specific collateral-ranking claim additionally needs enough
+safe-versus-harmful alternatives within the same graph. Do not conflate those
+two estimands or manufacture supposedly safe edits when the bounded validator
+imposes a real tradeoff. The [execution record](../docs-technical/19_factor_consequence_pilot.md)
 binds this audit to source and graph checksums.
