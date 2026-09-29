@@ -1477,3 +1477,17 @@ and `7a2319d0bf936f2f08b7752139a1e1e8113245155896d88fad304375f29790c3`.
 The tiny NLL values are engineering diagnostics only. Production cache sizing,
 full-parent action-feature diversity, equally supervised model training and
 confirmation evaluation remain outstanding.
+
+`scripts/import_grouped_b0_parents.py` (SHA256
+`310264dbfdc31adaab0e9117e82bdc8c06911b97845fedf786fd2bb3c687248d`)
+is the H100-side counterpart to the A1 export watcher. Its restricted-rsync
+preflight pulled the live A30 plan and queue status, confirmed common plan
+SHA256 `e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199`,
+and found no completed B0 seed yet. H100 tmux `grouped-parent-b0-import` was
+launched at 17:21 UTC. It waits for each A30 queue-verified seed, pulls the
+completed run directory, log and exit receipt directly from A30, rehashes the
+checkpoint/config/history against `training_complete.json`, and checks the
+frozen config snapshot, semantic identity and queue receipt. It writes
+`b0_import_seedNN.json` only after verification. Its status is
+`grouped_parent_plan_v1/b0_import_status.json`; no B0 full parent had been
+imported at launch. This transfer does not depend on the laptop remaining on.
