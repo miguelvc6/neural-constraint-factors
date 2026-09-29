@@ -1754,3 +1754,9 @@ At that check, B0 seed 42 had finished 30 epochs (best epoch 22) and B0 seed
 paired consequence result, mechanism ablation, or confirmation result exists
 yet. The engineering profile waits until the B0 parent queue releases A30's
 GPU and A1 seed 42 has a verified A30 collection receipt.
+
+The imported B0 seed-42 checkpoint also passed an H100 CPU inference smoke
+against an actual grouped training graph. Loading through the evaluation
+model loader and running `forward_for_evaluation` produced finite edit logits
+of shape `[1, 6, 12335]`. This checks runtime compatibility after transfer;
+it is not an evaluation metric or a substitute for the later paired replay.
