@@ -1906,3 +1906,14 @@ pilot/audit/recipe files and writes a verified import receipt. It refuses a
 waiting or failed A30 readiness gate and will not overwrite conflicting local
 files. Its live restricted-rsync preflight succeeded at 20:15 UTC and read
 `waiting_for_pilot`, with no recipe present; no gate files were published.
+
+H100 tmux `grouped-full-gate-import` now runs
+`scripts/queue_grouped_full_gate_import.py` (SHA256
+`08c1252794f4f95432cd26dc5cc26d05f8fd6a0191ce3a2d950ff616616a4280`).
+The restricted rsync route supports `--ignore-missing-args`, so the watcher
+can distinguish an absent not-yet-frozen recipe from a transfer failure.
+It polls the A30 readiness status and recipe, invokes the verified importer
+when both are ready, and records the H100 import receipt. Its live status was
+`waiting_for_a30_gate` at 20:21 UTC. The full GPU seed queues remain staged;
+they will be launched only after the measured recipe and host assignment are
+fixed.
