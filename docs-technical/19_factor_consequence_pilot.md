@@ -111,3 +111,60 @@ study root. The first queue's ledgers, checkpoints and logs are retained as
 diagnostic artifacts. This repair leaves the original parent A1 checkpoint
 unchanged; the status of its gold-edit auxiliary pathway remains a separate
 training-audit finding before any full architecture claim.
+
+## Warm-start joint-supervision feasibility pilot
+
+`scripts/train_joint_consequence_pilot.py` is a new, separate development
+trainer. It uses the checksum-verified v2 train/validation candidate caches,
+the completed seed-42 consequence heads and their train-only normalization
+statistics, and the original full B0/A1 parent checkpoints. It reruns matching
+graph shards so live encoder features, rather than frozen cached features, enter
+the consequence head. The same label-blind SHA-rank subset of source identities
+is selected within each family for both arms. A1 recomputes typed factor states;
+B0 pools live base-node embeddings on the same factor scopes and receives the
+same candidate and constraint metadata. Both models receive every cached
+three-class candidate/constraint target and the same historical imitation
+anchor. No validation/test outcome enters an input feature or candidate pool.
+
+The initial curriculum has consequence-only epochs followed by joint
+consequence and historical-edit cross-entropy. The pilot uses AdamW for both
+models and a separate learning rate for the warm-started backbone and head.
+Because the original parents used 256-graph batches, the substantive pilot
+freezes BatchNorm running statistics during per-graph fine-tuning while keeping
+affine weights trainable. This is a development optimization diagnostic, not a
+replacement for a fresh, fully trained, equally supervised architecture
+comparison. It retains original source, cache, graph-shard, checkpoint and
+head hashes, selected row hashes, gradients, curves, validation rows and
+checkpoint receipts in an output directory that must not preexist.
+
+Two 20-train/20-validation-row engineering smokes ran one update epoch with
+BatchNorm in training mode. Both completed and had nonzero gradient through
+their encoders. The A1 first factor-executor gradient norm was about 2,994,
+and validation macro-family NLL worsened from 0.131 to 2.765. B0's NLL moved
+from 0.181 to 0.201. These tiny, inspected samples are not model-comparison
+estimates; their purpose is to catch training instability before scaling.
+The frozen A1 feature normalizer has 33 factor-state dimensions with standard
+deviation at most `1e-4`, which can amplify encoder gradients. A matched
+frozen-BatchNorm smoke isolated running-statistic drift: B0 NLL improved from
+0.181 to 0.160 on the 20-row validation sample, while A1 still worsened from
+0.131 to 2.507 and its initial factor-executor gradient norm was about 3,482.
+These figures identify an optimization issue in this warm-start setup; they are
+not a final architecture comparison. The next smoke applies one symmetric,
+train-statistics-only rule to both models: zero normalized channels whose
+frozen training standard deviation is at most `1e-4`. Only 33 A1 factor-state
+channels meet that threshold; B0's live graph and scope features do not. This
+diagnoses whether effectively constant frozen channels caused the extreme
+gradient. Such masking limits the current warm-start representation and would
+not be part of a clean fresh-training claim without separate validation.
+
+The masked 20-row smoke completed on both hosts. With frozen BatchNorm, A1's
+first factor-executor gradient norm fell from about 3,482 to 33, and its
+macro-family NLL moved from 0.1314 before training to 0.1256 after one epoch.
+B0's NLL moved from 0.1813 to 0.1603 with the same rule (which masked no B0
+live graph or scope channels). On this tiny sample, A1's known-outcome
+candidate contrast accuracy still fell from 0.962 to 0.923; that is a reason
+to evaluate the larger matched run, not evidence of a stable gain. The next
+development pilot uses 100 train and 32 validation rows per family, one
+consequence-only epoch followed by one joint epoch, on the two VMs. It remains
+warm-started and cannot confirm the architecture or repair the fixed-pool
+checkability limitation.
