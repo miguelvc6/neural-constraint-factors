@@ -250,6 +250,12 @@ unchanged original proposal parent plus its frozen seed-42 consequence head.
 use the identical 960 identities and A30 fp32 policy, allowing a direct
 before/after check of whether the joint training itself improved repair,
 checkability and consequence prediction.
+`scripts/compare_joint_training_effect.py` aligns all four per-row outputs
+(A1/B0 before and after) on these 960 identities. It reports each model's
+change and the paired difference between those changes, with exploratory
+family-stratified source-row bootstrap intervals. It verifies both replay
+receipts and records their hashes before calculating the effect. The output
+is `joint_v1/training-effect-remainder-960-seed91427`.
 
 `scripts/probe_expanded_candidate_support.py` is an exploratory follow-up on
 the 13 `conflictWith` failures with no safe action among eight candidates.
