@@ -198,3 +198,8 @@ they are not required to equal one another. The A30 collection receipt is
 `joint_v1/collection-a1-100x32-seed91427.json`. Completion of collection
 does not establish a model gain: compare the raw paired validation rows and
 replay both best checkpoints on one device before interpreting the result.
+`scripts/evaluate_joint_consequence_pilot.py` performs that replay on A30
+after the collection receipt is complete. It reloads the same selected
+canonical graphs and cache, verifies checkpoint and parent hashes, evaluates
+both models on the same A30 in fp32, and saves per-model aggregate metrics,
+raw validation rows, graph receipts and output hashes in a new directory.
