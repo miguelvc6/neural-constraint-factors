@@ -2066,6 +2066,15 @@ selection verified the A1 sample receipt and row identity digest. GPU feature
 extraction awaits completed off parents and the primary full caches. It has
 not produced off-pressure cache results.
 
+An A30 CPU engineering smoke loaded two real grouped profile training rows,
+their checksum-verified A1 graph shard, and the completed seed-42 on parent.
+It disabled pressure only in memory, ran the off-feature extraction path, and
+confirmed unchanged candidate outcomes and symbolic row summary. The result
+had 109 factor states of width 400 and eight candidate edit vectors of width
+400, with a fixed-field SHA256 receipt. This validates the recoder's feature
+path on actual graph structure; a post-training toggle is not an independently
+trained off-parent result and was not entered into the research comparison.
+
 The off-parent joint trainer is staged on H100 as
 `train_joint_consequence_pressure_off_parent_v1.py` (SHA256
 `2189a6d08a684bdc4fe71457175c9aef0020f7cea1adae051092896837c9b045`).
