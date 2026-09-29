@@ -1554,3 +1554,14 @@ outcomes. They establish that the small profile cannot support the final
 interaction comparison; the full selection cache remains necessary for that
 development readout. The separate 1,215 historically unexpressible selection
 rows remain a coverage limitation to report explicitly.
+
+The full-selection extraction mode was exercised separately on the four-row
+grouped smoke, using `--split val --per-family 1000000 --seed 91427` on H100
+CPU. Both parent samplers selected all four of four available rows; the cache
+completed with four rows, 17 factors showing candidate-label variation and
+zero exact ordered-input label collisions. Its summary SHA256 is
+`9ceffcf7338eea266d1c7de963babbee0cab24f688825efef1cbf9530294e907`.
+The existing six-row training smoke and this four-row selection cache passed
+the joint `Cache` provenance and factor-type loader checks. This verifies the
+full-row sampling path on tiny data, not the cost or support of the real
+15,659-row selection population.
