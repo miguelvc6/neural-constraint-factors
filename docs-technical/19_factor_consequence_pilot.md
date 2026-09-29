@@ -1055,3 +1055,22 @@ The H100 scan runs in detached tmux `training-scope-index-v1` and writes
 structural index for selecting and sizing a later grouped partition, not a
 test result; completion receipts and bitmap hashes will be recorded when it
 finishes.
+
+`scripts/audit_grouped_split_closure.py` (SHA256
+`eff80a9526ae5ed8465a196aeb4a4b418c090f8d4de47fc5ff62219d3b4406e3`)
+uses that verified index and **only** training identity columns to size a
+candidate group split. For a named pair and scope rule, it reports event rows,
+whole-group exclusion size, and event groups with no previously inspected
+development row under three increasingly strong identity keys: focus triple,
+subject/predicate, and subject. It reproduces the 10,000-row development
+sample from the original seed/family sampler and requires source-key SHA256
+`525cc4de8719b8e97bbe74b27928c31e4da0a1520ff1d52d91efefa165064ddb`,
+independently checked from training Parquet columns. A synthetic closure-count
+check passed. `scripts/coordinate_grouped_split_closure.py` (SHA256
+`59aebbc697fd5bab75b52e4a48ce4c7b4251524cb343427bf5a5ec6f8bb56c51`)
+waits for the full H100 index's checksum-valid completion, then runs the
+`any`, `focus`, and `primary_focus` scope variants for
+`conflictWith|type` and `conflictWith|itemRequiresStatement` in separate
+versioned directories. This is a structural resource comparison, not final
+holdout selection and not an outcome evaluation. The coordinator is live in
+H100 tmux `grouped-closure-v1`; its receipt is currently waiting for the index.
