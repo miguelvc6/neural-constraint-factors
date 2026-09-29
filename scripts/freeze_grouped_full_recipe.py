@@ -80,8 +80,12 @@ def main() -> None:
     recipe = build_recipe(repo, settings, args.resource_decision_note)
     if not args.preflight_only:
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(recipe, sort_keys=True, indent=2,
-                                     allow_nan=False) + "\n")
+        temporary = output.with_suffix(output.suffix + ".tmp")
+        if temporary.exists():
+            raise FileExistsError(temporary)
+        temporary.write_text(json.dumps(recipe, sort_keys=True, indent=2,
+                                        allow_nan=False) + "\n")
+        temporary.replace(output)
     print(json.dumps({"status": "preflight_ok" if args.preflight_only else "frozen",
                       "output": str(output),
                       "readiness_audit_sha256": recipe["readiness_audit_sha256"],

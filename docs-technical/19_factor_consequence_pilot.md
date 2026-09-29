@@ -1780,10 +1780,10 @@ measures resources. The A30 runtime now has a source-identical copy of the
 role-count verifier beside this plan generator.
 
 `scripts/freeze_grouped_full_recipe.py` (SHA256
-`1f0262b9519a4df2110f8d95dde8dfab53745edd14b2f93c4b8f1675f91d03b6`)
+`d19ddcaea24465a0d8e4d021eafd596f1268b1b20070825b80c7330f290b94d8`)
 is staged on A30. It requires explicit measured resource/epoch settings and a
 decision note, then verifies the completed audit and source hashes before
-writing the immutable recipe. It cannot pass while the pilot is waiting or
+atomically publishing the frozen recipe. It cannot pass while the pilot is waiting or
 the readiness gate fails.
 
 Each generated seed plan contains the same 1,000-per-family training sample
@@ -1895,3 +1895,14 @@ resource gate. Both a pass and a fail are retained as results; the collector
 does not open the sealed confirmation cohort. It has a lock and explicit
 resume contract. It is staged, not running, because no recipe or full seed
 exists yet.
+
+H100's restricted `a30-experiments` rsync route can pull the small gate files
+directly from A30. `scripts/import_grouped_full_gate.py` (SHA256
+`e6d8ed94013fa1253b6671a504f9825015c2940c2f446be5f596dd691bf74001`)
+is staged on H100. It pulls the A30 parent plan, completed pilot status,
+readiness audit and frozen recipe into a staging directory, checks their
+cross-hashes and the local H100 source hashes, then publishes identical
+pilot/audit/recipe files and writes a verified import receipt. It refuses a
+waiting or failed A30 readiness gate and will not overwrite conflicting local
+files. Its live restricted-rsync preflight succeeded at 20:15 UTC and read
+`waiting_for_pilot`, with no recipe present; no gate files were published.
