@@ -2040,3 +2040,28 @@ sequentially and verifies each effective config, checkpoint and log receipt.
 Two local tests exercise the acceptance of eight-role actual parents and
 rejection of an unexpanded seed-43 parent. No off parent was training when
 the v2 queue was launched.
+
+### Fixed-candidate pressure-off feature extraction
+
+`scripts/recode_grouped_pressure_off_cache.py` (SHA256
+`10c68b3c539178688367968dd06330eb0bb1d78eef01f74631cb99deaa698d0f`)
+is staged in H100's isolated runtime. It verifies the completed source cache,
+the independently trained pressure-off parent receipt, and the original
+pressure-on parent hash, then reloads the identical A1 graph rows. It replaces
+only A1 factor states, graph embedding, input-embedding factor metadata,
+six-slot edit embedding, proposal scores, and existing post-head logits with
+outputs from the pressure-off parent. It preserves candidate slots and order,
+B0 features, factor identities, symbolic outcomes, validator events, fidelity,
+and applicability fields. Per-chunk receipts bind a hash of every fixed field;
+new train/validation manifests bind the source cache, off parent, recoder,
+and extraction arithmetic. The two splits share one derived root contract.
+
+The recoder does not run validators or propose new actions. Its explicit
+candidate-pool provenance records that the original pool includes pressure-on
+A1 proposals, so the resulting comparison remains conditional on that pool.
+Two H100 unit checks passed for fixed-field change detection and rejection of
+a tampered source chunk; a real grouped two-row cache passed source-contract and
+fixed-field hashing checks. GPU feature extraction awaits completed off parents
+and the primary full caches. It has not produced off-pressure cache results or
+been added to the GPU queue yet; storage and source-cache placement must be
+checked after the primary campaign measures its full artifacts.
