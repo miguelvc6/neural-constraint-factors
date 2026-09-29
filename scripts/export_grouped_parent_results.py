@@ -11,6 +11,9 @@ import subprocess
 import time
 
 
+PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -33,6 +36,58 @@ def transfer(transfer_root: Path, sources: list[Path]) -> None:
     subprocess.run(command, cwd=transfer_root, check=True)
 
 
+def verified_local_seed(repo: Path, study: Path, plan: dict, seed: int,
+                        queue: dict) -> dict:
+    """Verify the terminal training files independently of transient queue status."""
+    key = f"A1:{seed}"
+    run_plan = plan["runs"][key]
+    run_dir = (repo / Path(run_plan["config"]).parent).resolve()
+    if (run_plan.get("host_initial_assignment") != "h100" or
+            not run_dir.is_relative_to((repo / "models").resolve())):
+        raise ValueError(f"A1 seed {seed} run location differs from frozen plan")
+    exit_path = study / f"a1_seed{seed}.exit"
+    if exit_path.read_text().strip() != "0":
+        raise RuntimeError(f"A1 seed {seed} exited nonzero")
+    receipt = json.loads((run_dir / "training_complete.json").read_text())
+    if (receipt.get("status") != "complete" or receipt.get("schema_version") != 1 or
+            receipt.get("completed_epochs", 0) < 1 or
+            set(receipt.get("artifacts", {})) != {"checkpoint.pth", "config.json",
+                                                  "training_history.json"}):
+        raise ValueError(f"A1 seed {seed} has no valid training receipt")
+    for name, item in receipt["artifacts"].items():
+        path = run_dir / name
+        if (path.is_symlink() or not path.is_file() or
+                path.stat().st_size != item["size_bytes"] or
+                sha256(path) != item["sha256"]):
+            raise ValueError(f"A1 seed {seed} training artifact differs: {name}")
+    prepared = json.loads((study / "prepared_manifest.json").read_text())
+    snapshot = prepared["configs"][key]
+    snapshot_path = repo / snapshot["snapshot"]
+    if (prepared["plan_sha256"] != PLAN_SHA256 or
+            snapshot["sha256"] != run_plan["sha256"] or
+            sha256(snapshot_path) != run_plan["sha256"]):
+        raise ValueError(f"A1 seed {seed} prepared config differs from plan")
+    initial = json.loads(snapshot_path.read_text())
+    config = json.loads((run_dir / "config.json").read_text())
+    identity_path = repo / "data/interim" / plan["variant"] / "identity_contract.json"
+    if (sha256(identity_path) != plan["identity_contract_sha256"] or
+            config.get("identity_contract") != json.loads(identity_path.read_text()) or
+            config.get("comparison_protocol") != initial["comparison_protocol"] or
+            config.get("training_config") != initial["training_config"] or
+            {k: v for k, v in config.get("model_config", {}).items()
+             if k != "num_factor_types"} !=
+            {k: v for k, v in initial["model_config"].items()
+             if k != "num_factor_types"}):
+        raise ValueError(f"A1 seed {seed} effective config differs from frozen plan")
+    optional = queue.get("receipts", {}).get(key)
+    if optional is not None and (
+            optional.get("checkpoint_sha256") != receipt["artifacts"]["checkpoint.pth"]["sha256"] or
+            optional.get("completed_epochs") != receipt["completed_epochs"] or
+            optional.get("best_epoch") != receipt["best_epoch"]):
+        raise ValueError(f"A1 seed {seed} queue and training receipts disagree")
+    return receipt
+
+
 def run(args: argparse.Namespace) -> None:
     repo = Path(args.repository_root).resolve()
     transfer_root = repo.parents[1]
@@ -40,9 +95,18 @@ def run(args: argparse.Namespace) -> None:
         raise ValueError("Expected isolated grouped training worktree under H100 repository")
     study = repo / ".runtime/factor-consequence-20260928/grouped_parent_plan_v1"
     plan = json.loads((study / "plan.json").read_text())
-    if plan["confirmation_rows_used"] != 0:
-        raise ValueError("Result transfer cannot include confirmation outcomes")
-    status_path = study / "a1_export_status.json"
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo,
+                                     text=True).strip()
+    if (sha256(study / "plan.json") != PLAN_SHA256 or
+            commit != args.expected_commit or
+            plan["confirmation_rows_used"] != 0 or
+            plan.get("seeds") != [42, 43, 44]):
+        raise ValueError("Grouped export plan, checkout or confirmation scope differs")
+    if args.preflight_only:
+        print(json.dumps({"status": "preflight_ok", "plan_sha256": PLAN_SHA256,
+                          "source_commit": commit}, sort_keys=True), flush=True)
+        return
+    status_path = study / "a1_export_status_v2.json"
     if status_path.exists():
         raise FileExistsError(status_path)
     write_json(status_path, {"status": "waiting_for_a1",
@@ -55,27 +119,22 @@ def run(args: argparse.Namespace) -> None:
             queue_path = study / "queue_a1_status.json"
             while True:
                 queue = json.loads(queue_path.read_text()) if queue_path.exists() else {}
+                exit_path = study / f"a1_seed{seed}.exit"
+                if exit_path.exists():
+                    break
                 if queue.get("status") == "failed":
                     raise RuntimeError(f"A1 parent queue failed: {queue}")
-                if key in queue.get("receipts", {}):
-                    break
                 if time.monotonic() >= deadline:
                     raise TimeoutError(f"A1 parent seed {seed} did not finish")
                 session = subprocess.run(["tmux", "has-session", "-t",
                                           "grouped-parent-a1-queue"], capture_output=True)
                 if session.returncode:
                     time.sleep(2)
-                    if not queue_path.exists() or key not in json.loads(
-                            queue_path.read_text()).get("receipts", {}):
+                    if not exit_path.exists():
                         raise RuntimeError("A1 queue vanished before verified completion")
                 time.sleep(60)
             run_dir = repo / Path(plan["runs"][key]["config"]).parent
-            receipt = json.loads((run_dir / "training_complete.json").read_text())
-            if receipt.get("status") != "complete":
-                raise ValueError(f"A1 seed {seed} lacks completed training receipt")
-            if receipt["artifacts"]["checkpoint.pth"]["sha256"] != (
-                    queue["receipts"][key]["checkpoint_sha256"]):
-                raise ValueError(f"A1 seed {seed} checkpoint differs from queue")
+            receipt = verified_local_seed(repo, study, plan, seed, queue)
             files = {}
             for path in sorted(run_dir.rglob("*")):
                 if not path.is_file():
@@ -130,7 +189,9 @@ def run(args: argparse.Namespace) -> None:
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--repository-root", required=True)
+    result.add_argument("--expected-commit", required=True)
     result.add_argument("--timeout-seconds", type=int, default=604800)
+    result.add_argument("--preflight-only", action="store_true")
     return result
 
 

@@ -1672,3 +1672,19 @@ the grouped subject-paired exploratory analysis. Every stage has a log, exit
 code and output checksum receipt under `grouped_profile_pilot_seed42_v1`.
 The profile sample is too small for the final interaction readout; the full
 three-seed cache, joint training and 15,659-row per-seed replay remain separate.
+
+The original A1 export watcher waited for a seed key in the mutable H100 queue
+status. That key is present at `seed_complete` but omitted when the queue
+immediately starts the next seed, so a 60-second poll could miss it and delay
+seed-42 transfer until all three runs finish. The waiting-only V1 exporter was
+stopped before any manifest was written. The V2 exporter, SHA256
+`31766c6d364f62d94dc59ecc8849b87c45c9d801ca93001a47825332f68bfea1`,
+preflighted against the frozen H100 plan and checkout, and started at 18:46 UTC
+in `grouped-parent-a1-export-v2`. It waits for each durable zero exit code and
+`training_complete.json`, independently rehashes the checkpoint, config and
+history against that receipt, checks the prepared config and grouped identity,
+and cross-checks a queue receipt if one happens to be available. It retains
+the same A30 manifest/collection interface. The V1 waiting status and log are
+preserved; V2 uses `a1_export_status_v2.json` and `a1_export_v2.log`. A
+synthetic receipt test passed both the missing-transient-receipt case and
+checkpoint/queue mismatch rejections. No A1 seed had completed at replacement.
