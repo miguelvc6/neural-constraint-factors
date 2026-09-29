@@ -1933,9 +1933,10 @@ The H100 receipt at
 `.runtime/factor-consequence-20260928/grouped_pressure_initialization_audit_v1.json`
 has SHA256
 `71386e4d3ee5a7d4db27e2595de3ec019b9194d328d0e841113f4dd9511c00ae`.
-All three pairs had 98 identical initial state tensors and 32,601,625
-parameters per model. The receipt establishes a feasible paired-start control,
-not a trained pressure-off result. A later off-pressure training run must keep
+All three **prepared-config** pairs had 98 identical initial state tensors and
+32,601,625 parameters per model. The trainer later expands role embeddings
+from four to eight roles, adding 64 parameters. This receipt does not establish
+the actual trainer-effective starting state. A later off-pressure training run must keep
 candidate identities and symbolic labels fixed while recomputing its own
 model-dependent features; the research interpretation limits are in the
 [supervision protocol](../docs-conceptual/14_factor_consequence_supervision.md).
@@ -1995,3 +1996,47 @@ comparison needs independently trained off parents, recalculated off-model
 features and normalizers, and identical candidate identities and symbolic
 labels in both arms as specified in the
 [supervision protocol](../docs-conceptual/14_factor_consequence_supervision.md).
+
+### Trainer-effective correction before pressure-off training
+
+The running A1 seed-42 trainer config differed from its prepared config only
+in `num_role_types: 4 -> 8`; its log recorded 32,601,689 parameters. The
+prepared-config parity receipt above undercounted the models actually trained
+by 64 parameters. No pressure-off training had started when this was found.
+The waiting-only v1 H100 tmux queue was stopped and its status marked
+`superseded`; the v1 plan and files remain as an audit trail.
+
+`scripts/audit_grouped_pressure_effective_initialization.py` (SHA256
+`ba15a561e964a6e8186d4c8daa9014d0513a65dd6a5214b829584401316fd5fb`)
+verified the observed seed-42 expansion against the pinned trainer and role
+inference sources, then constructed pressure-on/off models at the eight-role
+shape for seeds 42–44. Its H100 receipt
+`grouped_pressure_initialization_effective_audit_v2.json` has SHA256
+`840f385122eccc1732cf1f8453d6eef9233581a1422a04eb0088a45e77f0a792`.
+All three pairs have 98 identical initial state tensors and 32,601,689
+parameters each. Seeds 43 and 44 are derived from the same pinned role
+inference; their **actual** trainer-resolved configs must still be verified
+after the on-parent runs finish.
+
+`scripts/prepare_grouped_pressure_off_parents_v2.py` (SHA256
+`523a1b8e22d51822bed87d41f87470f3e69f2340dc4f063ef31c19b955ced72b`)
+created a superseding, still-untrained three-seed roster. Its plan SHA256 is
+`8e161b8788582ea8aa0926d410d1262fa02123d41872ea037ba66c5bce17bae9`.
+The configs retain the v1 prepared-construction hash for provenance but
+separately bind the effective eight-role initialization hashes and expected
+trainer-effective on/off model configurations. A30 received the v2 audit,
+plan and configs in `incoming_h100_pressure_off_prep_v2`; their exact hashes
+and the audit source binding were verified there.
+
+`scripts/queue_grouped_pressure_off_parents.py` is staged as H100 runtime
+`queue_grouped_pressure_off_parents_v2.py` (SHA256
+`55f9dbe37932e02a594c437fb02066c6702c71ced189cba8e3ce3dff612a915a`).
+Its real preflight passed, and detached tmux `grouped-pressure-off-parents-v2`
+was verified live at 21:03 UTC, waiting for the primary H100 full-seed release
+to complete. Before any off GPU work, the queue must verify all three actual
+pressure-on parent completion receipts and their trainer-effective model
+config hashes against the corrected audit. It then trains the off parents
+sequentially and verifies each effective config, checkpoint and log receipt.
+Two local tests exercise the acceptance of eight-role actual parents and
+rejection of an unexpanded seed-43 parent. No off parent was training when
+the v2 queue was launched.
