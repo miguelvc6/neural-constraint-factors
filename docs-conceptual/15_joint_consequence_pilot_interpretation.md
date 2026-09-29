@@ -386,3 +386,23 @@ within-graph safe-action ranking and supported-graph safe selection against
 the original aligned A1 heads. The existing equally supervised B0 remains the
 external control. This is still a frozen-parent representation test, not a
 pressure-message or fresh end-to-end architecture ablation.
+
+As a score-construction sensitivity check, replay the same six frozen heads
+and 96 candidate pools with two additional, fixed ways to aggregate predicted
+factor events: the geometric mean of all required-event probabilities and the
+original primary-plus-secondary risk from the consequence probe. Also report
+primary-satisfaction probability alone. Keep the exact same fully safe labels,
+base-preservation rule, seeds and readouts. The bottleneck replay must match
+the registered scores. These alternatives are diagnostics, not coefficients
+to tune on inspected validation; report all directions, including any that
+favor B0.
+
+The sensitivity replay reproduced the bottleneck scores exactly. A1 exceeded
+B0 on graph-level safe-option AUROC in all three seeds for **each** of the four
+fixed scores. Within-graph safe-action ranking favored A1 in every seed under
+the bottleneck, original-risk and primary-only scores. The geometric mean
+favored B0 in seed 44 by 0.108, despite favoring A1 in seeds 42 and 43.
+Thus the development signal is not created solely by the bottleneck rule, but
+it is also not exclusive to an explicit collateral-factor aggregation. The
+mechanistic attribution must rest on matched feature/pathway interventions,
+not on choosing the most favorable score.

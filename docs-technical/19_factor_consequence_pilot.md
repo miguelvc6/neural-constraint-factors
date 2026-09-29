@@ -782,3 +782,20 @@ write explicit completion/failure statuses under `alignment_ablation_v1` and
 have a four-hour timeout. One focused checksum-completion test passed. At the
 first progress check, all three training heads had completed epoch 1 and were
 still running; no outcome or model comparison is yet available.
+
+`scripts/probe_conflictwith_score_sensitivity.py` (SHA256
+`b41a4f64625cc4f225264c1ff87087d7e6f019f991b15f9f7d52d0898114249d`)
+replayed all six original heads on the same 96 cached graphs using the
+predeclared bottleneck, geometric-mean, primary-only and original-risk scores.
+It required exact bottleneck replay within `1e-7` for every candidate and
+kept the base-preservation gate and fully safe labels fixed. One focused test
+of label blindness and the score forms passed. A30 output
+`conflictwith_score_sensitivity96_v1` completed with verified summary SHA256
+`159a3cb4cf6c49170151322f0c2798ca1126fcc09d970550f7c3210390575e88`
+and rows SHA256
+`44f503658d608f0b1b4d5bfb8896d8ac84c32ae13765d14f397d7bddc58b57ff`.
+A1-minus-B0 graph AUROC was positive in all three seeds under all four
+scores. Within-graph pair accuracy was positive in all seeds under
+bottleneck, primary-only and original-risk; geometric mean was positive in
+seeds 42 and 43, negative by 0.108 in seed 44. This is a sensitivity
+diagnostic on inspected validation, not a score-selection exercise.
