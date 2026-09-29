@@ -1116,3 +1116,59 @@ transferred last. Its detached H100 tmux session is
 `training-structural-export-v1`; the A30 destination is
 `incoming_h100_training_structural_v1` in the study directory. The A30
 manifest still requires independent verification after transfer.
+
+The feasibility audit completed with summary SHA256
+`4533c14af9a599dde310e7474d7c7a62a98669789206415b3d340230c5e25808`.
+Among the 10,000 sampled training graphs, 1,142 have a primary-focus
+`conflictWith|type` interaction: 526 have a fully safe action and 616 do not.
+For `conflictWith|itemRequiresStatement`, the corresponding counts are
+634/987 supported and 353 unsupported. Every supported graph also has at
+least one unsafe action. These aggregate figures mix the two possible primary
+families. Restricting `conflictWith|type` to **primary `conflictWith`** yields
+144 supported and 600 unsupported among 744 graphs; primary `type` yields
+382 supported and 16 unsupported among 398. For
+`conflictWith|itemRequiresStatement`, primary `conflictWith` gives 103/431
+supported and 328 unsupported, while primary `itemRequiresStatement` gives
+531/556 supported and 25 unsupported. This directionality must be preserved
+in a proposed confirmation cohort; reporting only the pooled rate would
+obscure the harder conflict-repair problem.
+
+The export coordinator completed with a 34-file manifest SHA256
+`a64ecf933e017b334c6d4cc54caca7379c4e81460a56f37f503ee4261a8b854c`.
+A30 independently verified all imported file sizes and SHA256s and all nine
+summary/completion pairs, writing
+`incoming_h100_training_structural_v1/verification.json` at 2026-09-29
+14:46 UTC. The two VM copies now agree on the structural resource artifacts.
+
+The revised `scripts/audit_grouped_split_closure.py` (staged on H100 as
+`audit_grouped_split_closure_direction_v2.py`, SHA256
+`3019ec3076aea0828b98d6cea67994e9a567eb5fcd322856b2cc7c66713c4692`)
+adds an optional primary-family restriction to the same label-blind group
+closure calculation. A H100 tmux run
+`grouped-closure-primary-conflictwith-v2` is sizing direction-specific
+primary-`conflictWith` focus-overlap cohorts for the two pairs. The result
+paths include `grouped_closure_conflictwith_type_primary_conflictwith_v2`
+and `grouped_closure_conflictwith_itemrequiresstatement_primary_conflictwith_v2`;
+completion receipts, rather than tmux presence, determine success.
+
+Both direction-specific audits completed. Their summary SHA256s are
+`7b6ea95f6e195154c289a5b2487711021f42446a34c5bf362cef20756898c236`
+for `conflictWith|type` and
+`83cf85373a326ab34f5094e32bb1f247972b8a6fa3662cf4787531c6c0225bac`
+for `conflictWith|itemRequiresStatement`. There are 80,902 and 48,684
+primary-`conflictWith` event rows in the full original-training population.
+Under the minimum focus-triple grouping rule, 80,041 and 48,177 event rows
+are in groups with no previously inspected development example. A separate
+seven-file H100 export manifest, SHA256
+`535aea83f780e5a0c20c98b44f21c02a13042dd5b388ae334abc050593bf548e`,
+was imported and independently verified on A30 at
+`incoming_h100_training_direction_v2/verification.json`.
+
+For a **focus-overlap** confirmation claim, training exclusion must use the
+entire focus-overlap event, regardless of which family is primary. The broader
+`conflictWith|type` focus exclusion leaves 331,142 non-event original-training
+rows, of which 305,883 are in focus-triple groups with no inspected development
+row. The corresponding `conflictWith|itemRequiresStatement` counts are 663,092
+and 496,564. The direction-specific counts describe eligible evaluation
+cohorts; using them alone as the training exclusion would leak the selected
+focus interaction through opposite-direction examples.

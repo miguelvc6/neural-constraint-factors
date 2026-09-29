@@ -117,6 +117,10 @@ def run(args: argparse.Namespace) -> None:
             raise ValueError("Development-sample source identities do not match the prior audit")
         bit = np.uint64(1 << pair_order.index(args.pair))
         event = (arrays[args.scope] & bit) != 0
+        if args.primary_family is not None:
+            if args.primary_family not in set(families):
+                raise ValueError(f"Unknown primary family: {args.primary_family}")
+            event &= families == args.primary_family
         inspected = np.zeros(index_summary["rows"], dtype=bool)
         inspected[list(development)] = True
         subject = columns["subject"]
@@ -143,6 +147,7 @@ def run(args: argparse.Namespace) -> None:
             "train_parquet_sha256": sha256(parquet_path),
             "pair": args.pair,
             "scope": args.scope,
+            "primary_family": args.primary_family,
             "development_source_keys_sha256": development_source_sha256,
             "development_sample_rows": len(development),
             "rows": index_summary["rows"],
@@ -174,6 +179,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--dataset-variant", default="bounded_identity_v2_minocc100")
     result.add_argument("--pair", required=True)
     result.add_argument("--scope", choices=("any", "focus", "primary_focus"), required=True)
+    result.add_argument("--primary-family", default=None,
+                        help="Optionally restrict event rows to this primary constraint family")
     result.add_argument("--expected-development-source-key-sha256", required=True)
     result.add_argument("--output-dir", required=True)
     return result

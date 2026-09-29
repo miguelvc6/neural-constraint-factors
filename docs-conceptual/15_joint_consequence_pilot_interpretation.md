@@ -609,3 +609,35 @@ the safe-option outcome mix still need to be checked before choosing one.
 Frequency alone cannot select the scientific target: the first question is
 whether the existing action pool supplies both feasible and infeasible graphs
 and, for the stricter claim, enough safe/harmful alternatives within graphs.
+
+The training-only feasibility audit answers the first question for the
+original eight-action pool, but exposes an asymmetry that must govern the
+test definition. Among 1,142 sampled graphs where a `conflictWith` factor and
+a `type` factor share the focus predicate and one is primary, 526 offer a
+fully safe action and 616 do not. When **`conflictWith` is primary**, however,
+only 144 of 744 offer one; when `type` is primary, 382 of 398 do. For
+`conflictWith|itemRequiresStatement`, the primary-`conflictWith` stratum has
+103 safe-supported and 328 unsupported graphs out of 431, while the opposite
+direction has 531 supported and 25 unsupported out of 556. Every supported
+graph also offers an unsafe alternative, so action ranking can be measured
+conditional on feasibility. These are bounded-validator labels from the
+already-used training sample, not new generalization evidence. A pooled
+interaction result would largely test the easier non-conflict primary task;
+the planned comparison should specify primary direction and report both
+feasibility recognition and supported-graph action selection separately.
+
+The full training-only direction audit finds 80,902 primary-`conflictWith`
+graphs with a focus-scoped `conflictWith|type` interaction, of which 80,041
+belong to focus-triple groups untouched by the development sample. The
+corresponding `conflictWith|itemRequiresStatement` counts are 48,684 and
+48,177. This favors `conflictWith|type` as the provisional confirmation
+target because it supplies a larger conflict-primary cohort and more of the
+rare same-secondary collateral contrasts in the existing training pool.
+The interaction has not been frozen: stronger duplicate grouping and the
+candidate generator still need a final protocol. Crucially, a model trained
+for a focus-overlap holdout must exclude **all** graphs with that focus
+interaction, including opposite-primary cases. Excluding only the planned
+primary-`conflictWith` evaluation rows would leak the interaction into
+training. For `conflictWith|type`, the broader focus exclusion leaves 331,142
+ordinary original-training graphs before removing inspected development
+groups; 305,883 lie in focus-triple groups with no inspected example.
