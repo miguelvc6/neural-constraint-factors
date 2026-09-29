@@ -244,11 +244,18 @@ can also replay the complete v2 validation cache or its complement to the
 This is an exploratory robustness check. The complement was excluded from
 this joint pilot's checkpoint selection, but the full validation cache was
 inspected in earlier stage-0 work and is not an untouched test set.
+The same evaluator also supports `--checkpoint-mode parent`, which loads the
+unchanged original proposal parent plus its frozen seed-42 consequence head.
+`joint_v1/comparison-remainder-parent-960-seed91427` and its paired analysis
+use the identical 960 identities and A30 fp32 policy, allowing a direct
+before/after check of whether the joint training itself improved repair,
+checkability and consequence prediction.
 
 `scripts/probe_expanded_candidate_support.py` is an exploratory follow-up on
 the 13 `conflictWith` failures with no safe action among eight candidates.
-It reconstructs the frozen parent proposal logits, verifies the registered
-eight candidates and symbolic outcomes against the v2 cache, then appends
+It reconstructs the frozen parent proposal logits, preserves the eight
+registered candidates from the checksum-verified v2 cache, verifies their
+symbolic outcomes against the validator, then appends
 additional unique deterministic, A1 and B0 proposals in stable round-robin
 order without consulting validator labels. The validator evaluates the
 resulting 16/32-candidate prefixes to measure whether a safe repair becomes
@@ -256,3 +263,8 @@ available. The case list is selected from inspected failures, so this probe
 only diagnoses support. Any later training/evaluation pool revision must
 apply the same label-blind generator to all relevant rows and both models;
 it cannot treat a validator-selected action as a proposal feature.
+The registered cache used A30 bf16 inference with 32-graph batches, while
+this exploratory H100 probe uses fp32 and one graph at a time. Its
+recomputed top-eight proposal list can differ numerically; that equality is
+reported, not required. The original eight candidates remain the exact
+registered prefix regardless of this difference.

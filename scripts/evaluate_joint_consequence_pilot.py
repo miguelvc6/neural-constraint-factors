@@ -188,18 +188,22 @@ def run(args) -> None:
                 raise ValueError(f"{kind} frozen consequence head provenance differs")
             statistics = dict(statistics)
             statistics["mask_std_at_or_below"] = config["args"]["mask_std_at_or_below"]
-            checkpoint = torch.load(directory / "best.pt", map_location="cpu", weights_only=False)
-            if checkpoint["config_sha256"] != sha256(directory / "config.json"):
-                raise ValueError(f"{kind} best checkpoint/config mismatch")
-            model.load_state_dict(checkpoint["model"])
-            head.load_state_dict(checkpoint["head"])
+            checkpoint = None
+            if args.checkpoint_mode == "best":
+                checkpoint = torch.load(directory / "best.pt", map_location="cpu", weights_only=False)
+                if checkpoint["config_sha256"] != sha256(directory / "config.json"):
+                    raise ValueError(f"{kind} best checkpoint/config mismatch")
+                model.load_state_dict(checkpoint["model"])
+                head.load_state_dict(checkpoint["head"])
             metrics, records = trainer.evaluate(model, head, kind, val_rows, a1_graphs,
                                                  b0_graphs, statistics, device, probe, cache_builder)
             atomic_json(output / f"{kind}_metrics.json", metrics)
             write_rows(output / f"{kind}_rows.jsonl", records)
             atomic_json(output / "status.json", {"status": "running", "completed_model": kind,
                                                   "updated_at": datetime.now(timezone.utc).isoformat()})
-            print(json.dumps({"model": kind, "best_epoch": checkpoint["epoch"],
+            print(json.dumps({"model": kind,
+                              "best_epoch": checkpoint["epoch"] if checkpoint is not None else None,
+                              "checkpoint_mode": args.checkpoint_mode,
                               "macro_family_nll": metrics["classification"]["macro_family"]["nll"]}), flush=True)
             del model, head, checkpoint
             if device.type == "cuda":
@@ -215,6 +219,7 @@ def run(args) -> None:
             "b0_best_sha256": sha256(b0_dir / "best.pt"),
             "paired": pair, "graph_receipts": source_receipts,
             "validation_selection": selection, "validation_scope": args.validation_scope,
+            "checkpoint_mode": args.checkpoint_mode,
             "checkpoint_selection_val": configurations["a1"]["val_selection"],
             "interpretation_limit": "Validation cache was inspected in earlier stage-0 work; the remainder is disjoint from this joint pilot's checkpoint-selection rows but is not a fresh held-out test.",
             "device": str(device),
@@ -256,6 +261,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpu-threads", type=int, default=4)
     parser.add_argument("--validation-scope", choices=("selected", "remainder", "all"),
                         default="selected")
+    parser.add_argument("--checkpoint-mode", choices=("best", "parent"), default="best")
     parser.add_argument("--wait-seconds", type=int, default=0)
     parser.add_argument("--collection-session", default="joint-a1-verify-v1")
     run(parser.parse_args())
