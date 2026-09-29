@@ -91,6 +91,16 @@ def run(args) -> None:
         }
         if sha256(study / "train_joint_consequence_pilot_v4.py") != pair["source_sha256"]:
             raise ValueError("Replay trainer differs from source used to train")
+        # Check all architecture-specific frozen-head inputs before the costly
+        # graph-shard replay. A30 originally owned only B0's head.
+        for kind, config in configurations.items():
+            head_dir = study / "results_v2" / f"{kind}-seed42"
+            for name, key in (("config.json", "head_config_sha256"),
+                              ("best.pt", "head_checkpoint_sha256"),
+                              ("training_statistics.pt", "training_statistics_sha256")):
+                path = head_dir / name
+                if not path.is_file() or sha256(path) != config["head"][key]:
+                    raise ValueError(f"{kind} frozen-head dependency is missing or differs: {name}")
 
         torch.set_num_threads(args.cpu_threads)
         policy = InferencePolicy("fp32", deterministic=False)

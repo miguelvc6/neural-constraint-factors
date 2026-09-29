@@ -209,3 +209,21 @@ exploratory paired intervals by resampling source rows within each constraint
 family. Checkability loss and secondary regression use summed event
 denominators, rather than an unweighted average of row percentages. The
 comparison records its input hashes and explicitly remains developmental.
+
+The first A30 replay attempt stopped before evaluation because A30 had the
+imported A1 joint checkpoint but not the seed-42 frozen A1 head used to
+construct it. That failed output remains in `joint_v1/comparison-100x32-seed91427`.
+H100 transferred only `config.json`, `best.pt`, and `training_statistics.pt`
+from its `results_v2/a1-seed42` head to the corresponding A30 study directory.
+All three SHA256 values matched the hashes recorded in the imported A1 pilot
+configuration. The replay now preflights both heads before reading graph
+shards; the restarted output is `joint_v1/comparison-100x32-seed91427-v2`,
+followed by `joint_v1/paired-analysis-100x32-seed91427-v2`.
+
+`scripts/diagnose_joint_pilot_pool.py` checks whether each selected A1/B0
+repair with checkability loss had an alternative in the *same fixed candidate
+pool* that repaired the primary constraint while preserving the base and
+checkability. It reports a stricter ceiling with no secondary regression and
+checks the exact cached outcomes against the replay-selected candidate
+indices. This separates a scorer-ranking failure from missing candidate
+support before choosing the next training intervention.
