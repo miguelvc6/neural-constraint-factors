@@ -10,6 +10,8 @@ from pathlib import Path
 
 
 SCOPES = ("all", "selection_event", "selection_ordinary")
+PARENT_PLAN = Path(".runtime/factor-consequence-20260928/grouped_parent_plan_v1/plan.json")
+PARENT_PLAN_SHA256 = "e8124b9e80ee98511688fb4847ec1814c194a0e5a9f939d837edf73637406199"
 LOWER_IS_BETTER = {"risk", "regret", "normalized_regret",
                    "checkability_loss_rate", "secondary_regression_rate"}
 
@@ -29,7 +31,55 @@ def read_json(path: Path) -> dict:
     return value
 
 
-def load_seed(path: Path, seed: int) -> tuple[dict, dict]:
+def local_parent_bindings(path: Path, seed: int, provenance: dict,
+                          repository_root: Path) -> dict:
+    """Rebind portable replay evidence to matching verified local parents."""
+    plan_path = repository_root / PARENT_PLAN
+    if sha256(plan_path) != PARENT_PLAN_SHA256:
+        raise ValueError("A30 grouped parent plan differs")
+    plan = read_json(plan_path)
+    if (plan.get("confirmation_rows_used") != 0 or
+            plan.get("seeds") != [42, 43, 44]):
+        raise ValueError("A30 grouped parent plan is not the development roster")
+    result = {}
+    seed_root = path.parent.parent
+    for model in ("a1", "b0"):
+        key = f"{model.upper()}:{seed}"
+        relative = Path(plan["runs"][key]["config"]).parent
+        if (relative.is_absolute() or ".." in relative.parts or
+                not relative.parts or relative.parts[0] != "models"):
+            raise ValueError(f"Unsafe A30 grouped parent path: {key}")
+        parent = repository_root / relative
+        config_path = parent / "config.json"
+        checkpoint_path = parent / "checkpoint.pth"
+        config = read_json(config_path)
+        protocol = config.get("comparison_protocol", {})
+        if (protocol.get("system") != model.upper() or
+                protocol.get("seed") != seed or
+                protocol.get("confirmation_rows_used") != 0):
+            raise ValueError(f"Grouped seed {seed} {model} parent protocol differs")
+        joint = seed_root / f"joint_{model}"
+        joint_config = joint / "config.json"
+        joint_checkpoint = joint / "best.pt"
+        binding = provenance.get("joint_runs", {}).get(model, {})
+        if (sha256(joint_config) != binding.get("config_sha256") or
+                sha256(joint_checkpoint) != binding.get("best_sha256")):
+            raise ValueError(f"Grouped seed {seed} {model} joint artifacts differ")
+        joint_payload = read_json(joint_config)
+        if (joint_payload.get("parent_config_sha256") != sha256(config_path) or
+                joint_payload.get("parent_checkpoint_sha256") != sha256(checkpoint_path) or
+                joint_payload.get("source_commit") != provenance.get("source_commit") or
+                joint_payload.get("args", {}).get("model") != model):
+            raise ValueError(f"Grouped seed {seed} {model} parent binding differs")
+        result[model] = {"parent_config_sha256": sha256(config_path),
+                         "parent_checkpoint_sha256": sha256(checkpoint_path),
+                         "joint_config_sha256": binding["config_sha256"],
+                         "joint_checkpoint_sha256": binding["best_sha256"]}
+    return result
+
+
+def load_seed(path: Path, seed: int,
+              parent_plan_root: Path | None = None) -> tuple[dict, dict]:
     report = read_json(path)
     if (report.get("status") != "complete" or
             report.get("stage") != "paired_grouped_joint_development_comparison"):
@@ -45,14 +95,17 @@ def load_seed(path: Path, seed: int) -> tuple[dict, dict]:
     if (provenance.get("stage") != "grouped_common_device_joint_replay" or
             provenance.get("validation_scope") != "all"):
         raise ValueError(f"Grouped seed {seed} is not a complete development replay")
-    for model in ("a1", "b0"):
-        parent = Path(provenance["artifact_roots"][model + "_parent"])
-        config = read_json(parent / "config.json")
-        protocol = config.get("comparison_protocol", {})
-        if (protocol.get("system") != model.upper() or
-                protocol.get("seed") != seed or
-                protocol.get("confirmation_rows_used") != 0):
-            raise ValueError(f"Grouped seed {seed} {model} parent is not a clean independent run")
+    if parent_plan_root is not None:
+        local_parent_bindings(path, seed, provenance, parent_plan_root)
+    else:
+        for model in ("a1", "b0"):
+            parent = Path(provenance["artifact_roots"][model + "_parent"])
+            config = read_json(parent / "config.json")
+            protocol = config.get("comparison_protocol", {})
+            if (protocol.get("system") != model.upper() or
+                    protocol.get("seed") != seed or
+                    protocol.get("confirmation_rows_used") != 0):
+                raise ValueError(f"Grouped seed {seed} {model} parent is not a clean independent run")
     if set(report["analyses"]) != set(SCOPES):
         raise ValueError(f"Grouped seed {seed} scope roster differs")
     return report, provenance
@@ -125,7 +178,10 @@ def run(args: argparse.Namespace) -> None:
         raise FileExistsError(output)
     paths = {42: Path(args.seed42).resolve(), 43: Path(args.seed43).resolve(),
              44: Path(args.seed44).resolve()}
-    loaded = {seed: load_seed(path, seed) for seed, path in paths.items()}
+    parent_root_arg = getattr(args, "parent_plan_root", None)
+    parent_root = Path(parent_root_arg).resolve() if parent_root_arg else None
+    loaded = {seed: load_seed(path, seed, parent_root)
+              for seed, path in paths.items()}
     reports = {seed: pair[0] for seed, pair in loaded.items()}
     provenances = {seed: pair[1] for seed, pair in loaded.items()}
     for key in ("source_keys_sha256", "subject_role_map_sha256",
@@ -150,6 +206,8 @@ def run(args: argparse.Namespace) -> None:
         "analysis_sha256": {str(seed): sha256(paths[seed]) for seed in sorted(paths)},
         "source_keys_sha256": reports[42]["metadata"]["source_keys_sha256"],
         "subject_role_map_sha256": reports[42]["metadata"]["subject_role_map_sha256"],
+        "parent_binding": ("local_plan_and_joint_hashes" if parent_root is not None
+                           else "source_absolute_paths"),
         "summaries": summaries,
         "event_development_gate": development_gate(summaries),
         "interpretation_limit": "Three independent full-parent seeds on the frozen grouped checkpoint-selection distribution. Do not pool candidate labels as independent observations or treat this as sealed confirmation.",
@@ -169,6 +227,8 @@ def parser() -> argparse.Namespace:
     result.add_argument("--seed42", required=True)
     result.add_argument("--seed43", required=True)
     result.add_argument("--seed44", required=True)
+    result.add_argument("--parent-plan-root",
+                        help="A30 worktree holding all three verified parent pairs")
     result.add_argument("--output", required=True)
     return result.parse_args()
 

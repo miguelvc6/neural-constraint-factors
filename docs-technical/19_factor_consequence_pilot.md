@@ -1789,3 +1789,27 @@ will be frozen only after the profile audit and two-arm engineering pilot pass,
 so no full grouped consequence job has been launched by this preparation.
 Metadata-only counts confirm at least 1,000 expressible training rows in each
 of the ten families; the smallest has 1,426 primary `oneOf` rows.
+
+The H100 result integration path is staged separately from the bulk caches.
+`scripts/transfer_grouped_full_seed.py` (SHA256
+`b0065c9707a4bff979c724c6cc704ca3eab04548d15dd61ffde34e3182eb2ed0`)
+requires a completed full-seed runner ledger and rechecks its recorded artifact
+hashes. It hard-links the completed non-cache seed outputs, checkpoints,
+learning curves, replay rows/metrics/comparison, runner logs, plan, recipe and
+pilot receipt into an immutable export tree. The candidate-cache chunks stay on
+H100; their completed summary and manifest hashes, and required 10,000/15,659
+row counts, are recorded in the transfer manifest. Restricted rsync sends the
+file tree to the A30 isolated worktree, then sends the manifest last. An A30
+verification command requires an exact file inventory and matching SHA256/size,
+checks the imported runner and full-selection replay receipts, verifies the
+7,510 event and 8,149 ordinary roles against its local selection Parquet, and
+binds the imported joint checkpoints to the matching A30 parent checkpoints.
+Only then does it write a collection receipt. No full result bundle exists yet.
+
+`scripts/summarize_grouped_joint_seeds.py` has a portable A30 mode
+(`--parent-plan-root`), staged as `summarize_grouped_joint_seeds_v2.py` with
+SHA256 `256e52d205e17de64b056f9dfbb9b18a77fe905c497e9110e76c36f68912a41e`.
+It checks each imported joint config/checkpoint hash against the replay
+provenance and rebinds its parent hashes to the A30 worktree before computing
+the three-seed event/ordinary/aggregate summaries. It does not rewrite
+H100-authored provenance or treat its absolute paths as A30 paths.

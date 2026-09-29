@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts/summarize_grouped_joint_seeds.py"
@@ -92,6 +93,63 @@ class GroupedSeedSummaryTest(unittest.TestCase):
             self.assertEqual(result["event_development_gate"]["status"],
                              "exploratory_resource_gate_pass")
             self.assertEqual(result["source_keys_sha256"], "same-rows")
+
+    def test_portable_h100_replay_rebinds_to_verified_a30_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed_root = root / "incoming_h100" / "seed44"
+            replay = seed_root / "replay_all"
+            replay.mkdir(parents=True)
+            parent_plan = root / summary.PARENT_PLAN
+            parent_plan.parent.mkdir(parents=True)
+            plan = {"seeds": [42, 43, 44], "confirmation_rows_used": 0,
+                    "runs": {}}
+            bindings = {}
+            for model in ("a1", "b0"):
+                parent = root / "models" / f"{model}_seed44"
+                parent.mkdir(parents=True)
+                config = parent / "config.json"
+                checkpoint = parent / "checkpoint.pth"
+                config.write_text(json.dumps({"comparison_protocol": {
+                    "system": model.upper(), "seed": 44,
+                    "confirmation_rows_used": 0}}))
+                checkpoint.write_bytes((model + "-parent").encode())
+                plan["runs"][f"{model.upper()}:44"] = {
+                    "config": str(config.relative_to(root))}
+                joint = seed_root / f"joint_{model}"
+                joint.mkdir()
+                joint_config = joint / "config.json"
+                joint_checkpoint = joint / "best.pt"
+                joint_config.write_text(json.dumps({
+                    "parent_config_sha256": summary.sha256(config),
+                    "parent_checkpoint_sha256": summary.sha256(checkpoint),
+                    "source_commit": "frozen-commit",
+                    "args": {"model": model}}))
+                joint_checkpoint.write_bytes((model + "-joint").encode())
+                bindings[model] = {
+                    "config_sha256": summary.sha256(joint_config),
+                    "best_sha256": summary.sha256(joint_checkpoint)}
+            parent_plan.write_text(json.dumps(plan))
+            (replay / "status.json").write_text(json.dumps({"status": "complete"}))
+            provenance = {
+                "stage": "grouped_common_device_joint_replay",
+                "validation_scope": "all", "source_commit": "frozen-commit",
+                "artifact_roots": {"a1_parent": "/inaccessible/h100/a1",
+                                   "b0_parent": "/inaccessible/h100/b0"},
+                "joint_runs": bindings}
+            (replay / "provenance.json").write_text(json.dumps(provenance))
+            comparison = replay / "paired_subject_analysis.json"
+            comparison.write_text(json.dumps({
+                **report(), "status": "complete",
+                "stage": "paired_grouped_joint_development_comparison",
+                "replay_status_sha256": summary.sha256(replay / "status.json"),
+                "replay_provenance_sha256": summary.sha256(replay / "provenance.json")}))
+            with patch.object(summary, "PARENT_PLAN_SHA256", summary.sha256(parent_plan)):
+                loaded, _ = summary.load_seed(comparison, 44, root)
+                self.assertEqual(loaded["status"], "complete")
+                (seed_root / "joint_a1/best.pt").write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "joint artifacts differ"):
+                    summary.load_seed(comparison, 44, root)
 
 
 if __name__ == "__main__":
