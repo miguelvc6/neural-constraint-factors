@@ -2287,3 +2287,19 @@ passed; detached tmux `grouped-full-seed42-cache-audit` and its Python
 process were verified live at 23:00 UTC, with status
 `waiting_for_runner`. Its eventual output and SHA256 will be recorded in
 `seed42/cache_collision_audit_queue_status_v1.json`.
+
+### Grouped focus-predicate feature coverage
+
+`scripts/analyze_grouped_predicate_coverage.py` was staged as A30 runtime
+`analyze_grouped_predicate_coverage_v1.py` (SHA256
+`15d06c8ddceb28006272d3e1c2861156e8a3d4d9dcee11e811efd3e0eca50e64`).
+It reads only the grouped training and checkpoint-selection Parquet roles,
+the threshold-100 identity encoder and the receipt-verified, paired 921-row
+joint-profile replay. It checks source-row identities and the saved profile
+cache/replay provenance before stratifying the inspected grouped-event choices.
+The completed `grouped_predicate_coverage_diagnostic_v1.json` has SHA256
+`04a3afdb1b5bce2ff0cdc77f0ff46cc28c17c07adbac38348551cbe6423a9413`.
+It reports the unknown input feature ID 7, per-role primary-`conflictWith`
+feature counts and the known/unknown focus-predicate pilot choice metrics.
+The research interpretation and post-result limitation are in the
+[pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md).

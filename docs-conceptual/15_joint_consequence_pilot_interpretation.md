@@ -652,3 +652,24 @@ on the specified interaction and report ordinary-family support honestly;
 it should not promise a broad ten-family result from this partition. This is
 still a resource audit, not an assigned test set or proof that different
 subjects lack semantic near-duplicates.
+
+## Exploratory grouped-pilot predicate coverage
+
+The new grouped partition also changes neural feature coverage. Under the
+frozen threshold-100 input table, the focus predicate maps to the unknown
+feature in 167/18,743 primary-`conflictWith` training rows, versus
+1,293/7,510 grouped-event selection rows and 4/612 ordinary selection rows
+with the same primary family. This is a material distribution shift for the
+declared interaction. It is a possible source of difficulty for both models,
+and future grouped results should report feature coverage rather than
+attributing every error to factor-message learning.
+
+It does **not** by itself explain A1's unfavorable action choices in the
+already-inspected 95-row joint-profile event sample. Of the 74 event rows
+whose predicate feature is known, A1 selected an evidence-preserving primary
+fix in 4 and B0 in 11; mean candidate regret was 0.881 versus 0.786. On the
+21 rows with an unknown predicate feature, both selected such a fix in 2 and
+mean regret was 0.833 versus 0.831. This post-result stratification is small
+and exploratory. It narrows a diagnostic hypothesis, not the predeclared
+three-seed grouped comparison or the sealed confirmation protocol. The
+receipt and method are recorded in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).
