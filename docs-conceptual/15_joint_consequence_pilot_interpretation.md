@@ -481,3 +481,23 @@ are development selections, and the bootstrap conditions on their fixed
 checkpoints. The hard primary-fix contrast remains too sparse to claim that
 the pathway specifically recognizes collateral harm between alternative
 primary fixes.
+
+The next matched development control asks whether this loss is specifically
+about the *binding* between a factor and its state, rather than simply removing
+within-family state variation. Before viewing its result, fix a deterministic
+source-key-and-family rotation of factor states within each graph. Every family
+with at least two factors receives a nonzero cyclic shift, so no factor keeps
+its own state position; singleton families remain unchanged. Apply the same label-blind
+transformation in head training and validation. Unlike family means, this
+retains the exact multiset of states in every graph and should preserve the
+training normalizer apart from floating-point summation order. Retain the
+same three seeds, parent representations, candidate pools, head size, loss,
+optimizer, epochs and checkpoint rule. Replay on the same device and compare
+to aligned A1, mean-state A1 and equally supervised B0. The primary diagnostic
+is within-graph safe-action ranking; supported-graph safe selection is the
+decision-level co-primary readout, with graph AUROC and full validation
+consequence NLL reported as context. A mean aligned-minus-rotated ranking
+gain of at least .10 and a safe-selection-rate gain of at least .20, both
+positive in all three seeds, would justify advancing this binding hypothesis
+to fresh-data testing. These are exploratory resource gates on the already
+inspected development set, not confirmatory significance thresholds.
