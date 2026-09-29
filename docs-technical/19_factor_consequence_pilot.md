@@ -759,29 +759,29 @@ canonical cache summaries are present on both VMs. Seed 42 launched in
 A30 tmux `alignment-a1-seed42-v1`; seeds 43 and 44 launched in H100 tmux
 `alignment-a1-seed43-v1` and `alignment-a1-seed44-v1`, respectively. Their
 output roots are `alignment_ablation_v1/a1-seed<seed>` in each VM's study
-directory. Completed status receipts and common-device replay, rather than
-tmux existence, will establish results.
+directory. Completed status receipts and common-device replay established the
+results; tmux existence alone was not used as evidence.
 `scripts/evaluate_factor_state_alignment_ablation.py` (SHA256
 `6883e62f53a2ff316b6382451d4d19710d6eeee8039337bad8e2d54f687030bf`)
-is staged on A30 for the final replay. It will verify all three ablation
-checkpoint and statistics hashes, transform the same 96 cached rows at
-inference, require unchanged candidate labels, and compare safe-option AUROC,
+was staged on A30 for the final replay. It verified all three ablation
+checkpoint and statistics hashes, transformed the same 96 cached rows at
+inference, required unchanged candidate labels, and compared safe-option AUROC,
 within-graph ranking and safe selection to the original aligned A1 and B0
-readouts on one CPU device. H100-owned seed artifacts must first be transferred
-to A30 and verified; no result is asserted before that replay completes.
+readouts on one CPU device. H100-owned seed artifacts were transferred to
+A30 and verified before the replay.
 
 `scripts/coordinate_factor_state_ablation.py` (SHA256
 `77796b23ad699d96c1b3a1fd8e81b0758d92a06b6ffde5b49cefe5b1fcfc32ac`)
-is running as detached H100 `alignment-export-v1` and A30
-`alignment-evaluate-v1` tmux sessions. The H100 side waits for complete,
-checksum-valid seed-43 and seed-44 outputs, transfers each through the
-pre-existing repository-restricted rsync channel, and publishes each status
-file last. The A30 side waits for all three complete outputs and verifies their
+ran as detached H100 `alignment-export-v1` and A30
+`alignment-evaluate-v1` tmux sessions. The H100 side waited for complete,
+checksum-valid seed-43 and seed-44 outputs, transferred each through the
+pre-existing repository-restricted rsync channel, and published each status
+file last. The A30 side waited for all three complete outputs and verified their
 receipts before running the staged common-device replay. Both coordinators
-write explicit completion/failure statuses under `alignment_ablation_v1` and
-have a four-hour timeout. One focused checksum-completion test passed. At the
-first progress check, all three training heads had completed epoch 1 and were
-still running; no outcome or model comparison is yet available.
+wrote explicit completion statuses under `alignment_ablation_v1` and had a
+four-hour timeout. One focused checksum-completion test passed. At the first
+progress check, all three training heads had completed epoch 1 and were still
+running; their final results are recorded below.
 
 `scripts/probe_conflictwith_score_sensitivity.py` (SHA256
 `b41a4f64625cc4f225264c1ff87087d7e6f019f991b15f9f7d52d0898114249d`)
@@ -841,13 +841,55 @@ aligned-minus-retrained-ablation differences in safe-option AUROC,
 within-graph safe-action ranking and safe selection on supported graphs.
 A self-comparison using all 288 aligned A1 rows and 100 resamples returned
 exactly zero differences and zero-width intervals for all three metrics.
-No ablation effect is asserted before the three heads and replay complete.
 `scripts/coordinate_factor_state_ablation_paired.py` (SHA256
 `5509e29c0bdbd3b9d4977ff9d7bb8125515bc07268918d1c61ad2af310f74ba1`)
-is running detached on A30 as `alignment-paired-v1`. It waits for a
-checksum-valid common-device replay, then launches the paired 5,000-draw
-bootstrap. It records completion or failure in
+ran detached on A30 as `alignment-paired-v1`. It waited for a
+checksum-valid common-device replay, then launched the paired 5,000-draw
+bootstrap. It recorded completion in
 `alignment_ablation_v1/paired_coordinator_status.json`; its upstream receipt
 and checksum checks passed focused tests. Thus training, H100 artifact
-transfer, common-device replay and paired analysis can finish without the
+transfer, common-device replay and paired analysis finished without the
 laptop connection.
+
+All three retrained heads completed. A30 seed 42 selected epoch 10 and has
+checkpoint SHA256
+`f56adc6c4b868315d736644ba434dd2fc170af7fe9fa37f821c5aad8679bf207`;
+H100 seeds 43 and 44 selected epochs 12 and 11 and have checkpoint SHA256s
+`16b43dbca9de5621e56244b652996987bde807762dde57230c1cfdea2282e2b9`
+and
+`ad642f2e46187335fbec534c2b8c28fff2ce47e3808825ff99c1813a62a7e7f4`.
+The H100 export coordinator completed, and the imported A30 checkpoints,
+summaries and validation rows match all three completion receipts. The A30
+common-device CPU replay completed at
+`alignment_ablation_v1/common_device_repairability_v1` with verified summary
+SHA256
+`9ba09b30bd9d9da111a4b322eb51a0edf2dd4f4dedbf686f257e6ee29effe345`
+and rows SHA256
+`c27a83ee11885f18fae50839e33f2253a6cad19d6fa5b030d8bb2f636e0ba88f`.
+It checked each head, train-statistics file and validation-cache provenance,
+and required identical candidate safe labels against the aligned readout.
+The A30 paired 5,000-draw analysis completed at
+`alignment_ablation_v1/paired_bootstrap_v1`, with verified summary SHA256
+`452b6061047ef88cff2db31f07e29eb4af0f7d7376d2b77801f2898eab964671`.
+All 5,000 draws were valid.
+
+The three aligned-minus-ablated safe-option AUROC differences were
++0.157/+0.044/+0.023; within-graph safe-action ranking differences were
++0.218/+0.130/+0.261; and supported-graph safe-selection differences were
++13/+9/+14 actions out of 28. The jointly resampled mean differences and
+95% percentile intervals were +0.074 [−0.001,+0.154] for AUROC, +0.203
+[+0.143,+0.265] for within-graph ranking, and +0.429 [+0.276,+0.583] for
+safe-selection rate. On the full 1,280-row validation cache, the aligned
+head's macro-family consequence NLL was 0.115/0.106/0.108 for seeds 42–44,
+versus 0.148/0.143/0.146 after retraining with family means. Comparing saved
+configs shows the same model, seed, parameter count, loss/optimizer settings,
+and source/cache provenance; changed fields are the intended factor-state mode,
+training normalizer, output paths and, for seed 42, the GPU used for training.
+An independent read of the verified validation cache and wrapper found that
+7,055 of 7,192 factor vectors changed among the 96 evaluated graphs. Among
+the 28 graphs with at least one fully safe candidate, aligned-only safe
+selections versus ablated-only safe selections were 14 versus 1, 10 versus 1,
+and 16 versus 2 across the three seeds.
+The common-device replay removes evaluation-device variation, while the
+seed-42 training-device difference remains a caveat. These are frozen-parent,
+selected-head, inspected-validation results, not fresh full-model evidence.

@@ -450,3 +450,34 @@ edged A1 by one in seed 44. No threshold was fitted to these graphs. The
 direction is favorable to A1 at the smaller budgets but variable across
 seeds, and the inspected validation split remains unsuitable for a paper
 claim about deployment safety.
+
+The **retrained** within-family-mean ablation gives a more direct test of
+whether local factor states contribute to this developmental capability. It
+replaces each A1 factor-state vector by the mean for its factor family on the
+same graph during both head training and evaluation, while retaining family
+identity, factor metadata, candidate features, labels, head size, training
+schedule and checkpoint rule. On the 96 common `conflictWith` graphs, the
+common-device replay found (seeds 42/43/44):
+
+| Readout | Aligned A1 | Retrained mean-state A1 | Equally supervised B0 |
+| --- | --- | --- | --- |
+| Graph-level safe-option AUROC | .829/.750/.780 | .672/.706/.758 | .716/.449/.639 |
+| Within-graph safe/unsafe action ranking | .918/.884/.925 | .700/.754/.663 | .761/.774/.871 |
+| Fully safe selections among 28 supported graphs | 24/22/19 | 11/13/5 | 9/12/19 |
+
+On all 1,280 validation graphs, aligned A1's macro-family consequence NLL
+was .115/.106/.108 versus .148/.143/.146 for retrained mean-state A1. The
+transformation changed 7,055 of 7,192 factor vectors in the 96-graph
+repairability subset. Paired resampling of source graphs gives an average
+aligned-minus-ablated within-graph ranking gain of **.203** (95% percentile
+interval **.143 to .265**) and a supported-graph safe-selection-rate gain of
+**.429** (**.276 to .583**). The graph-level AUROC gain is **.074** with an
+interval of **−.001 to .154**. This supports a narrower mechanism statement:
+the frozen A1 consequence head uses *local factor-state distinctions* to rank
+safe options, beyond family identity and shared action metadata. It does not
+show that pressure messages caused those states, nor that the full A1
+architecture will beat B0 on a fresh grouped test. The heads and graph sample
+are development selections, and the bootstrap conditions on their fixed
+checkpoints. The hard primary-fix contrast remains too sparse to claim that
+the pathway specifically recognizes collateral harm between alternative
+primary fixes.
