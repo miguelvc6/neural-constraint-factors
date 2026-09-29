@@ -2204,10 +2204,10 @@ also preserves the base. Of the 95 paired choices, both arms obtain EPPF on
 3 rows, B0 alone on 10, A1 alone on 3, and neither on 79. The 100 training
 `conflictWith` profile rows have mean 78.7 factors and 29.7% unknown
 candidate/factor labels; the 95 event rows have mean 80.3 factors and 30.6%
-unknown labels. Those coarse summaries rule out a gross factor-count or
-unknown-rate explanation, but do not establish that the interaction semantics
-or feature distribution match training. The result isolates action ranking or
-consequence generalization as a live question for the full three-seed run.
+unknown labels. Those means do not show a large factor-count or unknown-rate
+shift, but the factor-count distributions and interaction semantics can still
+differ. The result leaves action ranking or consequence generalization as a
+live question for the full three-seed run.
 
 ### H100 full-release coordinator recovery
 
