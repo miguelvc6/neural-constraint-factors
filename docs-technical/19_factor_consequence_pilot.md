@@ -1642,3 +1642,33 @@ helper reproduced the exact ordered selected identities and source-key SHA256
 `3e425fbe306625f2beb4e1f81c301b9b4d1034d1761376901f2ee9eeabcde342`.
 This differs from the cache builder's separately ranked 128-per-family sample
 of 117 event rows; neither sample consulted candidate outcomes.
+
+The grouped head trainer staged as
+`train_factor_consequence_probe_grouped_v2.py` (SHA256
+`cedaea901017cc682fac0416f58577e6c8e3b90f7cd24db89f4dc5b5a7978be0`)
+uses the same head and loss implementation, with the final receipt's caveat
+corrected for fresh grouped parents and checkpoint-selection data. The earlier
+hardcoded caveat described full-original-training parents and would misstate
+the new cohort's provenance.
+
+`scripts/queue_grouped_profile_pilot.py` (SHA256
+`2429900e22a5efb1c7422a73155db9d94435c2d17fd858807e4b032be7dbd226`)
+was deployed on A30 and started in detached tmux `grouped-profile-pilot` at
+18:40 UTC on 29 September. Its preflight checked the frozen source commit,
+parent plan and staged script hashes; the initial state was
+`waiting_for_profile`. It waits for the completed profile and independent
+selection-support audit, and refuses to launch if the held-out event profile
+contains no candidate pool with both a satisfying and a violating primary
+outcome. It also rechecks profile summaries, parent/cache checkpoint hashes
+and the audit receipt before any training. A positive support check permits
+an engineering pilot only; it is not a development or confirmation result.
+
+The queued pilot fits seed-42 A1 and B0 frozen consequence heads on the
+100-per-family training profile, then runs two matched joint epochs per arm
+with strict 100-per-family training, capped 32-per-family validation selection,
+frozen BatchNorm and the symmetric `1e-4` low-variance feature mask. It
+replays both best checkpoints on all profile selection rows on A30 and computes
+the grouped subject-paired exploratory analysis. Every stage has a log, exit
+code and output checksum receipt under `grouped_profile_pilot_seed42_v1`.
+The profile sample is too small for the final interaction readout; the full
+three-seed cache, joint training and 15,659-row per-seed replay remain separate.

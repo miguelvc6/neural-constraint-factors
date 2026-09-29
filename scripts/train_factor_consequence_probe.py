@@ -565,12 +565,21 @@ def run(args):
         checkpoint = torch.load(output / "best.pt", map_location=device, weights_only=False)
         model.load_state_dict(checkpoint["model"])
         summary, records = evaluate(model, cache, statistics, device, args.prior_weights, controls=True)
+        train_root = Path(args.train_cache or args.cache_dir).resolve()
+        train_manifest = json.loads((train_root / "manifest.json").read_text())
+        grouped = str(train_manifest.get("dataset_variant", "")).startswith("grouped_")
+        caveats = (
+            ["Grouped checkpoint-selection data are development data; confirmation remains sealed",
+             "Frozen grouped parents were trained on the permitted historical-training split"]
+            if grouped else
+            ["Balanced diagnostic sample, not population-weighted repair estimates",
+             "Frozen parent encoders were trained on the full original training population"]
+        )
+        caveats.extend(["Existing A1 head is binary and cannot predict unknown",
+                        "Exact symbolic control scores only the shared finite candidate pool"])
         atomic_json(output / "summary.json", {"status": "complete", "best_epoch": checkpoint["epoch"],
             "config": config, "metrics": summary, "elapsed_seconds": time.time() - started,
-            "caveats": ["Balanced diagnostic sample, not population-weighted repair estimates",
-                        "Frozen parent encoders were trained on the full original training population",
-                        "Existing A1 head is binary and cannot predict unknown",
-                        "Exact symbolic control scores only the shared finite candidate pool"]})
+            "caveats": caveats})
         records_path = output / "validation_rows.jsonl"
         with records_path.open("w") as stream:
             for name, rows in records.items():
