@@ -794,3 +794,18 @@ The result strengthens the case for a targeted action-level supervision
 study *and* better candidate support, while leaving open which mechanism
 limits this particular policy. It is exploratory policy sensitivity on an
 inspected development seed, not a new gate or architecture claim.
+
+One diagnostic sharpens the supervision question. A1's predicted unknown
+score distinguishes losses reasonably across *all selected actions*, but
+within its selected **repairs** the ordering is reversed: repairs without
+checkability loss have a higher mean predicted unknown score than repairs
+with loss (selected-repair AUC 0.390 for predicting loss). B0's analogous
+AUC is 0.633. Conditioning on selection can produce this pattern even when
+unselected candidate scores behave differently, so this is not proof of a
+model defect or factor-pathway effect. The next action-level supervision
+experiment should train on every candidate in the training cache, with
+explicit targets for primary repair, retained checkability, and their
+conjunction. It should compare A1 and equally supervised B0 on the same
+candidate pools, including a readout restricted to rows where a safe repair
+is actually available. The pressure-off control is still needed to attribute
+any A1 advantage to explicit factor messages.

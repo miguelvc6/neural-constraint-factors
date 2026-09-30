@@ -2730,3 +2730,24 @@ original 0.00235. The policy therefore does not remove the seed-42
 checkability tradeoff or supply a new gate pass. This one-seed, post-result
 development sensitivity cannot establish whether the bottleneck is
 calibration, action-level supervision, candidate support, or a combination.
+
+The receipt-bound selected-score diagnostic
+`.runtime/factor-consequence-20260928/exploratory_checkability_policy_seed42_v1_selected_scores.json`
+completed with SHA256
+`e5ba4512ecfca4f16eb619895c66acd5bc74bf3c0705a5aaf8287ba838523cc4`
+(analysis-source SHA256
+`d15c288ab4a05a25b8b30f05a768f7c51541306045399041d950f67a4bfe8538`).
+Its AUC implementation passed perfect/inverted/tied rank checks, and the
+output verified the sweep status, provenance and both row-file hashes. For
+**all selected event actions**, higher predicted unknown rate distinguishes
+any actual checkability loss with AUC 0.664 for A1 and 0.708 for B0.
+Conditioning on selected **primary repairs** reverses the A1 relation:
+its 848 repairs without loss have mean predicted unknown rate 0.0943,
+versus 0.0710 for its 2,150 repairs with loss (AUC 0.390). B0's 613 safe
+repairs average 0.0239 versus 0.0528 for its 444 repairs with loss (AUC
+0.633). This is a selected-action association, subject to selection bias.
+It does not measure candidate-level discrimination within each eight-action
+pool or establish that miscalibration caused the policy sweep result. It
+motivates a direct candidate-level test of loss prediction *conditional on
+repair*, using train-only validator supervision and the same targets and
+candidate pools for A1 and B0.
