@@ -3135,3 +3135,49 @@ the candidate-ranking improvement into an overall safe policy. The
 ordinary threshold fit itself used validation outcomes and was designed
 after seed-42 inspection, so even a favorable event readout would have
 remained development evidence only.
+
+### Fixed remaining-seed action-supervision replication queue
+
+The decision-level protocol is fixed in
+[the joint pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md#fixed-model-seed-replication-readout-for-the-action-supervision-lead).
+The H100 source checkout remains at frozen commit
+`85d47d9cba30f148f25554fa17773f61305b456a`; these additions are
+individually hashed runtime scripts, so the primary three-seed release
+recipe and its tracked code are unchanged.
+
+`scripts/train_grouped_action_auxiliary_replication.py` (SHA256
+`bf2978f8b47867540ef921860bc9aeffc62019772ac540074fa269c61acb7f07`)
+starts each matched A1/B0 arm from the verified pre-joint seed head. It
+checks that seed's cache and repair-support audit, uses the same train rows
+and schedule, and writes a fixed final checkpoint, configuration, curve and
+completion receipts. `scripts/queue_grouped_action_auxiliary_replication.py`
+(SHA256
+`40755af06ac1cbb809f3c100c4c295cce523c5c01095156e26dafe775b3a7e9e`)
+waits for both the H100 primary and pressure-off queues to finish and for a
+free GPU. It then verifies or runs the seed-43/44 support audits and trains
+eight jobs sequentially: both supervision variants for A1/B0 on each seed.
+Its detached tmux session is `grouped-action-aux-replication`, with status at
+`.runtime/factor-consequence-20260928/grouped_action_aux_replication_v1/status.json`.
+The seed-43 support audit was also started early in the separate
+`grouped-support-seed43` session; the queue reuses its verified output if
+complete. The waiting state is expected while the primary campaign owns
+the H100 GPU.
+
+`scripts/evaluate_grouped_action_auxiliary_replication.py` (SHA256
+`319e61d976eadf8d177f707215c2a243bd5d6c164f579753955f8ffc9f2200c6`)
+loads the verified eight final checkpoints and replays the identical
+seed-specific selection cache across arms and supervision variants. It
+records event and ordinary row-level labels and scores, graph calibration,
+supported/unsupported checkability loss, and the fixed product-score
+safe-versus-harmful repair contrast with a 2,000-draw canonical-subject
+paired bootstrap. It uses the unchanged score source
+`scripts/probe_grouped_repairability_score_forms.py` (SHA256
+`f26c95b4296ba28f13d9a29f7b253eb0a34117c515dd6a542aaa9cff5f5e1378`).
+Its frozen-source preflight passed on H100. The detached session
+`grouped-action-aux-replication-eval` waits for training completion and
+writes status at
+`.runtime/factor-consequence-20260928/grouped_action_aux_replication_v1_eval_v1/status.json`.
+All of these jobs and the seed-43 audit run on the remote VM, so a laptop
+disconnect does not interrupt them. Completion and scientific conclusions
+require the final receipt checks and all seed-43/44 results; a live tmux
+session or a waiting status alone is not a completed experiment.
