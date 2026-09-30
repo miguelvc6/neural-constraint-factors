@@ -2345,3 +2345,25 @@ model-specific input dimensions differ by design; their fitted head sizes are
 998,790 parameters for A1 and 999,235 for B0. This verifies that the two
 heads receive the same symbolic candidate-outcome supervision and a closely
 matched parameter budget.
+
+The full A1 head's aggregate selection score masks a large role difference.
+An exploratory role audit used the frozen selection Parquet (SHA256
+`35b7d477872f04c8b705555b59e4e27307e6be7dabdc664c6656687b63a3b3f9`),
+the seed-42 validation-cache manifest (SHA256
+`4366ff466de0672b4c9e4ebe4314ddca80849738d62b0544da095e7eb17daa4b`),
+and the A1 `validation_rows.jsonl` hash above. For each `learned` row, its
+`split_row_index` and source key, index, and family matched the Parquet before
+joining `grouped_partition_role`; the counts were 7,510 `selection_event` and
+8,149 `selection_ordinary` rows. At the frozen `0.05` penalty, event EPPF was
+`0.3474034620505992`, mean candidate regret `0.591729873273467`, and
+checkability loss `0.011057474997896517`. The corresponding ordinary figures
+were `0.9424469260031906`, `0.04063932830262104`, and
+`0.003515281351340408`. EPPF and regret are row means; checkability loss is
+the sum of lost-checkable factors divided by the sum of pre-checkable factors.
+Known-contrast row means over the 7,507 informative event and 8,147 informative
+ordinary rows were `0.7789971432675935` and `0.928742645805153`.
+For context on the same rows and candidate pool, the existing A1 binary head
+had event EPPF `0.09866844207723036`; the exact-symbolic finite-pool control
+had event EPPF `0.8237017310252996`. This is a development-set diagnostic,
+not an event-specific A1/B0 result: the B0 consequence head was still training
+when it was calculated, and the full joint replay gate remains pending.
