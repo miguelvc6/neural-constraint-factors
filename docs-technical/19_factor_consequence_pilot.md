@@ -2555,3 +2555,44 @@ A30 independently hashed the imported checkpoint to the same value and wrote
 verified collection receipt `collection_a1_seed43.json` (SHA256
 `1625e9a41fc2ef5157cbc8ee2d9821ebb94716ae44f02a9fb50246b0bbba1941`).
 The A30 collector is waiting for seed 44, while H100 trains its A1 parent.
+
+### A30 full joint seed-42 replay and paired comparison completed
+
+The frozen A30 runner finished all eight seed-42 jobs at 09:20:42 UTC on
+30 September 2026. The complete CUDA replay used both selected joint
+checkpoints on the same 15,659 grouped selection rows (7,510 event and 8,149
+ordinary). Its seven provenance/metric/row/role artifacts and replay status
+passed independent SHA256 checks. The subsequent 2,000-draw comparison is
+`grouped_full_consequence_v1/seed42/replay_all/paired_subject_analysis_v2.json`
+(SHA256 `e00dfcec30328ce8d1a9c9e8e9c63491ae4679e88aed88da1f48ae01a63cf754`,
+14,862 bytes), matching the `compare` runner receipt. The comparison groups
+rows by canonical subject, preserves role and primary-family strata, and
+reports 6,402 event and 7,104 ordinary subject groups. Both arms preserve
+base evidence on every replay row.
+
+| Grouped event metric | A1 | B0 | A1 minus B0, 95% paired-subject interval |
+| --- | ---: | ---: | ---: |
+| Known-contrast accuracy | 0.719335 | 0.656640 | +0.062695 [+0.056383, +0.068465] |
+| Evidence-preserving primary fix (EPPF) | 0.399201 | 0.140746 | +0.258455 [+0.245099, +0.270611] |
+| Candidate regret (lower is better) | 0.542462 | 0.791339 | -0.248877 [-0.260666, -0.235832] |
+| Checkability-loss rate (lower is better) | 0.021657 | 0.002352 | +0.019305 [+0.018265, +0.020450] |
+| Historical-fidelity micro-F1 | 0.309182 | 0.116012 | +0.193170 [+0.180901, +0.205180] |
+
+Event EPPF and contrast improve, and event regret falls by 31.45% relative
+to B0. The adverse checkability difference is 1.93 percentage points; it
+violates the no-worse-checkability direction of the declared development
+gate for this seed. The interval quantifies uncertainty across grouped
+selection subjects conditional on these trained checkpoints, not training-
+seed variation. Historical imitation also improves, so this seed does not
+support the originally hoped worse-imitation/better-symbolic contrast.
+
+On ordinary rows, EPPF is 0.914591 for A1 versus 0.892011 for B0 (paired
+delta +0.022579, interval [+0.016546, +0.028527]); regret is 0.067466
+versus 0.089220 (delta -0.021754, interval [-0.027668, -0.015744]).
+Ordinary checkability loss is 0.002628 versus 0.002661 (delta -0.000033,
+interval [-0.000620, +0.000491]), so there is no resolved ordinary
+checkability difference. A1 ordinary secondary-regression rate is worse:
+0.006341 versus 0.001898 (delta +0.004443, interval [+0.003182,
++0.005787]). The full three-seed joint gate and matched pressure-off
+pathway controls remain pending. The sealed confirmation cohort remains
+unopened.

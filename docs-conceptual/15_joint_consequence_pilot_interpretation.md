@@ -740,3 +740,27 @@ safe-action selection, and checkability must be reported separately. This is a
 new exploratory study; it does not revise the running three-seed joint gate or
 turn this inspected development cohort into independent confirmation. Artifact
 receipts and exact counts are in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).
+
+## Full joint seed-42 readout: stronger repair, costly evidence loss
+
+The first complete full-size **joint** seed confirms a substantial A1 benefit
+on grouped event repairs, but also the checkability cost anticipated by the
+head diagnostic. On 7,510 event rows, A1 increases evidence-preserving
+primary fixes from B0's 14.1% to 39.9%, raises known-contrast accuracy by
+6.27 percentage points, and reduces candidate regret by 31.45% relative to
+B0. Subject-paired intervals on these differences exclude zero. Yet A1's
+event checkability-loss rate is 2.17% versus B0's 0.24%, a 1.93-point
+increase whose subject-paired interval also excludes zero. The declared
+no-worse-checkability gate therefore goes in the wrong direction on seed 42.
+
+This is a useful scientific signal, but not yet a clean architectural win.
+A1 also has *better* historical-fidelity micro-F1 on the event rows, so the
+result is not the sought worse-imitation/better-symbolic dissociation. The
+current joint comparison entangles factor supervision with factor pathways;
+the matched pressure-off controls are needed to attribute the repair gain.
+The earlier fixed-pool support audit makes candidate generation a plausible
+limit on preserving checkability while repairing, but it was a head-stage
+development audit and cannot by itself diagnose the joint choices. Seeds 43
+and 44, the three-seed gate, and the sealed confirmation cohort remain
+outstanding. The verified numbers and receipt are in the
+[execution guide](../docs-technical/19_factor_consequence_pilot.md).
