@@ -963,9 +963,16 @@ loss on rows without one, graph safe-availability AUROC/Brier, and the
 ordinary-versus-event split. Report all seeds, including failures.
 
 Once the queued pressure-off pathway runs complete, apply the **same
-action-supervision schedule** to the pressure-off A1 heads and compare
-them with full A1 on identical candidate pools and labels. A positive
-full-versus-pressure-off contrast is needed before attributing a ranking
-advantage to explicit factor messages. The original frozen three-seed
+graph-only and graph-plus-action schedules** to the pressure-off A1 heads
+and compare them with full A1 on identical candidate pools and labels.
+The primary exploratory pathway contrast is the change in product-score
+mixed-repair pair accuracy from graph-only to graph-plus-action training
+for full A1, minus that same change for pressure-off A1. Report the direct
+full-minus-pressure-off action-head contrast too, with paired subject
+intervals, all seeds, and the supported/unsupported checkability tradeoff.
+This difference-in-differences avoids crediting the factor pathway for a
+pre-existing difference between the two starting consequence heads. A
+positive, stable result is needed before attributing a ranking advantage
+to explicit factor messages. The original frozen three-seed
 joint gate and sealed confirmation remain separate; none of these
 post-seed-42 development results may redefine them.

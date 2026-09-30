@@ -3181,3 +3181,51 @@ All of these jobs and the seed-43 audit run on the remote VM, so a laptop
 disconnect does not interrupt them. Completion and scientific conclusions
 require the final receipt checks and all seed-43/44 results; a live tmux
 session or a waiting status alone is not a completed experiment.
+
+### Pressure-off action-supervision pathway comparison
+
+The pathway readout now applies **both** fixed auxiliary schedules to the
+independently trained pressure-off A1 heads. This permits a paired
+difference-in-differences comparison of the action-supervision gain with
+and without explicit residual factor messages, rather than comparing only
+two final heads with potentially different starting scores. The research
+contrast is recorded in
+[the joint pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md#fixed-model-seed-replication-readout-for-the-action-supervision-lead).
+
+`scripts/train_grouped_pressure_off_action_auxiliary.py` (SHA256
+`ee34516cb168343143d5b031c1dad3551ac22913d6d74572bd3a350f7d94fc55`)
+imports the frozen action trainer loss implementation and applies its
+two-epoch schedule to each pressure-off A1 consequence head. Before
+training, it verifies the recoded cache manifest, the pressure-off parent,
+each recoded chunk's reference to the pressure-on source chunk, and the
+seed-specific symbolic support audit. The recoder preserves candidate
+identities, candidate outcomes, base masks and factor labels while
+recomputing neural features. The new trainer uses the same graph-only and
+graph-plus-action losses, training-row order and fixed final checkpoint
+rule as the full A1 arm.
+
+`scripts/queue_grouped_pressure_off_action_auxiliary.py` (SHA256
+`afaf29d8313b6454ef9cb0d624dd62fd768ab646e5033812b3316d168c17dc2e`)
+has detached sessions `grouped-pressure-off-action-a30` for seed 42 and
+`grouped-pressure-off-action-h100` for seeds 43/44. They wait for the
+existing pressure-off campaigns, verified full A1 fine-tunes and a free
+GPU before training; each writes
+`.runtime/factor-consequence-20260928/grouped_pressure_off_action_aux_v1/queue_<host>_status.json`
+on its own VM. Preflight passed on both hosts. Waiting consumes no GPU.
+
+`scripts/evaluate_grouped_pressure_off_action_auxiliary.py` (SHA256
+`47b3feaefc35fbcf302a8a4ad9f723e2efa7fa6e7ad3e1931c6520f2103bf11c`)
+replays pressure-off validation features with both verified final heads,
+checks their symbolic labels against the original full-A1 scored rows,
+and computes row-level product and minimum-score diagnostics, including
+subject-paired intervals for the product-score difference in differences
+and direct full-minus-pressure-off contrast. It reads the completed
+seed-42 full-A1 exploratory score files on A30 and the queued seed-43/44
+full-A1 replication score files on H100. Its detached sessions are
+`grouped-pressure-off-action-eval-a30` and
+`grouped-pressure-off-action-eval-h100`; per-host status is under
+`.runtime/factor-consequence-20260928/grouped_pressure_off_action_aux_eval_v1/status.json`.
+Both preflights passed, and the paired-bootstrap implementation passed a
+24-subject synthetic difference-in-differences check. These are queued
+development analyses; no pathway result exists until the head checkpoints,
+row-level outputs and final receipts complete.
