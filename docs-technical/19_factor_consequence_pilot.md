@@ -3229,3 +3229,33 @@ Both preflights passed, and the paired-bootstrap implementation passed a
 24-subject synthetic difference-in-differences check. These are queued
 development analyses; no pathway result exists until the head checkpoints,
 row-level outputs and final receipts complete.
+
+### Action/pathway result consolidation
+
+`scripts/transfer_grouped_action_pathway_results.py` (SHA256
+`3bed13122b5656ed5766be7ca42f173315133273bde7d659a02e1bfe37ea04dc`)
+waits for completed H100 full-A1/B0 and pressure-off A1 action evaluations.
+The H100 `grouped-action-pathway-transfer-export` session then sends their
+checkpoints, curves, logs, row-level evaluations and statuses to A30 over
+the existing restricted direct rsync route, followed by a SHA256 manifest.
+The A30 `grouped-action-pathway-transfer-import` session verifies every
+manifested file and writes
+`.runtime/factor-consequence-20260928/grouped_action_pathway_transfer_v1/import_status.json`
+with status `verified`. The imported seed-43/44 outputs merge into the
+A30 runtime beside its local seed-42 output; the H100 top-level pressure-off
+evaluation status is copied under the transfer directory so it does not
+overwrite A30's own status file. Both transfer preflights passed.
+
+`scripts/summarize_grouped_action_pathway_three_seeds.py` (SHA256
+`5a670ebd8358d7f3e84ca2bc6aa0aa45bc0c33b2412c74b4c64ed144d1596e3d`)
+waits for the verified import and completed A30 seed-42 pathway evaluation.
+The detached `grouped-action-pathway-three-seed` session verifies all three
+per-seed file receipts, then writes a JSON summary and a readable report at
+`.runtime/factor-consequence-20260928/grouped_action_pathway_three_seed_v1/`.
+It reports each model seed's product-score difference in differences and
+paired subject interval, direct pathway contrast, minimum-score sensitivity,
+safe-selection and unsupported-checkability diagnostics, and a descriptive
+mean and sign count across seeds. The same event cohort is reused for all
+three model seeds, so this output does not claim an independent dataset
+replication or open the sealed confirmation split. Preflight passed; its
+current waiting state is expected until the upstream experiments finish.
