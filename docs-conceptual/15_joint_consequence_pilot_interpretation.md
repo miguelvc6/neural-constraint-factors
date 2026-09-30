@@ -893,3 +893,30 @@ the pilot was designed after viewing seed-42 event outcomes, the warm-start
 heads were validation-selected, and factor-pathway causality is still
 untested until the pressure-off control finishes. The frozen gate and sealed
 confirmation are not changed by this pilot.
+
+Adding repair-conditioned **candidate-level** preservation supervision to
+both models clarifies the limitation. On the same held-out event pool, A1's
+safe-action selection improves from 867 to 1,465 of 1,679 rows where a safe
+action exists. Checkability-losing choices on those supported rows fall
+from 43 to 17. But where the pool has **no** safe action, A1's
+checkability-losing choices soar from 1,156 to 5,167 of 5,831 rows.
+B0 shows the same direction of tradeoff, although less sharply. The
+candidate-level loss improves choosing *among available actions* and at
+the same time exposes the missing proposal and abstention mechanisms. It
+does not yield a better overall safe policy or a stronger A1 graph-level
+repairability gate; the earlier graph-only A1 event AUROC advantage nearly
+disappears.
+
+There is a specific, small-sample hint of factor value: among the 24 event
+rows with both a safe and harmful primary repair, the product-based action
+score ranks the safe repair above the harmful one with mean accuracy 0.979
+for A1 versus 0.604 for equally supervised B0. The paired interval for
+the difference is [+0.208, +0.583] on 24 distinct subjects. This score
+form and subset were examined after viewing seed-42 results, and the
+minimum-score comparison is far weaker. We should predeclare this
+conditional contrast for replication across the remaining seeds, and test
+the pressure-off pathway control before treating it as architectural
+evidence. A separate factor-conditioned proposal study should increase
+safe-action availability, while an independently trained acceptance gate
+should learn when to abstain; neither improvement can be inferred from
+the present fixed-pool ranking alone.

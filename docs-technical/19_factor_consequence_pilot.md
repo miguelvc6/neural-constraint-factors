@@ -3041,3 +3041,73 @@ identity and validator label, and writes separate ordinary/event results to
 `.runtime/factor-consequence-20260928/grouped_repair_preservation_aux_seed42_v1_eval_v1`.
 This exploratory pilot was designed after inspecting seed-42 outcomes; it
 does not alter the frozen campaign or establish a pathway effect by itself.
+
+Both matched arms completed automatically by 12:59 UTC. The queue status
+SHA256 is
+`afab57a20efde9c719924cd071fdd80874ca767f4af0d4ac2e8d3d39d9947457`,
+binding final A1 checkpoint SHA256
+`8803b82b117ac951bfc02def0571b8749f8c5cceeeeb792cd827548b801d3ba7`
+and B0 checkpoint SHA256
+`2a9fd4badaa441ab2c589806d5e6cac9bf1411f0af6820ab088cb114310aea31`.
+Training repair-preservation BCE on repair-containing rows fell from
+1.059 to 0.555 for A1 and from 1.008 to 0.550 for B0 over the two fixed
+epochs. These are training losses, not evidence of transfer.
+
+The dependent evaluation completed at 13:05 UTC with exit code zero.
+Its status SHA256 is
+`d1b1f658c6c87435f7f068e2f0b836949ef014a0566b28c8c1ea61cb8d28fbdb`,
+summary SHA256
+`7814b0fccca3b9ec266215c303cdb8bef65e956ade72cb7968312ff20a9af42f`,
+and provenance SHA256
+`dedc5fd7db960297c9fbda3fff48debbee0f95aa9ad51f636db47dc27a264d11`.
+The automatic 2,000-draw canonical-subject paired analysis completed with
+exit code zero and SHA256
+`58afe58b1d0efccb91fefda9f36a545d911c9c12df452e9312df2a76eca4c6f6`.
+It checked the action/graph-only input receipts, identical candidate labels,
+7,510 event rows in 6,402 subject groups and 612 ordinary primary-
+`conflictWith` rows in 554 groups.
+
+| Held-out event result | Graph-only A1 | Graph+action A1 | Graph-only B0 | Graph+action B0 |
+| --- | ---: | ---: | ---: | ---: |
+| Graph safe-availability AUROC, noisy-OR product | 0.564 | 0.551 | 0.501 | 0.541 |
+| Safe-versus-other pair accuracy, minimum score | 0.843 | **0.961** | 0.600 | 0.810 |
+| Safe selections / 1,679 supported rows, minimum score | 867 | **1,465** | 147 | 638 |
+| Checkability-loss selections / 7,510 rows, minimum score | 1,199 | **5,184** | 75 | 1,807 |
+| Brier score, noisy-OR graph probability | 0.327 | 0.398 | 0.453 | 0.445 |
+
+The A1 action-loss gain in safe selection on supported event rows is +0.356
+with paired 95% interval [+0.333, +0.380]. Its increase in *overall*
+checkability-loss selection is +0.531 [+0.517, +0.544]. Its graph AUROC
+falls by 0.013 [-0.017, -0.008], while B0's rises by 0.040
+[+0.035, +0.045]; final A1-minus-B0 graph AUROC is only +0.010
+[-0.004, +0.025]. Ordinary graph AUROC improves to 0.880 A1 and 0.925 B0.
+
+Stratification isolates the policy failure. On the 1,679 event rows **with**
+a safe candidate, A1's minimum-score safe selections rise from 867 to
+1,465, while selected checkability-loss rows fall from 43 to 17. On the
+5,831 rows **without** a safe candidate, selected checkability-loss rows
+rise from 1,156 to 5,167. For B0, the corresponding supported safe
+selection is 147 to 638 and unsupported checkability loss is 72 to 1,796.
+Thus action-level supervision improves conditional ranking but drives both
+models toward risky action when the fixed pool has no safe option. The
+additional labels cannot repair the proposal ceiling or calibrate an
+abstention gate by themselves.
+
+The fixed event pool has only 24 rows, each from a distinct canonical
+subject, containing **both** a safe and harmful primary repair. A separate
+read-only paired contrast at
+`.runtime/factor-consequence-20260928/grouped_repair_preservation_mixed_pairs_seed42_v1.json`
+has SHA256
+`3eb094ae1ba63cef4e1dbf0556fb00dc8c9c51fe351c972c62524e35c2020143`
+(analysis-source SHA256
+`ee202218bb121c70e05ebe611bb0820bc8716010901b1d1060ec0cdc7bdbe861`).
+With the *product* candidate score, A1 safe-versus-harmful repair pair
+accuracy rises from 0.521 under graph-only training to 0.979 under added
+action loss; B0 rises from 0.479 to 0.604. The final A1-minus-B0
+difference is +0.375 with paired 95% interval [+0.208, +0.583], and A1
+selects a safe repair in 23 of 24 rows. With the minimum score, the final
+A1/B0 accuracies are 0.771/0.729 and the interval for their difference
+includes zero. The product readout and this 24-row contrast are post-result
+development analyses with score-form multiplicity; they need independent
+seed replication and the pressure-off mechanism control before any claim
+about factor pathways.
