@@ -2999,3 +2999,45 @@ using validation data. These intervals measure uncertainty across observed
 subjects within this development seed; they do not account for seed or
 post-selection uncertainty. The frozen three-seed gate, pressure-off
 mechanism control and sealed confirmation remain unchanged and pending.
+
+### Matched repair-conditioned preservation auxiliary follow-up
+
+A second, separate seed-42 development pilot tests whether explicit
+action-level supervision improves the graph-only auxiliary result. Both
+arms start from their original frozen pre-joint consequence heads and use
+the **same** 10,000-row training cache, two epochs, row order, optimizer,
+learning rate `1e-4`, batch size 16, factor cross-entropy, and weight-0.5
+graph safe-existence auxiliary as above. The only added term, also weighted
+0.5, is binary cross-entropy on each base-preserving primary-`conflictWith`
+repair candidate: its target is whether every pre-edit known non-primary
+factor remains checkable, and its prediction is the product of
+`1 - P(unknown)` over those factors. The exact base-preservation and repair
+conditions choose **training** candidates for the loss; no event or
+confirmation labels enter training. The checkpoint remains the fixed final
+epoch. The graph-only auxiliary pilot is the matched comparator on the same
+selection rows and candidate pools.
+
+The target/gradient smoke check on A30 verified all 1,000 ordinary training
+`conflictWith` rows: 964 contain a primary repair, with 767 safe and 447
+checkability-losing repair candidates; the candidate loss backpropagates
+finite nonzero gradients. These are the previously audited fixed-pool
+counts. Only nine training rows contain both a safe and harmful repair, so
+the extra labels do not solve within-input support scarcity.
+
+Training source SHA256
+`6569560ce012f90833dfc19a8d95fd16f6b0667738f5be8d8bc176ccd380244a`,
+sequential queue source SHA256
+`6a80183bee6e5a22597b5536477b5bf4d2e22cb5079a860b5158fb698e4f8c36`,
+and dependent evaluator source SHA256
+`560dc32bbc78aa6dae6e93830a075110cf2496caf6de15cb3ffb0c7157ee950f`
+were staged beside the immutable grouped checkout on A30. The queue checks
+the frozen source commit and hashes; each arm writes a fixed final checkpoint
+and hashed config/curve/status receipt. Detached training session
+`grouped-repair-preservation-aux-42` started at 12:51 UTC on 30 September
+2026, and dependent session `grouped-repair-preservation-eval-42` started at
+12:52 UTC. The evaluator waits for verified completion, compares against the
+completed graph-only auxiliary evaluation, checks every selection source
+identity and validator label, and writes separate ordinary/event results to
+`.runtime/factor-consequence-20260928/grouped_repair_preservation_aux_seed42_v1_eval_v1`.
+This exploratory pilot was designed after inspecting seed-42 outcomes; it
+does not alter the frozen campaign or establish a pathway effect by itself.
