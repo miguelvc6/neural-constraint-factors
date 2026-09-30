@@ -2852,3 +2852,28 @@ raw graph score. A1 also selects checkability-losing actions on 13.72% of
 event rows versus B0's 7.50%, so the improved within-pool safe ranking is
 not an overall safe-policy win. The frozen three-seed joint gate and
 pressure-off pathway test remain separate and pending.
+
+The same frozen heads and score were then applied to the 612
+`selection_ordinary` rows with primary `conflictWith`, using the read-only A30
+artifact `.runtime/factor-consequence-20260928/grouped_ordinary_conflictwith_head_seed42_v1`.
+It completed with exit code zero, status SHA256
+`4f609cd043e5e23d9b4f8a4a4757a140159a97262ad483bd5fa31142306c076b`,
+provenance SHA256
+`af7370218621b586b61be21d8b056ab5f980e05abede63703c7d16b9189aaf8bd`,
+and analysis-source SHA256
+`ebbf7ade8d56621ce39585152ea8bfbca043ab8125cf3ac3d427e33022ee5671`.
+The script verified the original event probe, identical frozen heads, cache
+receipts and source identities before scoring.
+
+The ordinary cohort has a safe option in **365/612 (59.6%)** rows, versus
+**1,679/7,510 (22.4%)** held-out event rows. Graph safe-availability AUROC
+is 0.499 A1 and 0.485 B0 on ordinary rows: the raw maximum bottleneck score
+is near chance there too, while it is below chance on the event cohort.
+Mean safe-versus-other within-row pair accuracy is 0.903 A1 versus 0.766 B0
+on ordinary rows, compared with 0.742 versus 0.669 on events. The more
+specific safe-versus-harmful-*repair* contrast has only four informative
+ordinary rows. This is a descriptive, validation-selected single-seed
+comparison, not a calibrated threshold result. It motivates direct
+**train-only graph-level repairability supervision** in matched A1/B0 heads,
+followed by unchanged event and ordinary readouts; selection outcomes must
+not determine training labels or hyperparameters.

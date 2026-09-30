@@ -855,3 +855,14 @@ validation-selected heads. The ongoing pressure-off control must show whether
 explicit factor messages cause the ranking advantage; a separate training-
 only calibration or repairability objective would be needed before a selective
 policy claim. The frozen three-seed joint gate remains unchanged.
+
+An ordinary-row check shows the graph-score weakness is not confined to the
+held-out interaction: among 612 ordinary `conflictWith` selection rows, graph
+safe-availability AUROC is 0.499 for A1 and 0.485 for B0. The ordinary pool
+contains a safe repair in 59.6% of rows, whereas the event pool does so in
+22.4%. A1's within-row safe-versus-other ranking remains stronger on ordinary
+rows (0.903 versus B0's 0.766). The gap between within-row ranking and
+graph-level decision quality therefore merits a matched **train-only**
+repairability auxiliary objective. Its evaluation should keep ordinary and
+held-out event rows separate; better ordinary calibration would not by itself
+establish generalization to the withheld interaction.
