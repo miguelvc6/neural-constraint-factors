@@ -3111,3 +3111,27 @@ includes zero. The product readout and this 24-row contrast are post-result
 development analyses with score-form multiplicity; they need independent
 seed replication and the pressure-off mechanism control before any claim
 about factor pathways.
+
+An exploratory two-head acceptance-gate replay then used each arm's
+**graph-only** noisy-OR score to accept or abstain from its separately
+trained action head's product-score choice. Thresholds were fit on only
+the 612 ordinary primary-`conflictWith` selection rows: maximize ordinary
+safe selections subject to at most 5% or 10% selected checkability loss.
+The held-out event outcomes did not choose a threshold. The result at
+`.runtime/factor-consequence-20260928/grouped_selective_action_gate_seed42_v1.json`
+has SHA256
+`f3a92374cee8a9f7a6da91742d9092f7a283b61dec9af898fe282fc0bff3ba0a`
+(analysis-source SHA256
+`576747891f9104ef687c90f27c625261cd5f70cddd1f137acacbd97f9e3586cc`).
+
+At the **5% ordinary loss budget**, the ordinary-calibrated A1 gate retains
+274 safe choices with 30 checkability losses out of 612 rows. On the
+held-out event cohort, however, it retains 619 safe choices and **2,059**
+checkability losses out of 7,510 rows (27.4%). B0's corresponding event
+counts are 568 and 1,815. At 10%, A1 rises to 687 safe choices but 2,404
+event losses. Thus this existing graph head does not transfer an ordinary
+safety budget to the withheld interaction; thresholding it does not turn
+the candidate-ranking improvement into an overall safe policy. The
+ordinary threshold fit itself used validation outcomes and was designed
+after seed-42 inspection, so even a favorable event readout would have
+remained development evidence only.

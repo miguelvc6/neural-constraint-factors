@@ -920,3 +920,14 @@ evidence. A separate factor-conditioned proposal study should increase
 safe-action availability, while an independently trained acceptance gate
 should learn when to abstain; neither improvement can be inferred from
 the present fixed-pool ranking alone.
+
+A first two-head check confirms that the existing graph repairability
+readout is not yet that acceptance gate. A threshold chosen on ordinary
+`conflictWith` validation rows to allow at most 5% checkability loss lets
+A1 choose 619 safe event actions but still 2,059 checkability-losing event
+actions (27.4% of event rows); B0 chooses 568 and 1,815. The held-out
+interaction shifts the safe-action support rate sharply, and the graph
+score does not separate supported from unsupported event graphs well
+enough to preserve the ordinary safety budget. A future gate needs
+training-only, interaction-robust calibration and evaluation separate
+from both the candidate ranker and proposal generator.
