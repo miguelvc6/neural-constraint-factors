@@ -780,3 +780,17 @@ needed where it does not. Seeds 43 and 44, the three-seed gate, and the
 pressure-off control remain outstanding; confirmation is sealed. Verified
 counts and receipts are in the
 [execution guide](../docs-technical/19_factor_consequence_pilot.md).
+
+A separate fixed-checkpoint selector sweep tested an explicit penalty on each
+candidate's *predicted* probability of making a previously known factor
+unknown. It reproduced the original A1 and B0 choices exactly at zero
+penalty. Larger penalties cut A1's measured checkability loss, but they also
+cut its checkability-safe repairs: from 11.29% of event rows at zero to
+7.84% at coefficient 2 and 3.04% at coefficient 16. B0's corresponding
+safe-repair rates are 8.16%, 6.47%, and 5.91%. A1's checkability-loss rate
+remains above B0's baseline at every tested coefficient. Thus simply charging
+the existing unknown-class predictions does not solve the observed tradeoff.
+The result strengthens the case for a targeted action-level supervision
+study *and* better candidate support, while leaving open which mechanism
+limits this particular policy. It is exploratory policy sensitivity on an
+inspected development seed, not a new gate or architecture claim.

@@ -2693,6 +2693,40 @@ repair/checkability frontier when the selector explicitly charges predicted
 loss of validator evidence. It also applies the identical policy to the
 equally supervised B0. Any apparent best coefficient is selected after
 inspecting seed-42 development results and cannot replace the frozen
-development gate or be called confirmatory. At 10:18 UTC the sweep was still
-verifying source inputs; its process was confirmed CPU-active, with no
-result or failure receipt yet.
+development gate or be called confirmatory.
+
+The sweep finished at 10:30:04 UTC with exit code zero. Every coefficient-
+zero choice and symbolic outcome matched the saved seed-42 joint replay
+row by row for both arms. Its status receipt records SHA256
+`71076f4516e0d8b0bd46cb4bf4097a690d1b8069dbe9281c7d568b4658bb36fa`
+for A1 rows, `d52ae9506d22800dbe955d853400ced68bc5e0bc55d50d18d891bf511b7c2a2e`
+for B0 rows, and `1f226f541c709831f401fbd02a025ae57bf38b923f134310c681f0a998aac6b7`
+for provenance. The separate 2,000-draw canonical-subject paired comparison
+completed with exit code zero at
+`.runtime/factor-consequence-20260928/exploratory_checkability_policy_seed42_v1_paired.json`
+(SHA256 `37568e8f9a2a54a7aed12a7385eb42c761358d7ff24484c710c26b0122f23dfb`,
+analysis-source SHA256
+`088b7eea33c4895bc14deee7ed972ddb668faa4e79cfae5b612c135309487a71`).
+It verified all sweep outputs, source replay receipts, exact row identities,
+and 6,402 canonical event subject groups.
+
+| Predicted-loss coefficient | A1 safe EPPF | B0 safe EPPF | A1 checkability loss | B0 checkability loss |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.11292 | 0.08162 | 0.02166 | 0.00235 |
+| 0.5 | 0.09880 | 0.07337 | 0.01867 | 0.00111 |
+| 1 | 0.08988 | 0.07071 | 0.01762 | 0.00087 |
+| 2 | 0.07843 | 0.06471 | 0.01572 | 0.00074 |
+| 4 | 0.05846 | 0.06205 | 0.01297 | 0.00059 |
+| 8 | 0.04780 | 0.06245 | 0.01133 | 0.00057 |
+| 16 | 0.03036 | 0.05912 | 0.01081 | 0.00058 |
+
+At coefficient zero, the A1-minus-B0 safe-EPPF interval is [+0.02420,
++0.03831]. At coefficient four, it is [-0.00895, +0.00185], while the
+checkability-loss difference is still +0.01238 (interval [+0.01168,
++0.01310]). Raising the simple predicted-unknown penalty reduces A1's
+checkability loss, but also removes many of its safe repairs. Even at the
+largest fixed coefficient, A1's loss rate remains 0.01081, above B0's
+original 0.00235. The policy therefore does not remove the seed-42
+checkability tradeoff or supply a new gate pass. This one-seed, post-result
+development sensitivity cannot establish whether the bottleneck is
+calibration, action-level supervision, candidate support, or a combination.
