@@ -2667,3 +2667,32 @@ safety conditional on repair. This safe-repair readout was defined after
 seeing seed 42 and is exploratory. It does not replace the declared
 no-worse-checkability gate, the three-seed analysis, the pressure-off
 mechanism test, or sealed confirmation.
+
+### Exploratory predicted-checkability policy sweep on A30
+
+With the frozen A30 seed-42 campaign complete and H100 still training its
+seed-44 parent, A30 launched a separate read-only GPU replay at 10:15 UTC
+on 30 September 2026 in detached tmux session
+`grouped-checkability-sweep-42`. The staged
+`sweep_grouped_checkability_policy_v1.py` has SHA256
+`d409d6cd1f423ae4bcb86a5f8a96f2de5be85be1691d688530e41db982626917`.
+It uses the same two selected joint checkpoints, the original eight
+candidates and full grouped event selection rows, and the frozen evaluator,
+trainer, cache, graph shards and role map. For each candidate it adds a
+coefficient times the model's mean predicted **unknown** probability over
+pre-edit known factors to the existing predicted candidate risk. The fixed
+coefficient grid is `0, 0.5, 1, 2, 4, 8, 16`, with zero proposal prior.
+Before recording a row, the coefficient-zero choice and symbolic outcomes
+must match the completed original replay exactly for that source identity.
+The output is isolated in
+`.runtime/factor-consequence-20260928/exploratory_checkability_policy_seed42_v1`;
+the main three-seed campaign and pressure-off controls are unchanged.
+
+The sweep probes whether existing A1 factor-outcome predictions can move its
+repair/checkability frontier when the selector explicitly charges predicted
+loss of validator evidence. It also applies the identical policy to the
+equally supervised B0. Any apparent best coefficient is selected after
+inspecting seed-42 development results and cannot replace the frozen
+development gate or be called confirmatory. At 10:18 UTC the sweep was still
+verifying source inputs; its process was confirmed CPU-active, with no
+result or failure receipt yet.
