@@ -3243,6 +3243,21 @@ without restarting it; subsequent primary-head epochs returned to about
 490 and 473 seconds. This scheduling change does not alter cache rows,
 model code, training labels or checkpoints.
 
+`scripts/queue_grouped_support_audit_seed44_early.py` (SHA256
+`2a681895246fb8698b4a7c82cb5b104103d9ee09123471f43e596a4bc9df967f`)
+is staged as H100 runtime
+`queue_grouped_support_audit_seed44_early_v1.py`. Its preflight verified the
+frozen checkout and audit source, and detached session
+`grouped-support-seed44-early` started at 16:13 UTC on 30 September. It waits
+for both seed-44 cache summaries and matching manifest hashes, then waits for
+the seed-43 audit to release its CPU cores. It runs the same read-only support
+audit at low priority on two CPU cores and verifies the complete 10,000-row
+training and 15,659-row selection populations. The later action-replication
+queue verifies and reuses the resulting
+`grouped_conditional_repair_support_seed44_v1.json` rather than recomputing
+it after the pressure-off campaign. This changes scheduling only; the frozen
+training and evaluation sources, labels and model inputs are unchanged.
+
 ### Action/pathway result consolidation
 
 `scripts/transfer_grouped_action_pathway_results.py` (SHA256
