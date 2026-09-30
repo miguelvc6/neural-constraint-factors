@@ -2777,8 +2777,8 @@ the frozen partition excludes every `conflictWith|type` event subject from
 training. A binary candidate-outcome model can still learn from safe and
 harmful repairs on different ordinary rows, but a within-row contrastive
 objective for conditional repair safety has extremely sparse training support
-and no direct event-interaction examples. A
-larger top-k from the same proposal source does not by itself establish more
+and no direct event-interaction examples. A larger top-k from the same
+proposal source does not by itself establish more
 useful support; previously inspected expansion attempts rarely added safe
 event actions. The next exploratory study should first improve and freeze
 evidence-preserving proposals in the **training** cache, under a fixed
@@ -2806,3 +2806,49 @@ establish unique causal contribution. This diagnostic supports a grammar-
 validity and candidate-support study, but does not show that replacing partial
 requests will produce new safe repairs. The earlier generic cap-80 and atomic
 pair probes already found little new safe `conflictWith` support.
+
+### Full grouped-event frozen-head repairability diagnostic
+
+The separate A30 CPU probe
+`.runtime/factor-consequence-20260928/grouped_event_repairability_head_seed42_v1`
+completed with exit code zero. Its status receipt has SHA256
+`2c6279ba0d873c744149deda234b1aeb3bd937aac251cc5e609bc89a417bb68c`,
+provenance SHA256
+`a6978e31980af29d2ae3df8edea0b82e21c815fd844dc54ffe1440f097aabec8`,
+and staged analysis-source SHA256
+`09bbdb1baaaa37207dd1d4ff293fc3d04718e1741016e174ffa231603a8aa6c8`.
+It reloads the completed seed-42 **frozen pre-joint consequence heads**,
+verifies their checkpoint/statistics and shared cache receipts, and scores all
+7,510 grouped event selection rows using the original eight candidates. The
+candidate score is the minimum of predicted primary satisfaction and
+predicted preservation of each other pre-edit known factor, with an exact
+base-preservation mask applied equally to both arms. It uses no candidate
+outcome label to compute a score, but the base mask is symbolic side
+information. Validation-selected heads and this post-result score make the
+readout exploratory.
+
+| Seed-42 event readout | A1 | B0 |
+| --- | ---: | ---: |
+| Graph AUROC for whether any safe repair exists | 0.4141 | 0.4500 |
+| Mean safe-versus-other candidate pair accuracy on 1,679 supported rows | 0.7420 | 0.6692 |
+| Mean safe-versus-harmful-*repair* pair accuracy on 24 mixed rows | 0.7708 | 0.6250 |
+| Safe action selected among 1,679 supported rows | 732 (43.6%) | 315 (18.8%) |
+| Selected actions losing checkability, all 7,510 rows | 1,030 | 563 |
+
+The 2,000-draw canonical-subject paired comparison
+`.runtime/factor-consequence-20260928/grouped_event_repairability_head_seed42_v1_paired.json`
+completed with exit code zero and SHA256
+`1f39fb37206af928bb99f97a3814d0abce11dc569df6cb5d321b62c93f969c7e`
+(analysis-source SHA256
+`5c9157adea1a1702961fad09f83f75ab51393148a1c79d3e7d5cee6e00091fe5`).
+It verified 6,402 subject groups and identical candidate labels across arms.
+A1-minus-B0 safe-versus-other pair accuracy is +0.0728 with 95% paired
+interval [+0.0611, +0.0850]; safe selection on supported rows is +0.2484
+with interval [+0.2243, +0.2727]. The more specific 24-row safe-versus-
+harmful-*repair* accuracy difference is +0.1458, but its interval
+[-0.1200, +0.4063] includes zero. Graph repairability AUROC is **lower** for
+A1 by 0.0359 (interval [-0.0547, -0.0168]); both arms are below 0.5 for this
+raw graph score. A1 also selects checkability-losing actions on 13.72% of
+event rows versus B0's 7.50%, so the improved within-pool safe ranking is
+not an overall safe-policy win. The frozen three-seed joint gate and
+pressure-off pathway test remain separate and pending.

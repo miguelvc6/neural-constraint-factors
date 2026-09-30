@@ -834,3 +834,24 @@ some wasted candidate budget, but the previously tested generic expansion
 found few new safe repairs. Proposal validity and safe-action availability
 must therefore be measured separately; removing incomplete actions alone is
 not evidence of a factor-pathway benefit.
+
+A full 7,510-row event readout with the completed **pre-joint** consequence
+heads reveals a more specific strength and weakness. Among the 1,679 rows
+whose fixed pool offers a safe primary repair, A1 ranks safe candidates
+against other candidates more accurately than equally supervised B0
+(0.742 versus 0.669 mean within-row pair accuracy; paired-subject difference
++0.073, interval [+0.061, +0.085]). A1 selects a safe action on 732 of those
+rows versus B0's 315. Yet both raw maximum head scores rank *graph-level*
+safe-repair availability below chance, and A1's graph AUROC (0.414) is below
+B0's (0.450). A1 also selects more checkability-losing actions under this
+diagnostic score. The narrower contrast between a safe and a harmful **repair**
+has only 24 informative graphs, and its paired interval includes zero.
+
+This suggests an exploratory contribution around **compositional candidate
+ranking when a safe action is available**, rather than a claim that the
+current A1 is a calibrated safe-repair gate. It is conditional on one
+inspected development seed, a shared exact base-preservation mask, and
+validation-selected heads. The ongoing pressure-off control must show whether
+explicit factor messages cause the ranking advantage; a separate training-
+only calibration or repairability objective would be needed before a selective
+policy claim. The frozen three-seed joint gate remains unchanged.
