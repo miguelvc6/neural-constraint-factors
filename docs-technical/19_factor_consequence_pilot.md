@@ -2440,6 +2440,37 @@ was `0.884526/0.737759`, regret `0.097436/0.243739`, and checkability loss
 but so is A1's event checkability cost. This remains a frozen-head diagnostic;
 the paired joint training and full replay have not completed.
 
+### Development head checkability-loss decomposition
+
+The read-only `scripts/analyze_grouped_head_checkability.py` (SHA256
+`f891101f92b0cc7d93de1596503644d0d4d939153606f65580f04c4599c2267f`)
+verified the frozen selection Parquet, both completed head row-file hashes,
+and every selected row identity before decomposing the `0.0`-prior head
+diagnostic. Its A30 seed-42 output
+`.runtime/factor-consequence-20260928/head_checkability_seed42_v1.json` has
+SHA256 `1b355bae7042cc3e95d99a6c25b6515b50dbe6c00ce2be646aad4b3911a4e826`.
+On the 7,510 event rows, A1 lost checkability in 2,148 rows (9,409 factor
+events), versus B0 in 484 rows (1,877 factor events). A1's selected action
+already attained the minimum *frozen candidate risk* in 2,116 of its 2,148
+loss rows; B0 did so in 461 of 484. Of 1,868 rows where A1 alone lost
+checkability, 1,846 were A1 minimum-risk selections. The exact-symbolic pool
+selector also lost checkability on 1,852 of those 1,868 rows, though its one
+selected minimizer does not reveal whether an equal-risk safe candidate was
+available. Only four of those rows had a checkability-safe EPPF choice from
+that exact-symbolic selector.
+
+Literal zero-risk choices account for 279 of A1's 9,409 lost factors and 43
+of B0's 1,877. Their difference (236) is small relative to the total event
+loss gap (7,532 factor events), but positive-risk selections can also lose
+pre-violated factors without an explicit penalty. The zero-risk count therefore
+does not measure the entire effect of that omission. The frozen risk objective
+can prefer repairs that sacrifice checkability while improving primary
+satisfaction or already-satisfied secondary factors. A candidate-by-candidate
+audit of the full fixed pool is needed to separate necessary tradeoffs from
+avoidable selections or equal-risk ties. These are
+one-seed head diagnostics, not the joint three-seed gate or a causal test of
+factor-message pathways.
+
 ### A30 joint A1 seed 42 completed
 
 The A30 full-seed runner completed `joint_a1` on 30 September 2026 at
