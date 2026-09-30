@@ -2770,11 +2770,14 @@ and loss of a previously known factor.
 | Selection event | 7,510 | 1,679 | 5,597 | 24 |
 | All training families | 10,000 | 8,316 | 622 | 108 |
 
-The current eight-candidate pool supplies only nine training event rows in
-which a learner can directly compare a safe and harmful primary repair for
-the *same input*. A binary candidate-outcome model can still learn from safe
-and harmful repairs on different rows, but a within-row contrastive objective
-for conditional repair safety has extremely sparse event supervision. A
+The current eight-candidate pool supplies only nine **primary-`conflictWith`
+training rows** in which a learner can directly compare a safe and harmful
+primary repair for the *same input*. These are ordinary-subject training rows:
+the frozen partition excludes every `conflictWith|type` event subject from
+training. A binary candidate-outcome model can still learn from safe and
+harmful repairs on different ordinary rows, but a within-row contrastive
+objective for conditional repair safety has extremely sparse training support
+and no direct event-interaction examples. A
 larger top-k from the same proposal source does not by itself establish more
 useful support; previously inspected expansion attempts rarely added safe
 event actions. The next exploratory study should first improve and freeze
@@ -2783,3 +2786,23 @@ candidate/validator-call budget, then compare equally supervised A1 and B0
 selectors on identical pools. The selection counts diagnose the current
 development pool only and must not be used to construct training examples or
 alter the ongoing three-seed gate.
+
+The follow-up **training-only** proposal-shape audit
+`.runtime/factor-consequence-20260928/grouped_repair_proposal_shapes_seed42_v1.json`
+completed on A30 with exit code zero and receipt SHA256
+`52a9ef4e2bbf6908a5b0367365f5a1e5b15ddc074ba105e14bd47958ccfade87`
+(analysis-source SHA256
+`6573eb900ac3737d7a36261596030a754a43ffd30bc2ea4645736d17f13f2b65`).
+It verified the frozen cache receipts and matching A1/B0 training sample
+manifests. Across the 1,000 cached training `conflictWith` rows, the 8,000
+candidate slots contain 767 safe repairs, 447 repairs that lose checkability,
+and 6,786 other actions. Safe repairs are 608 delete-only and 159 paired;
+harmful repairs are 416 delete-only and 31 paired. Among the other actions,
+1,170 are **partial** six-slot requests, comprising 824 from A1's proposal
+stream and 346 from B0's. The credited safe repairs come 313 from the
+deterministic stream, 206 from A1 and 248 from B0; source attribution uses
+the frozen merge order, so duplicates credited to an earlier stream do not
+establish unique causal contribution. This diagnostic supports a grammar-
+validity and candidate-support study, but does not show that replacing partial
+requests will produce new safe repairs. The earlier generic cap-80 and atomic
+pair probes already found little new safe `conflictWith` support.

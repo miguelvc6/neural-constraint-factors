@@ -812,14 +812,25 @@ any A1 advantage to explicit factor messages.
 
 The candidate-level support audit changes the order of that follow-up. In
 the current eight-candidate cache, only **9 of 1,000 training conflictWith
-rows** contain both a safe and harmful primary repair. The inspected event
+rows** contain both a safe and harmful primary repair. By design, these
+training rows do not contain the held-out `conflictWith|type` interaction. The inspected event
 selection cohort has only 24 such rows out of 7,510. There are many safe
 and harmful repairs *across different rows*, so action-outcome prediction is
 still feasible, but the specific within-input comparison needed to learn
 which repair preserves checkability is nearly absent. We should first test a
 factor-conditioned, validator-guided proposal mechanism that increases
-safe-versus-harmful repair support at a fixed budget. After freezing those
+safe-versus-harmful repair support at a fixed budget without putting the
+held-out interaction into training. After freezing those
 new pools, train A1 and equally supervised B0 on the same action labels and
 compare selection, candidate support, and checkability separately. These
 are development diagnostics, not evidence that the factor architecture has
 passed the existing gate.
+
+A training-only action-shape audit adds a concrete proposal failure: 1,170
+of the 8,000 fixed candidate slots on those 1,000 `conflictWith` rows are
+incomplete six-slot edits. Of the 767 safe primary repairs, 608 are complete
+deletions and 159 are paired edits. A grammar-aware generator could recover
+some wasted candidate budget, but the previously tested generic expansion
+found few new safe repairs. Proposal validity and safe-action availability
+must therefore be measured separately; removing incomplete actions alone is
+not evidence of a factor-pathway benefit.
