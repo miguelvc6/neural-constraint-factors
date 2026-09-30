@@ -1825,6 +1825,10 @@ It checks each imported joint config/checkpoint hash against the replay
 provenance and rebinds its parent hashes to the A30 worktree before computing
 the three-seed event/ordinary/aggregate summaries. It does not rewrite
 H100-authored provenance or treat its absolute paths as A30 paths.
+Its automated event gate applies the declared numeric mean and per-seed
+direction criteria, while the paired subject-bootstrap intervals remain for
+manual uncertainty review. Neither the collector nor the release controller
+starts sealed confirmation automatically on a numerical pass.
 
 At 19:40 UTC, H100's active batch-256 A1 parent held about 27 GiB of GPU
 memory, exceeding the A30's 24 GiB physical memory. The current parent
