@@ -2438,7 +2438,7 @@ A1 only, 222 by B0 only, and 4,018 by neither. On ordinary rows, A1/B0 EPPF
 was `0.884526/0.737759`, regret `0.097436/0.243739`, and checkability loss
 `0.002312/0.002882`. The event gain is larger under this selection rule,
 but so is A1's event checkability cost. This remains a frozen-head diagnostic;
-the paired joint training and full replay have not completed.
+the paired joint checkpoints have completed, but the full replay has not.
 
 ### Development head checkability-loss decomposition
 
@@ -2522,6 +2522,20 @@ The first joint-training graph recorded nonzero gradient norms for the A1
 factor executors (`3.1149`) and each of the three pressure roles (`0.0446`,
 `0.0931`, `0.0036`). This checks that the intended pathways participated in
 optimization; it does not isolate their contribution to the final result.
+
+### A30 joint B0 seed 42 completed; full replay started
+
+The A30 runner completed `joint_b0` on 30 September 2026 at 08:35:28 UTC
+after eight epochs. Validation macro-family NLL selected epoch 7
+(`0.10925247005815804`), compared with A1's selected epoch-7 NLL
+`0.10669787833594264` on the same capped checkpoint-selection protocol.
+These are checkpoint-selection figures, not full replay outcomes. The runner's
+artifact receipt matched the SHA256 and size of `joint_b0/best.pt`
+(`fe08c9a604e65d78b34ed3e803027474b98f3b627e5a607541b4e3575da9e4ad`,
+101,461,481 bytes), `config.json`, `learning_curve.json`, and `status.json`.
+The runner automatically started `replay_all` at 08:35:29 UTC with both
+selected joint checkpoints. Its full 15,659-row paired result and subject-
+grouped comparison remain pending.
 
 ### Grouped parent seed 43 collected from H100
 
