@@ -687,14 +687,15 @@ would fail the no-worse-checkability part of the declared resource gate if it
 persisted in the joint replay. The event/ordinary split is essential: both
 heads perform much better on ordinary rows, making an aggregate score a poor
 measure of the intended interaction.
+
 Repeating the completed-head diagnostic at the joint replay's zero B0
 proposal-prior coefficient strengthens A1's event primary-fix advantage but
 widens its event checkability cost. This sensitivity does not change the
 frozen joint protocol or turn a single head seed into a passed gate.
 
 At the `0.05` B0 proposal-prior coefficient, the fixed pool itself does not
-explain most A1 event misses. The exact-symbolic
-selector chooses an evidence-preserving primary fix on 6,186 event rows, while
+explain most A1 event misses. The exact-symbolic selector chooses an
+evidence-preserving primary fix on 6,186 event rows, while
 the learned A1 head chooses one on only 2,609; it misses 3,577 rows where the
 symbolic choice demonstrates that such an option exists. This motivates
 diagnosing critical-factor prediction, calibration, and action-level risk
@@ -703,3 +704,17 @@ cannot separate those mechanisms, nor factor-message pathways from A1's
 additional factor supervision. The frozen joint comparison, independent seeds,
 and matched pressure-off control remain decisive. Artifact receipts and exact
 per-role numbers are in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).
+
+A separate, explicitly exploratory hypothesis follows from the frozen risk
+contract. Selection risk charges primary non-satisfaction, half the mean
+non-satisfaction of **previously satisfied** secondary factors, and base
+disappearance. The reported checkability loss instead counts known-to-unknown
+transitions for **all** previously known factors. In particular, losing
+checkability on a previously violated nonprimary factor has no direct term in
+the selection risk. This mismatch could contribute to the observed tradeoff,
+but the current aggregate counts do not establish how much of A1's excess
+checkability loss comes from that case. After the primary campaign, decompose
+losses by pre-edit factor state and test any checkability-aware predicted-risk
+term symmetrically for A1 and B0 as a new development analysis. Such a test
+must not revise the frozen joint gate or reuse a now-inspected cohort as
+independent confirmation.
