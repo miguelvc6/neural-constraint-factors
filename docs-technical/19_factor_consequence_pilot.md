@@ -2622,3 +2622,48 @@ result. They cannot detect collisions without repeated inputs, semantic
 near-duplicates, or graph-isomorphic inputs with different ordering. This
 diagnostic leaves the frozen campaign unchanged and motivates a later
 representation/ID-coverage study if the three-seed pattern persists.
+
+### Full joint seed-42 fixed-pool and safe-repair diagnostics
+
+The read-only joint candidate-pool audit finished at 09:48:31 UTC with exit
+code zero. `grouped_full_consequence_v1/seed42/joint_pool_support_v1.json`
+has SHA256 `dcc9c542c313206ff762acff62c18f5305e65af28fff66255aaa865c9f5aff68`.
+The analysis source SHA256 is
+`fe0bcdb30064ae342cf0ab7dd9208556937df9c589fe9cd24f15e1c2b900441b`;
+it reuses the previously audited fixed-pool arithmetic helper at SHA256
+`f857f1b39cf94eba674efb3a0fad0d8cc4f0d34397d1821a5c969ff99a26f1a4`.
+It verified the frozen source commit, selection Parquet, validation cache
+manifest, complete replay status and provenance, both selected-row receipts,
+all 15,659 row identities, selected candidate risks and outcomes, and all
+7,510 event rows before reporting counts.
+
+A1's joint policy loses checkability on 2,181 event rows (11,068 factor
+events), versus B0 on 453 rows (1,202 factor events). A1 makes an
+evidence-preserving primary fix on 2,150 of its loss rows. On 1,890 rows
+where A1 alone loses checkability, it repairs on 1,865; only **eight** of
+those 1,890 fixed eight-candidate pools contain any evidence-preserving
+primary fix without checkability loss, and only six also avoid secondary
+regression. All eight safe fixes have minimum frozen candidate risk. Across
+the entire event cohort, 1,679 rows offer a checkability-safe primary fix
+and 1,094 also avoid secondary regression. A reranker over the same pool
+therefore cannot preserve a primary repair and eliminate checkability loss
+on the other 1,882 A1-only-loss rows. This is a finite-pool support fact,
+not a claim about possible edits that were never proposed.
+
+A separate post-result metric asks how often a selected action *both*
+repairs the primary constraint without deleting base evidence and preserves
+checkability. The receipt-bound 2,000-draw subject-paired analysis is
+`seed42/replay_all/exploratory_safe_repairs_v1.json` (SHA256
+`4c657c09d7df37e992f3140ca159daa68b65bc6569b8ac329da0a54bcf4a1158`;
+analysis-source SHA256
+`b48a11c47b83c9099a7a820fa879dfa8077aad696d2bee7672171668c111e89d`).
+A1 makes 848 such safe repairs (11.29% of event rows) versus B0's 613
+(8.16%): A1-minus-B0 +3.13 percentage points, 95% paired-subject interval
+[+2.39, +3.84] points. But A1 also makes 2,150 repairs with checkability
+loss versus B0's 444; among each arm's own repairs, the loss fractions are
+71.7% and 42.0% respectively. Thus A1 improves the *number* of safe
+repairs while worsening the overall checkability-loss rate and repair
+safety conditional on repair. This safe-repair readout was defined after
+seeing seed 42 and is exploratory. It does not replace the declared
+no-worse-checkability gate, the three-seed analysis, the pressure-off
+mechanism test, or sealed confirmation.

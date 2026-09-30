@@ -758,9 +758,25 @@ A1 also has *better* historical-fidelity micro-F1 on the event rows, so the
 result is not the sought worse-imitation/better-symbolic dissociation. The
 current joint comparison entangles factor supervision with factor pathways;
 the matched pressure-off controls are needed to attribute the repair gain.
-The earlier fixed-pool support audit makes candidate generation a plausible
-limit on preserving checkability while repairing, but it was a head-stage
-development audit and cannot by itself diagnose the joint choices. Seeds 43
-and 44, the three-seed gate, and the sealed confirmation cohort remain
-outstanding. The verified numbers and receipt are in the
+The full joint fixed-pool audit confirms the head-stage bottleneck on the
+actual selected actions. Among 1,890 event rows where A1 alone loses
+checkability, only eight offer a checkability-safe primary repair in the
+existing pool. Reranking can avoid loss by declining a repair, but on the
+other 1,882 rows it cannot retain the repair and preserve checkability
+without proposing another action. This motivates a factor-conditioned
+candidate generator that uses validator feedback to protect evidence for
+threatened factors, under a matched proposal and validator-call budget.
+
+There is also a narrower positive result: A1 chooses a repair *without*
+checkability loss on 11.29% of event rows versus B0's 8.16%, a paired
+advantage of 3.13 points with a subject-bootstrap interval of [+2.39,
++3.84] points. Yet A1 chooses far more repairs **with** checkability loss
+(28.63% versus 5.91% of rows). The safe-repair metric was formulated after
+inspecting seed 42; it is an exploratory way to describe the repair/safety
+frontier, not a new success criterion for the frozen gate. More direct
+supervision of checkability-aware action value could improve selection
+where a safe action exists, while validator-guided proposal generation is
+needed where it does not. Seeds 43 and 44, the three-seed gate, and the
+pressure-off control remain outstanding; confirmation is sealed. Verified
+counts and receipts are in the
 [execution guide](../docs-technical/19_factor_consequence_pilot.md).
