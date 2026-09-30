@@ -2325,17 +2325,18 @@ for `validation_rows.jsonl`. These three hashes were checked against the
 files on A30. Each of the six summary methods covers all 15,659 grouped
 checkpoint-selection rows.
 
-At the frozen `0.05` base-preservation penalty, the selected learned head has
+At the `0.05` B0 proposal-prior coefficient, the selected learned head has
 EPPF `0.6570662238968006` and candidate regret `0.3049403687733442`.
-Its penalty-independent known-contrast accuracy is `0.8569310010147181`.
+Its prior-weight-independent known-contrast accuracy is `0.8569310010147181`.
 The existing A1 binary head
 has EPPF `0.5215531004534134` and regret `0.44188974257194`; the
 training-family class-prior control has EPPF `0.5224471549907401` and regret
 `0.44055416229537187`. The exact-symbolic finite-pool control reaches EPPF
-`0.8983332268982693` at that penalty. These are development-set,
-shared-candidate-pool diagnostics. The equally consequence-supervised B0
-head, joint models, paired replay, and three-seed comparison have not yet
-completed, so this stage cannot establish an A1 architectural benefit.
+`0.8983332268982693` at that prior coefficient. These are development-set,
+shared-candidate-pool diagnostics. At this stage the equally
+consequence-supervised B0 head, joint models, paired replay, and three-seed
+comparison had not yet completed, so it could not establish an A1
+architectural benefit.
 
 The B0 head began immediately afterward. Its saved configuration and the A1
 configuration match on seed 42, all 79 training and 123 validation cache chunk
@@ -2354,7 +2355,7 @@ the seed-42 validation-cache manifest (SHA256
 and the A1 `validation_rows.jsonl` hash above. For each `learned` row, its
 `split_row_index` and source key, index, and family matched the Parquet before
 joining `grouped_partition_role`; the counts were 7,510 `selection_event` and
-8,149 `selection_ordinary` rows. At the frozen `0.05` penalty, event EPPF was
+8,149 `selection_ordinary` rows. At the `0.05` prior coefficient, event EPPF was
 `0.3474034620505992`, mean candidate regret `0.591729873273467`, and
 checkability loss `0.011057474997896517`. The corresponding ordinary figures
 were `0.9424469260031906`, `0.04063932830262104`, and
@@ -2368,14 +2369,19 @@ had event EPPF `0.8237017310252996`. This is a development-set diagnostic,
 not an event-specific A1/B0 result: the B0 consequence head was still training
 when it was calculated, and the full joint replay gate remains pending.
 The read-only `scripts/audit_grouped_head_roles.py` (SHA256
-`7bba021e62aec0eb076d48d7df8192a6057fb89330dd4f00fd4a3fc33389485c`)
+`7738f3f6ffccd28c982ff9c1ef3f504a9172be493911f12ea34dcec3515b6a23`)
 reproduces the role audit from the selected checkpoint's hashed summary and
 row file, verifies all learned-row identities against the cache-bound Parquet,
-and reconciles the pooled metrics to `summary.json`. Its seed-42 A1 output at
-`seed42/head_a1/role_audit_v1.json` has SHA256
-`32284c69e3d3382b638937896601f53eedd1fb79492cad06c4562deb478b18cc`.
-The same script was staged on both VMs for the remaining completed heads; it
-does not select checkpoints or alter the frozen training/replay recipe.
+and reconciles the pooled metrics to `summary.json`. It audits either B0
+proposal-prior coefficient `0.0` or `0.05`. Its seed-42 A1 outputs
+`role_audit_prior0_v2.json` and `role_audit_prior005_v2.json` have respective
+SHA256 values `3cc1eea9b27709af3b6140d3177a1709bc93d61d25011a366423a8aa5533abf1`
+and `0a33cf12b6f91d3b005e6521a67910061dacf7cce27063008d118d5821eb9ed9`.
+The source-identical V2 audit script was staged on both VMs. The earlier V1
+audit output remains as a draft receipt, but its `base_preservation_penalty`
+metadata key mislabeled the `0.05` B0 prior weight; the calculated metrics
+were unaffected. Base disappearance has its own fixed term in candidate risk.
+These audit scripts do not select checkpoints or alter the frozen recipe.
 
 ### Full grouped seed-42 paired consequence heads
 
@@ -2387,15 +2393,16 @@ for `best.pt`, `17f3ea23a7fbf7f9e5693fe719aaa16b06c9c62ec23e96494acfcaa3c43a16dc
 for `summary.json`, and
 `21c546921090f69c7ba7806b99b3abebd8f2bfb726f35b051aab111955653452`
 for `validation_rows.jsonl`; all three file hashes matched. The B0
-`role_audit_v1.json` hash is
-`c9a11e4128700d9142af069bd53438b3f1bbfbaf14d3239585af5b25d94505e8`.
+`role_audit_prior0_v2.json` and `role_audit_prior005_v2.json` hashes are
+`9c9a6725f35dde8b4af486f0e7e9e33199aad8c3bdc82253625edb9cbe8ebc0b`
+and `59ea8836a1b601f7a86a8d62db456a8befc8233b15234716f98a4ba3b9936d8f`.
 Both head audits reconcile their 15,659 learned rows to their saved aggregate
 summaries. A pairwise pass additionally checked identical train/validation
 cache provenance and paths, seed, head schedule, optimizer/risk settings,
 row identities, candidate counts, unknown-pair counts, and exact-symbolic
 finite-pool control rows.
 
-At the frozen `0.05` base-preservation penalty, the completed heads have:
+At the `0.05` B0 proposal-prior coefficient, the completed heads have:
 
 | Selection role | Head | Known-contrast row mean | EPPF | Mean candidate regret | Checkability loss |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -2416,3 +2423,15 @@ This is a one-seed exploratory **head-stage** result. The paired joint
 training/replay, three-seed bootstrap summary, and pressure-off control are
 still needed before testing the declared gate or attributing the difference
 to factor-message pathways rather than factor supervision or other A1 features.
+
+The staged joint trainer and planned full replay use the **`0.0` B0
+proposal-prior coefficient** for action selection. The V2 audits therefore
+also evaluated both completed heads at `0.0` without retraining or changing
+checkpoints. On event rows, A1/B0 EPPF was `0.435419/0.126631`, mean regret
+`0.507997/0.806216`, and checkability loss `0.018411/0.003673`.
+The paired event EPPF table at `0.0` has 729 rows fixed by both, 2,541 by
+A1 only, 222 by B0 only, and 4,018 by neither. On ordinary rows, A1/B0 EPPF
+was `0.884526/0.737759`, regret `0.097436/0.243739`, and checkability loss
+`0.002312/0.002882`. The event gain is larger under this selection rule,
+but so is A1's event checkability cost. This remains a frozen-head diagnostic;
+the joint checkpoint and full paired replay have not completed.

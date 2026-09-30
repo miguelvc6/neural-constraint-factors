@@ -2,7 +2,9 @@
 """Audit a completed grouped consequence head by frozen selection role.
 
 This is a read-only development diagnostic. The paired joint replay, rather
-than this head audit, decides the predeclared architecture-promise gate.
+than this head audit, decides the predeclared architecture-promise gate. The
+selection prior weight multiplies the frozen B0 proposal log score; the
+base-disappearance cost is a separate fixed term in the candidate risk.
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ import subprocess
 
 
 ROLES = ("selection_event", "selection_ordinary")
-PENALTY = "0.05"
+DEFAULT_PRIOR_WEIGHT = "0.05"
 
 
 def sha256(path: Path) -> str:
@@ -34,10 +36,10 @@ def read_json(path: Path) -> dict:
     return value
 
 
-def summarize(rows: list[dict]) -> dict:
+def summarize(rows: list[dict], prior_weight: str) -> dict:
     if not rows:
         raise ValueError("Cannot summarize an empty grouped role")
-    selected = [row["selection"][PENALTY] for row in rows]
+    selected = [row["selection"][prior_weight] for row in rows]
     contrasts = [float(row["known_contrast_accuracy"]) for row in rows
                  if row["known_contrast_accuracy"] is not None]
     lost = sum(int(row["lost_checkable"]) for row in selected)
@@ -69,7 +71,8 @@ def close(actual: float | None, expected: float | None, name: str) -> None:
         raise ValueError(f"Grouped head {name} differs: {actual} != {expected}")
 
 
-def audit(repository: Path, study: Path, seed: int, model: str) -> dict:
+def audit(repository: Path, study: Path, seed: int, model: str,
+          prior_weight: str) -> dict:
     import pyarrow.parquet as pq
 
     head = study / f"seed{seed}" / f"head_{model}"
@@ -116,16 +119,17 @@ def audit(repository: Path, study: Path, seed: int, model: str) -> dict:
         if role not in ROLES or (role == "selection_event" and
                                 identity["constraint_type"] != "conflictWith"):
             raise ValueError("Grouped learned head row has an invalid role")
-        if PENALTY not in row["selection"]:
-            raise ValueError("Grouped learned head row lacks the frozen penalty")
+        if prior_weight not in row["selection"]:
+            raise ValueError("Grouped learned head row lacks the selected prior weight")
         observed.add(index)
         by_role[role].append(row)
     if len(observed) != table.num_rows or set(by_role) != set(ROLES):
         raise ValueError("Grouped learned head rows do not cover the selection population")
-    role_metrics = {role: summarize(by_role[role]) for role in ROLES}
-    all_metrics = summarize([row for role in ROLES for row in by_role[role]])
+    role_metrics = {role: summarize(by_role[role], prior_weight) for role in ROLES}
+    all_metrics = summarize([row for role in ROLES for row in by_role[role]],
+                            prior_weight)
     learned = summary["metrics"]["learned"]
-    selected = learned["selection"][PENALTY]
+    selected = learned["selection"][prior_weight]
     for name in ("eppf", "regret", "primary_fix", "base_preserved"):
         close(all_metrics[name], selected[name], name)
     close(all_metrics["known_contrast_row_mean"], learned["known_contrast_accuracy"],
@@ -144,7 +148,7 @@ def audit(repository: Path, study: Path, seed: int, model: str) -> dict:
         "audit_source_sha256": sha256(Path(__file__).resolve()),
         "seed": seed,
         "model": model,
-        "base_preservation_penalty": float(PENALTY),
+        "b0_proposal_prior_weight": float(prior_weight),
         "head_status_sha256": sha256(head / "status.json"),
         "best_checkpoint_sha256": status["best_checkpoint_sha256"],
         "summary_sha256": status["summary_sha256"],
@@ -162,7 +166,7 @@ def audit(repository: Path, study: Path, seed: int, model: str) -> dict:
 def run(args: argparse.Namespace) -> None:
     repository = Path(args.repository_root).resolve()
     study = (repository / args.study_root).resolve()
-    result = audit(repository, study, args.seed, args.model)
+    result = audit(repository, study, args.seed, args.model, args.prior_weight)
     if args.output:
         output = Path(args.output).resolve()
         if output.exists():
@@ -173,6 +177,7 @@ def run(args: argparse.Namespace) -> None:
                                         allow_nan=False) + "\n")
         temporary.replace(output)
     print(json.dumps({"status": "complete", "seed": args.seed, "model": args.model,
+                      "b0_proposal_prior_weight": result["b0_proposal_prior_weight"],
                       "all": result["all"], "by_role": result["by_role"]},
                      sort_keys=True), flush=True)
 
@@ -183,6 +188,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--study-root", default=".runtime/factor-consequence-20260928/grouped_full_consequence_v1")
     result.add_argument("--seed", type=int, required=True)
     result.add_argument("--model", choices=("a1", "b0"), required=True)
+    result.add_argument("--prior-weight", choices=("0.0", "0.05"),
+                        default=DEFAULT_PRIOR_WEIGHT)
     result.add_argument("--output")
     return result
 

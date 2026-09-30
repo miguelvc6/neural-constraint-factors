@@ -687,8 +687,13 @@ would fail the no-worse-checkability part of the declared resource gate if it
 persisted in the joint replay. The event/ordinary split is essential: both
 heads perform much better on ordinary rows, making an aggregate score a poor
 measure of the intended interaction.
+Repeating the completed-head diagnostic at the joint replay's zero B0
+proposal-prior coefficient strengthens A1's event primary-fix advantage but
+widens its event checkability cost. This sensitivity does not change the
+frozen joint protocol or turn a single head seed into a passed gate.
 
-The fixed pool itself does not explain most A1 event misses. The exact-symbolic
+At the `0.05` B0 proposal-prior coefficient, the fixed pool itself does not
+explain most A1 event misses. The exact-symbolic
 selector chooses an evidence-preserving primary fix on 6,186 event rows, while
 the learned A1 head chooses one on only 2,609; it misses 3,577 rows where the
 symbolic choice demonstrates that such an option exists. This motivates
