@@ -673,3 +673,28 @@ mean regret was 0.833 versus 0.831. This post-result stratification is small
 and exploratory. It narrows a diagnostic hypothesis, not the predeclared
 three-seed grouped comparison or the sealed confirmation protocol. The
 receipt and method are recorded in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).
+
+## Full grouped head readout: benefit with a checkability tradeoff
+
+The first complete full-training paired **head** seed changes the earlier
+profile picture, but does not settle the architecture claim. On the grouped
+event selection rows, the factor-supervised A1 representation with the same
+candidate-outcome head supervision as B0 makes substantially more
+evidence-preserving primary fixes and has lower candidate regret. The gain is
+spread over many canonical subjects, not one large cluster. A1 also loses
+checkability more often than B0 on those same rows, so this head-stage result
+would fail the no-worse-checkability part of the declared resource gate if it
+persisted in the joint replay. The event/ordinary split is essential: both
+heads perform much better on ordinary rows, making an aggregate score a poor
+measure of the intended interaction.
+
+The fixed pool itself does not explain most A1 event misses. The exact-symbolic
+selector chooses an evidence-preserving primary fix on 6,186 event rows, while
+the learned A1 head chooses one on only 2,609; it misses 3,577 rows where the
+symbolic choice demonstrates that such an option exists. This motivates
+diagnosing critical-factor prediction, calibration, and action-level risk
+aggregation before changing the candidate generator. The current readout
+cannot separate those mechanisms, nor factor-message pathways from A1's
+additional factor supervision. The frozen joint comparison, independent seeds,
+and matched pressure-off control remain decisive. Artifact receipts and exact
+per-role numbers are in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).

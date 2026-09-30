@@ -2376,3 +2376,43 @@ and reconciles the pooled metrics to `summary.json`. Its seed-42 A1 output at
 `32284c69e3d3382b638937896601f53eedd1fb79492cad06c4562deb478b18cc`.
 The same script was staged on both VMs for the remaining completed heads; it
 does not select checkpoints or alter the frozen training/replay recipe.
+
+### Full grouped seed-42 paired consequence heads
+
+The A30 runner completed `head_b0` on 30 September 2026 at 02:07 UTC after
+11 epochs and patience four, selecting epoch 7 by the frozen validation
+macro-family NLL (`0.2860524802200351`). The completed B0 `status.json`
+records SHA256 `36bf80f7f3ab0111145ec19865f821202cf07adbb238f6cf4799ab680616d4a4`
+for `best.pt`, `17f3ea23a7fbf7f9e5693fe719aaa16b06c9c62ec23e96494acfcaa3c43a16dc`
+for `summary.json`, and
+`21c546921090f69c7ba7806b99b3abebd8f2bfb726f35b051aab111955653452`
+for `validation_rows.jsonl`; all three file hashes matched. The B0
+`role_audit_v1.json` hash is
+`c9a11e4128700d9142af069bd53438b3f1bbfbaf14d3239585af5b25d94505e8`.
+Both head audits reconcile their 15,659 learned rows to their saved aggregate
+summaries. A pairwise pass additionally checked identical train/validation
+cache provenance and paths, seed, head schedule, optimizer/risk settings,
+row identities, candidate counts, unknown-pair counts, and exact-symbolic
+finite-pool control rows.
+
+At the frozen `0.05` base-preservation penalty, the completed heads have:
+
+| Selection role | Head | Known-contrast row mean | EPPF | Mean candidate regret | Checkability loss |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Event (7,510 rows) | A1 | 0.778997 | 0.347403 | 0.591730 | 0.011057 |
+| Event (7,510 rows) | B0 | 0.576527 | 0.106125 | 0.825541 | 0.001266 |
+| Ordinary (8,149 rows) | A1 | 0.928743 | 0.942447 | 0.040639 | 0.003515 |
+| Ordinary (8,149 rows) | B0 | 0.867798 | 0.911277 | 0.070325 | 0.002963 |
+
+On the event rows, A1 minus B0 is `+0.2024705960` in known contrast and
+`+0.2412782956` in EPPF, with a `28.322%` relative reduction in candidate
+regret. The same comparison has **worse** checkability loss for A1: `5,651`
+of `511,057` pre-checkable factors versus B0's `647` of `511,057`, an
+absolute rate increase of `0.0097914714`. The paired event EPPF table has
+775 rows fixed by both, 1,834 by A1 only, 22 by B0 only, and 4,879 by
+neither. Grouping those rows by the frozen canonical subject gives 6,402
+subjects: A1 has more EPPF rows in 1,767 subjects, B0 in 11, and 4,624 tie.
+This is a one-seed exploratory **head-stage** result. The paired joint
+training/replay, three-seed bootstrap summary, and pressure-off control are
+still needed before testing the declared gate or attributing the difference
+to factor-message pathways rather than factor supervision or other A1 features.
