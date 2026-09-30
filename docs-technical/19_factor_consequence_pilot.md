@@ -3226,9 +3226,18 @@ full-A1 replication score files on H100. Its detached sessions are
 `grouped-pressure-off-action-eval-h100`; per-host status is under
 `.runtime/factor-consequence-20260928/grouped_pressure_off_action_aux_eval_v1/status.json`.
 Both preflights passed, and the paired-bootstrap implementation passed a
-24-subject synthetic difference-in-differences check. These are queued
+24-subject synthetic difference-in-differences check. The evaluator's
+full/pressure-off label pairing also passed against 100 actual seed-42
+event-cache rows and their recorded full-A1 scores. These are queued
 development analyses; no pathway result exists until the head checkpoints,
 row-level outputs and final receipts complete.
+
+The seed-43 support audit initially used about seven CPU cores while the
+H100 container had an eight-core quota, lengthening one primary-head epoch
+to 3,881 seconds. Its live read-only process was limited to two CPU cores
+without restarting it; subsequent primary-head epochs returned to about
+490 and 473 seconds. This scheduling change does not alter cache rows,
+model code, training labels or checkpoints.
 
 ### Action/pathway result consolidation
 
