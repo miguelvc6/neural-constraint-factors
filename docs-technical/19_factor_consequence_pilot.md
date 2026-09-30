@@ -2438,7 +2438,19 @@ A1 only, 222 by B0 only, and 4,018 by neither. On ordinary rows, A1/B0 EPPF
 was `0.884526/0.737759`, regret `0.097436/0.243739`, and checkability loss
 `0.002312/0.002882`. The event gain is larger under this selection rule,
 but so is A1's event checkability cost. This remains a frozen-head diagnostic;
-the joint checkpoint and full paired replay have not completed.
+the paired joint training and full replay have not completed.
+
+### A30 joint A1 seed 42 completed
+
+The A30 full-seed runner completed `joint_a1` on 30 September 2026 at
+06:50:41 UTC after all eight planned epochs. Validation macro-family NLL
+selected epoch 7 (`0.10669787833594264`); epoch 8 had NLL
+`0.11337997204450911`. The runner's artifact receipt independently matched
+the SHA256 and size of `joint_a1/best.pt` (`51de0c034ceadd476f119c32e9d7f68c061a4c95a66e19df463655e3b2f8fc4f`,
+363,075,643 bytes), `config.json`, `learning_curve.json`, and `status.json`.
+The runner automatically started `joint_b0` at 06:50:42 UTC. These NLL values
+come from the capped checkpoint-selection validation subset; they do not
+replace the full 15,659-row paired replay or the three-seed gate.
 
 ### Grouped parent seed 43 collected from H100
 
