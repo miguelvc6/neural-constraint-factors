@@ -2367,3 +2367,12 @@ had event EPPF `0.09866844207723036`; the exact-symbolic finite-pool control
 had event EPPF `0.8237017310252996`. This is a development-set diagnostic,
 not an event-specific A1/B0 result: the B0 consequence head was still training
 when it was calculated, and the full joint replay gate remains pending.
+The read-only `scripts/audit_grouped_head_roles.py` (SHA256
+`7bba021e62aec0eb076d48d7df8192a6057fb89330dd4f00fd4a3fc33389485c`)
+reproduces the role audit from the selected checkpoint's hashed summary and
+row file, verifies all learned-row identities against the cache-bound Parquet,
+and reconciles the pooled metrics to `summary.json`. Its seed-42 A1 output at
+`seed42/head_a1/role_audit_v1.json` has SHA256
+`32284c69e3d3382b638937896601f53eedd1fb79492cad06c4562deb478b18cc`.
+The same script was staged on both VMs for the remaining completed heads; it
+does not select checkpoints or alter the frozen training/replay recipe.
