@@ -2465,11 +2465,47 @@ loss gap (7,532 factor events), but positive-risk selections can also lose
 pre-violated factors without an explicit penalty. The zero-risk count therefore
 does not measure the entire effect of that omission. The frozen risk objective
 can prefer repairs that sacrifice checkability while improving primary
-satisfaction or already-satisfied secondary factors. A candidate-by-candidate
-audit of the full fixed pool is needed to separate necessary tradeoffs from
-avoidable selections or equal-risk ties. These are
-one-seed head diagnostics, not the joint three-seed gate or a causal test of
-factor-message pathways.
+satisfaction or already-satisfied secondary factors. The candidate-by-candidate
+audit below resolves support and equal-risk alternatives within this fixed
+pool. These remain one-seed head diagnostics, not the joint three-seed gate or
+a causal test of factor-message pathways.
+
+### Full fixed-pool support behind event checkability losses
+
+The read-only `scripts/audit_grouped_head_pool_support.py` (SHA256
+`f857f1b39cf94eba674efb3a0fad0d8cc4f0d34397d1821a5c969ff99a26f1a4`)
+completed on A30 with exit code zero. It verified the frozen selection Parquet,
+both head row receipts and identities, every validation cache chunk through
+the canonical `Cache` loader, and each selected action against the cached
+candidate outcomes and frozen risk calculation. The result is
+`.runtime/factor-consequence-20260928/head_pool_support_seed42_v1.json`
+(SHA256 `763d0e9c5f554939d7c983cab69b9867ec52663243bfb903172481157f35fb04`;
+cache provenance digest
+`b47390ca1f135bb936b45a4029dc62452dea788c0cb9f84df7eb92d764397da6`).
+
+On 7,510 event rows, the eight-candidate pool contains an evidence-preserving
+primary fix on 7,252 rows, a fix with **no lost checkability** on 1,679, and
+one with neither lost checkability nor secondary regression on 1,094. Every
+row with a checkability-safe fix has one at the minimum frozen candidate risk.
+Among the 1,868 rows where A1 alone lost checkability, only **four** have a
+checkability-safe evidence-preserving fix in the same pool, and only three
+have one with no secondary regression. All four safe fixes are available at
+minimum risk. Thus a better ranking or tie-break rule over this fixed pool
+could remove the measured loss while retaining an evidence-preserving primary
+fix on at most four of those 1,868 rows; it cannot resolve the bulk of this
+specific head-stage
+tradeoff without new candidates.
+
+The audit decomposes A1's 9,409 event lost-checkability factor events into
+7,219 that were satisfied before the edit and 2,190 that were violated.
+For B0 the corresponding counts are 1,536 and 341 of 1,877. On A1-only
+loss rows, 6,561 of 8,645 lost factors were previously satisfied and 2,084
+were previously violated. The unpenalized pre-violated-factor case is therefore
+a minority of the observed factor losses, although this decomposition alone
+does not estimate its causal contribution to selected actions. The support
+ceiling is specific to the frozen eight-candidate development pool; it says
+nothing about edits that were never proposed. This remains a one-seed head
+diagnostic, separate from the joint three-seed gate and sealed confirmation.
 
 ### A30 joint A1 seed 42 completed
 

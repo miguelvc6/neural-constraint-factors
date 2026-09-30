@@ -711,10 +711,32 @@ non-satisfaction of **previously satisfied** secondary factors, and base
 disappearance. The reported checkability loss instead counts known-to-unknown
 transitions for **all** previously known factors. In particular, losing
 checkability on a previously violated nonprimary factor has no direct term in
-the selection risk. This mismatch could contribute to the observed tradeoff,
-but the current aggregate counts do not establish how much of A1's excess
-checkability loss comes from that case. After the primary campaign, decompose
-losses by pre-edit factor state and test any checkability-aware predicted-risk
-term symmetrically for A1 and B0 as a new development analysis. Such a test
-must not revise the frozen joint gate or reuse a now-inspected cohort as
-independent confirmation.
+the selection risk. A new candidate-level audit finds that 2,190 of A1's
+9,409 lost-checkability factor events on the grouped event rows were
+previously violated; 7,219 were previously satisfied. The unpenalized category
+is therefore a minority by count. This decomposition does not establish its
+causal effect on action selection, but it warns against treating a new scalar
+penalty as a sufficient fix.
+
+The more restrictive bottleneck is the **available action pool**. In the
+eight-candidate pool, only four of the 1,868 event rows where A1 alone loses
+checkability offer an evidence-preserving primary fix without that loss. A1
+often chooses a repair that B0 declines; for nearly all of these rows, a
+checkability-safe repair was never proposed. This does not contradict the
+separate observation that A1 misses many *primary fixes* already present in
+the pool. The two failures require different interventions: improve consequence
+prediction and selection where a good action exists, and generate different
+actions where it does not.
+
+A follow-up development study should first test whether factor-conditioned,
+validator-guided proposal generation can raise the checkability-safe repair
+ceiling at a fixed candidate and validator-call budget. The factor pathways
+could identify the threatened pre-edit factors and propose edits that preserve
+their evidence while fixing the primary constraint. Freeze those expanded
+candidate pools before evaluating selectors, give A1 and B0 the same pool and
+candidate-outcome supervision for the ranking comparison, and use a matched
+pressure-off pathway control to test the factor mechanism. Candidate support,
+safe-action selection, and checkability must be reported separately. This is a
+new exploratory study; it does not revise the running three-seed joint gate or
+turn this inspected development cohort into independent confirmation. Artifact
+receipts and exact counts are in the [execution guide](../docs-technical/19_factor_consequence_pilot.md).
