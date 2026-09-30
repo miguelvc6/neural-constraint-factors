@@ -2435,3 +2435,22 @@ was `0.884526/0.737759`, regret `0.097436/0.243739`, and checkability loss
 `0.002312/0.002882`. The event gain is larger under this selection rule,
 but so is A1's event checkability cost. This remains a frozen-head diagnostic;
 the joint checkpoint and full paired replay have not completed.
+
+### Grouped parent seed 43 collected from H100
+
+H100 completed the seed-43 A1 parent after 20 epochs with early stopping and
+selected epoch 12 by validation loss (`0.7166972673444031`). That selected
+checkpoint has all-six edit accuracy `54.27549651957341%` on the grouped
+checkpoint-selection split. The matched B0 parent selected epoch 3 after
+11 completed epochs, with validation loss `0.8004925159196362` and all-six
+accuracy `51.0952168082253%`. These parent figures include A1's additional
+factor supervision and are not an isolated factor-message effect.
+
+H100's A1 seed-43 checkpoint SHA256 is
+`c781b723f25d22facb4ed8ad889d52eff98bd90bdb59ff96eac95e927ac74c44`;
+the export-manifest SHA256 is
+`76a774b9813f918c0fa074f4b3ab552b1fee4423260b2891d999d6d373b16f33`.
+A30 independently hashed the imported checkpoint to the same value and wrote
+verified collection receipt `collection_a1_seed43.json` (SHA256
+`1625e9a41fc2ef5157cbc8ee2d9821ebb94716ae44f02a9fb50246b0bbba1941`).
+The A30 collector is waiting for seed 44, while H100 trains its A1 parent.
