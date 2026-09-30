@@ -931,3 +931,41 @@ score does not separate supported from unsupported event graphs well
 enough to preserve the ordinary safety budget. A future gate needs
 training-only, interaction-robust calibration and evaluation separate
 from both the candidate ranker and proposal generator.
+
+## Fixed model-seed replication readout for the action-supervision lead
+
+Seed 42 suggested a conditional A1 ranking advantage after train-only
+repair-preservation supervision, but it was inspected while the score form
+and diagnostic were chosen. Before examining the corresponding seed-43
+and seed-44 event outcomes, fix the following **development replication**
+readout. It tests consistency across model initializations on the same
+grouped development population; it is not independent dataset confirmation.
+
+For each remaining seed, start A1 and equally supervised B0 from that
+seed's verified pre-joint consequence head. Use the same 10,000 frozen
+training rows, factor cross-entropy on every row, graph safe-existence BCE
+weighted 0.5 on ordinary training `conflictWith` rows, and repair-conditioned
+preservation BCE weighted 0.5 on their base-preserving primary repairs.
+Use the same two fixed epochs, batch size 16, learning rate `1e-4`, weight
+decay `1e-4`, and final checkpoint for both arms. The target interaction
+and selection outcomes must not choose the checkpoint or alter training.
+
+The primary exploratory contrast is **A1 minus B0 mean within-row
+safe-versus-harmful-primary-repair pair accuracy** on held-out event rows
+where the identical fixed candidate pool has both repair types. Use the
+product of required factor probabilities and the shared exact
+base-preservation mask, with tied candidate scores worth half a win.
+Report the informative row and canonical-subject counts for each seed,
+the per-seed contrast and a subject-paired interval; do not replace a
+small or unfavorable cohort with another score form. Secondary readouts
+are safe-action selection conditional on a safe candidate, checkability
+loss on rows without one, graph safe-availability AUROC/Brier, and the
+ordinary-versus-event split. Report all seeds, including failures.
+
+Once the queued pressure-off pathway runs complete, apply the **same
+action-supervision schedule** to the pressure-off A1 heads and compare
+them with full A1 on identical candidate pools and labels. A positive
+full-versus-pressure-off contrast is needed before attributing a ranking
+advantage to explicit factor messages. The original frozen three-seed
+joint gate and sealed confirmation remain separate; none of these
+post-seed-42 development results may redefine them.
