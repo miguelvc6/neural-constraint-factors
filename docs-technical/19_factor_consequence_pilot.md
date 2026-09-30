@@ -2877,3 +2877,70 @@ comparison, not a calibrated threshold result. It motivates direct
 **train-only graph-level repairability supervision** in matched A1/B0 heads,
 followed by unchanged event and ordinary readouts; selection outcomes must
 not determine training labels or hyperparameters.
+
+An exact-replay score-form sensitivity finished separately on A30 at
+`.runtime/factor-consequence-20260928/grouped_repairability_score_forms_seed42_v1`.
+Its completion status has SHA256
+`3dcc93e2a95f3efa2268da0af435d5ce67fc38248fb26f08dc89c314f8271bd1`
+and summary SHA256
+`349ef18f2b7ecca2365ad6a5e0ad788315210bc038acb3c89a3ea409b4dc755e`
+(analysis-source SHA256
+`f26c95b4296ba28f13d9a29f7b253eb0a34117c515dd6a542aaa9cff5f5e1378`).
+The score reproduced every saved candidate-level minimum score for both arms
+and both cohorts before comparing a maximum product and noisy-OR product of
+the same required predicted factor probabilities.
+
+| Grouped event graph safe-support AUROC | A1 | B0 |
+| --- | ---: | ---: |
+| Maximum minimum (original diagnostic) | 0.414 | 0.450 |
+| Maximum product | 0.488 | 0.564 |
+| Noisy-OR product | 0.500 | 0.567 |
+
+For ordinary primary-`conflictWith` rows, noisy-OR product AUROC is 0.560
+A1 and 0.588 B0. On events, replacing the candidate-level minimum by a
+product cuts A1's selected checkability-loss rows from 1,030 to 488, but
+also cuts safe selections among 1,679 supported rows from 732 to 200.
+Thus aggregation affects the graph-level score and repair/checkability
+tradeoff, but no inspected form produces an A1 graph-level advantage on
+seed 42. These are post-result development sensitivities, not a score
+selection for the frozen gate or confirmation.
+
+### Matched train-only safe-existence auxiliary pilot
+
+The next separate exploratory pilot warm-starts the completed seed-42 A1 and
+B0 consequence heads, then applies **the same** two-epoch, fp32 AdamW
+fine-tuning schedule on the unchanged 10,000-row training cache. The original
+per-factor three-outcome weighted cross-entropy remains on every row. For
+the 1,000 ordinary-subject training rows with primary `conflictWith`, it adds
+weight 0.5 times binary cross-entropy for the train-validator label “at
+least one of the eight candidates is a base-preserving primary fix that
+retains every pre-edit known factor.” Its predicted graph probability is a
+noisy OR of candidate primary-satisfaction probability times the product of
+other-known-factor preservation probabilities; the exact base-preservation
+mask is shared by both arms. The learning rate is `1e-4`, weight decay
+`1e-4`, batch size 16 rows, and checkpoint is the fixed final epoch.
+Validation rows are not used for optimization or checkpoint choice. The
+held-out interaction remains absent from training. This pilot follows
+inspection of seed-42 results and cannot replace the frozen three-seed gate
+or demonstrate a factor-pathway effect without the pressure-off control.
+
+The staged training source has SHA256
+`0ed7346d0049c4032246718fba24729b4151e5ff7d0c5c6e067193de38fcb506`;
+the sequential matched queue source has SHA256
+`6aaef564c5d9b6513224c72e5636392579f3c1ba873566de112523fb6a3938cf`.
+A30 launched detached session `grouped-safe-existence-aux-42` at 12:08 UTC
+on 30 September 2026. Both arms completed automatically by 12:17 UTC.
+The queue completion receipt at
+`.runtime/factor-consequence-20260928/grouped_safe_existence_aux_seed42_v1/status.json`
+has SHA256
+`820e35e2e32fb079fc9939b9bbbc749043031d745c65a33612bb9cc7309b1330`;
+its arm receipts bind A1 final checkpoint SHA256
+`1c24c93e9e8e707a63f6505be9469565abaa1c28a4234dd37f95924fb3493b37`
+and B0 final checkpoint SHA256
+`aa0a672afeb92b706be9a46e35bd861378c45bc1d5fb4889f0c3d50869d2b734`.
+Training-only primary-`conflictWith` auxiliary BCE fell from 0.899 to
+0.608 for A1 and from 0.666 to 0.436 for B0 over the two fixed epochs.
+These are training losses, not validation results or evidence of
+generalization. A dependent detached evaluation was started separately to
+compare the fine-tuned and original heads on unchanged ordinary and event
+selection rows after verifying this queue receipt.
