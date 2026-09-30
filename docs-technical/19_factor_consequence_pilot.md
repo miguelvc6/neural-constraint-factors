@@ -3228,7 +3228,11 @@ full-A1 replication score files on H100. Its detached sessions are
 Both preflights passed, and the paired-bootstrap implementation passed a
 24-subject synthetic difference-in-differences check. The evaluator's
 full/pressure-off label pairing also passed against 100 actual seed-42
-event-cache rows and their recorded full-A1 scores. These are queued
+event-cache rows and their recorded full-A1 scores. A complete read-only
+replay over all 7,510 seed-42 event rows then recovered the exact 24 mixed
+safe/harmful-repair rows and product-score A1 pair accuracies of
+0.520833 under graph-only training and 0.979167 under graph-plus-action
+training, matching the existing seed-42 report. These are queued
 development analyses; no pathway result exists until the head checkpoints,
 row-level outputs and final receipts complete.
 
