@@ -2751,3 +2751,35 @@ pool or establish that miscalibration caused the policy sweep result. It
 motivates a direct candidate-level test of loss prediction *conditional on
 repair*, using train-only validator supervision and the same targets and
 candidate pools for A1 and B0.
+
+### Conditional safe-repair support audit
+
+The read-only fixed-pool audit
+`.runtime/factor-consequence-20260928/grouped_conditional_repair_support_seed42_v1.json`
+completed on A30 with exit code zero. Its receipt has SHA256
+`c3ea9925ee5ab706ca849b67e0ed4abc144c99deb436f9e1a2708ea6fb681351`;
+the staged analysis source has SHA256
+`27b2ab40fa4756a928b55a8a048f258343c94ed13124ead00e7aa418ebfe164b`.
+It verified matching A1/B0 cached sample manifests and selection identities,
+then classified every cached candidate by evidence-preserving primary fix
+and loss of a previously known factor.
+
+| Cohort | Rows | Any safe repair | Any harmful repair | Both in same row |
+| --- | ---: | ---: | ---: | ---: |
+| Training `conflictWith` | 1,000 | 607 | 366 | 9 |
+| Selection event | 7,510 | 1,679 | 5,597 | 24 |
+| All training families | 10,000 | 8,316 | 622 | 108 |
+
+The current eight-candidate pool supplies only nine training event rows in
+which a learner can directly compare a safe and harmful primary repair for
+the *same input*. A binary candidate-outcome model can still learn from safe
+and harmful repairs on different rows, but a within-row contrastive objective
+for conditional repair safety has extremely sparse event supervision. A
+larger top-k from the same proposal source does not by itself establish more
+useful support; previously inspected expansion attempts rarely added safe
+event actions. The next exploratory study should first improve and freeze
+evidence-preserving proposals in the **training** cache, under a fixed
+candidate/validator-call budget, then compare equally supervised A1 and B0
+selectors on identical pools. The selection counts diagnose the current
+development pool only and must not be used to construct training examples or
+alter the ongoing three-seed gate.

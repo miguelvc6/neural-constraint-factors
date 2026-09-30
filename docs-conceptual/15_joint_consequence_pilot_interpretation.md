@@ -809,3 +809,17 @@ conjunction. It should compare A1 and equally supervised B0 on the same
 candidate pools, including a readout restricted to rows where a safe repair
 is actually available. The pressure-off control is still needed to attribute
 any A1 advantage to explicit factor messages.
+
+The candidate-level support audit changes the order of that follow-up. In
+the current eight-candidate cache, only **9 of 1,000 training conflictWith
+rows** contain both a safe and harmful primary repair. The inspected event
+selection cohort has only 24 such rows out of 7,510. There are many safe
+and harmful repairs *across different rows*, so action-outcome prediction is
+still feasible, but the specific within-input comparison needed to learn
+which repair preserves checkability is nearly absent. We should first test a
+factor-conditioned, validator-guided proposal mechanism that increases
+safe-versus-harmful repair support at a fixed budget. After freezing those
+new pools, train A1 and equally supervised B0 on the same action labels and
+compare selection, candidate support, and checkability separately. These
+are development diagnostics, not evidence that the factor architecture has
+passed the existing gate.
