@@ -2310,3 +2310,29 @@ It reports the unknown input feature ID 7, per-role primary-`conflictWith`
 feature counts and the known/unknown focus-predicate pilot choice metrics.
 The research interpretation and post-result limitation are in the
 [pilot interpretation](../docs-conceptual/15_joint_consequence_pilot_interpretation.md).
+
+### Full grouped seed-42 A1 consequence head
+
+On 30 September 2026 at 00:58 UTC, the A30 full seed-42 runner completed
+`head_a1` and automatically started `head_b0`. The A1 head stopped after
+10 epochs with patience four and selected epoch 6 by validation macro-family
+NLL (`0.2421505196598508`). Its `status.json` records SHA256
+`5e12a7b32715a29f7e0e28308d011e68b4b08419df674c7e734fb40bf9f08de2`
+for `best.pt`, `84be98752b7df842cf2d9c655e031317e5719fddb1b788d5661d33dcce725fc7`
+for `summary.json`, and
+`3c9ba682d584079f18e683b9227ee84c73a1cd9bc45df6462f3d100de1783e8c`
+for `validation_rows.jsonl`. These three hashes were checked against the
+files on A30. Each of the six summary methods covers all 15,659 grouped
+checkpoint-selection rows.
+
+At the frozen `0.05` base-preservation penalty, the selected learned head has
+EPPF `0.6570662238968006` and candidate regret `0.3049403687733442`.
+Its penalty-independent known-contrast accuracy is `0.8569310010147181`.
+The existing A1 binary head
+has EPPF `0.5215531004534134` and regret `0.44188974257194`; the
+training-family class-prior control has EPPF `0.5224471549907401` and regret
+`0.44055416229537187`. The exact-symbolic finite-pool control reaches EPPF
+`0.8983332268982693` at that penalty. These are development-set,
+shared-candidate-pool diagnostics. The equally consequence-supervised B0
+head, joint models, paired replay, and three-seed comparison have not yet
+completed, so this stage cannot establish an A1 architectural benefit.
