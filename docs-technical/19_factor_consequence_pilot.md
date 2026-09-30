@@ -2336,3 +2336,12 @@ training-family class-prior control has EPPF `0.5224471549907401` and regret
 shared-candidate-pool diagnostics. The equally consequence-supervised B0
 head, joint models, paired replay, and three-seed comparison have not yet
 completed, so this stage cannot establish an A1 architectural benefit.
+
+The B0 head began immediately afterward. Its saved configuration and the A1
+configuration match on seed 42, all 79 training and 123 validation cache chunk
+hashes, both cache manifests, dropout, batch size, optimizer settings,
+checkpoint selection, risk contract, and the one-million-parameter cap. The
+model-specific input dimensions differ by design; their fitted head sizes are
+998,790 parameters for A1 and 999,235 for B0. This verifies that the two
+heads receive the same symbolic candidate-outcome supervision and a closely
+matched parameter budget.
