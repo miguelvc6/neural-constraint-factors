@@ -2451,6 +2451,10 @@ the SHA256 and size of `joint_a1/best.pt` (`51de0c034ceadd476f119c32e9d7f68c061a
 The runner automatically started `joint_b0` at 06:50:42 UTC. These NLL values
 come from the capped checkpoint-selection validation subset; they do not
 replace the full 15,659-row paired replay or the three-seed gate.
+The first joint-training graph recorded nonzero gradient norms for the A1
+factor executors (`3.1149`) and each of the three pressure roles (`0.0446`,
+`0.0931`, `0.0036`). This checks that the intended pathways participated in
+optimization; it does not isolate their contribution to the final result.
 
 ### Grouped parent seed 43 collected from H100
 
