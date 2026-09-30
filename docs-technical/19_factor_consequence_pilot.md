@@ -2596,3 +2596,29 @@ checkability difference. A1 ordinary secondary-regression rate is worse:
 +0.005787]). The full three-seed joint gate and matched pressure-off
 pathway controls remain pending. The sealed confirmation cohort remains
 unopened.
+
+### Full seed-42 saved-input label-collision audit
+
+The read-only cache audit completed at 09:31:36 UTC on 30 September 2026.
+Its output `grouped_full_consequence_v1/seed42/cache_collision_audit_v1.json`
+has SHA256 `344054501040052a9efb51e36c9374daae6e233c8a8f17ce47adedd75c614b2e`,
+matching the queue receipt. It inspected all 10,000 training and 15,659
+selection-cache rows and their saved ordered neural input hashes. Of 18,910
+distinct input hashes, 1,515 repeat; 3,822 training and 4,442 selection
+rows share an input hash with another row. Across 404,759 observed
+candidate/factor keys on repeated inputs, 48 keys have conflicting symbolic
+outcome labels for the same saved input, factor position, and six-slot
+candidate. Six conflicting keys are in the `type` family and 42 are in
+ordinary families (`inverse` 2, `itemRequiresStatement` 30, `single` 8,
+`valueRequiresStatement` 2). The 48 include 16 with conflicts within
+training, 19 within selection, and 42 across splits; these categories
+overlap. Only two within-chunk collisions appeared in the original training
+summaries, so the completed cross-chunk audit adds information.
+
+These are exact equality checks on saved ordered model inputs. They show
+that the representation aliases some symbolically distinct cases; they do
+not imply erroneous validator labels or quantify the effect on the joint
+result. They cannot detect collisions without repeated inputs, semantic
+near-duplicates, or graph-isomorphic inputs with different ordering. This
+diagnostic leaves the frozen campaign unchanged and motivates a later
+representation/ID-coverage study if the three-seed pattern persists.
