@@ -2941,6 +2941,61 @@ and B0 final checkpoint SHA256
 Training-only primary-`conflictWith` auxiliary BCE fell from 0.899 to
 0.608 for A1 and from 0.666 to 0.436 for B0 over the two fixed epochs.
 These are training losses, not validation results or evidence of
-generalization. A dependent detached evaluation was started separately to
-compare the fine-tuned and original heads on unchanged ordinary and event
-selection rows after verifying this queue receipt.
+generalization.
+
+The dependent, fixed-population evaluation completed at 12:23 UTC with
+exit code zero at
+`.runtime/factor-consequence-20260928/grouped_safe_existence_aux_seed42_v1_eval_v1`.
+Its status SHA256 is
+`1cfd0d9488d8717afb31d3133000de59e0c37487b598cf46009fc7416060c916`,
+summary SHA256 is
+`5e3c44bbfcaf980a6c5886009fd1c7864417077bad3d5c61c26acc0873ca6c90`,
+and provenance SHA256 is
+`b9da586a3645da9ee130633953485a15bd2317a14857ff9c626f9a47a1b1c670`.
+The staged evaluator's source SHA256 is
+`b1401c497c565332acac950967bb87ddce9587a856ef25150161a65880109315`.
+It verified the completed training receipts, unchanged source identities,
+labels and candidate pools, and all 15,659 validation-cache rows before
+scoring the 7,510 event and 612 ordinary primary-`conflictWith` rows.
+
+| Graph safe-availability AUROC, noisy-OR product | Original A1 | Fine-tuned A1 | Original B0 | Fine-tuned B0 |
+| --- | ---: | ---: | ---: | ---: |
+| Held-out interaction event | 0.500 | **0.564** | 0.567 | 0.501 |
+| Ordinary primary `conflictWith` | 0.560 | 0.860 | 0.588 | **0.905** |
+
+The 2,000-draw canonical-subject paired analysis at
+`.runtime/factor-consequence-20260928/grouped_safe_existence_aux_seed42_v1_paired.json`
+completed with exit code zero and SHA256
+`20862c30c0a616f8b39492c144345414f29e1f7f6a7b07bfab76b29e612c1693`
+(analysis-source SHA256
+`3b234f4c158a395c853b5136350df77b4c40f6c1e32bc8879b12a8766694707c`).
+It grouped 7,510 event rows into 6,402 canonical subjects and 612 ordinary
+rows into 554 subjects, checked both A1/B0 labels and the evaluation
+summaries against hashed row-level outputs, and used paired resampling.
+On events, fine-tuned A1-minus-B0 AUROC is +0.063 with 95% interval
+[+0.047, +0.079]. A1's gain from its own original head is +0.064
+[+0.056, +0.071], while B0's change is -0.066
+[-0.076, -0.056]. The difference in improvement is +0.130
+[+0.118, +0.141]. On ordinary rows, the final A1-minus-B0 AUROC is
+-0.045 [-0.072, -0.018]: B0 fits that closer-to-training cohort better.
+
+This is a **repairability readout, not a safe-action policy win**. With the
+original candidate minimum selector on events, A1's safe selections among
+1,679 supported rows rise from 732 to 867 and its safe-versus-other pair
+accuracy from 0.742 to 0.843; B0 falls from 315 to 147 safe selections and
+from 0.669 to 0.600 pair accuracy. However A1's selected checkability-loss
+rows also rise from 1,030 to 1,199, while B0 falls from 563 to 75.
+Under the product selector, A1 has 296 safe selections and 268
+checkability-loss selections; B0 has 127 and 165. Product reduces A1's
+losses but also its safe selections relative to the minimum selector.
+The noisy-OR probability is not calibrated on events: A1's Brier score
+worsens from 0.310 to 0.327 and its mean predicted safe probability is
+0.393 versus 0.224 observed. Both arms improve ordinary Brier scores,
+with B0's final 0.110 below A1's 0.150.
+
+The event cohort was excluded from training, but this pilot was designed
+after inspection of seed-42 event results and both warm starts were selected
+using validation data. These intervals measure uncertainty across observed
+subjects within this development seed; they do not account for seed or
+post-selection uncertainty. The frozen three-seed gate, pressure-off
+mechanism control and sealed confirmation remain unchanged and pending.

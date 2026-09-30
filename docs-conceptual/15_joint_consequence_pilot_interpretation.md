@@ -866,3 +866,30 @@ graph-level decision quality therefore merits a matched **train-only**
 repairability auxiliary objective. Its evaluation should keep ordinary and
 held-out event rows separate; better ordinary calibration would not by itself
 establish generalization to the withheld interaction.
+
+The first matched train-only auxiliary pilot now offers a sharper lead.
+It added the same safe-repair-existence label and two-epoch schedule to A1
+and B0, using only ordinary `conflictWith` training rows. On the unseen
+`conflictWith|type` event cohort, A1's graph repairability AUROC rose from
+0.500 to 0.564 while B0's fell from 0.567 to 0.501. The final A1 advantage
+is +0.063, with a canonical-subject paired 95% interval of [+0.047,
++0.079] on this single development seed. A1's within-row safe-candidate
+ranking also improved, but on the ordinary validation cohort B0 has the
+better final graph AUROC (0.905 versus 0.860). This pattern is consistent
+with A1 transferring the added supervision better to the withheld
+interaction, and is worth reproducing across seeds.
+
+The same pilot does **not** produce the desired safe repair policy. Under
+the original minimum-score selector, fine-tuned A1 picks a safe action on
+867 of 1,679 supported event rows, but picks a checkability-losing action
+on 1,199 of all 7,510 event rows. B0's corresponding counts are 147 and
+75. A product-based selector reduces A1's losses to 268, at the cost of
+reducing safe selections to 296; B0's counts are 165 and 127. Moreover,
+A1's graph probability remains miscalibrated on the event cohort. We should
+separate the contribution hypotheses: graph-level repairability transfer,
+candidate ranking, and safe action selection require distinct readouts and
+potentially distinct supervision or policies. This result is exploratory:
+the pilot was designed after viewing seed-42 event outcomes, the warm-start
+heads were validation-selected, and factor-pathway causality is still
+untested until the pressure-off control finishes. The frozen gate and sealed
+confirmation are not changed by this pilot.
