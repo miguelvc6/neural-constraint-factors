@@ -3263,7 +3263,7 @@ training and evaluation sources, labels and model inputs are unchanged.
 The original pressure-off parent transfer waits for all three H100 parents
 before sending seed 42 to A30, even though seed 42 is the first completed
 job. `scripts/transfer_grouped_pressure_off_parent_early.py` (SHA256
-`6e452e3ab7aa48cf86d6a1d3a7c56153aa1aaad2d31ff0f9c2d32d1bba30127c`)
+`b6adbbfae37984f795333c4b63b9f0126485db499b7d0d31563b71f2563aa7dc`)
 is an operational early handoff. It waits for the seed-42 entry in the
 unchanged H100 parent queue, verifies the exact prepared plan, effective
 model config, completion receipt, checkpoint, history, log and exit code,
@@ -3273,13 +3273,14 @@ publishes the dependency receipt already consumed by its unchanged
 pressure-off consequence queue. The transfer manifest is sent last.
 
 The source was staged identically as
-`transfer_grouped_pressure_off_parent_early_v2.py` beside both frozen
-checkouts. Both real preflights passed at 07:44 UTC on 1 October 2026, and a
-synthetic receipt check accepted a valid parent and rejected a tampered
-checkpoint. Detached sessions `grouped-pressure-off-export-early-v2` on H100
-and `grouped-pressure-off-import-early-v2` on A30 started at 07:46 UTC. Their
-statuses are `grouped_pressure_off_parent_transfer_v1/early_export_status_v2.json`
-and `early_import_status_v2.json`. They were verified live and waiting for
+`transfer_grouped_pressure_off_parent_early_v3.py` beside both frozen
+checkouts. Both real preflights passed on 1 October 2026. A synthetic receipt
+check accepted a valid parent and rejected a tampered checkpoint; two targeted
+handoff tests also passed. Detached sessions
+`grouped-pressure-off-export-early-v3` on H100 and
+`grouped-pressure-off-import-early-v3` on A30 started at 07:58 UTC. Their
+statuses are `grouped_pressure_off_parent_transfer_v1/early_export_status_v3.json`
+and `early_import_status_v3.json`. They were verified live and waiting for
 seed 42 and its manifest, respectively. Once the early handoff succeeds,
 each controller retires its original all-parent transfer waiter; the H100
 parent queue itself continues unchanged. This modifies the handoff schedule,
@@ -3287,6 +3288,16 @@ not the parent training, consequence training, fixed candidates, labels or
 three-seed comparison. Final completion still requires the A30 pressure-off
 seed-42 runner and both H100 pressure-off seeds to finish with their original
 receipts.
+
+The initial v2 waiting controllers were retired before any parent transfer;
+their original statuses and logs are preserved under
+`grouped_pressure_off_parent_transfer_v1/early_v2_retired/`. Version 3 publishes
+the verified import dependency before retiring the original A30 waiter, so
+the consequence queue cannot observe a missing waiter while still waiting for
+a receipt. After publication, cleanup failures are written only to the early
+controller's own status: the dependency receipt and its hash stay immutable
+for any consequence job that has already started. The targeted tests exercise
+both the consumer's view at waiter retirement and an injected cleanup failure.
 
 ### Action/pathway result consolidation
 

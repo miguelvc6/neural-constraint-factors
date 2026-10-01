@@ -32,8 +32,8 @@ AUDIT = RUNTIME / "grouped_pressure_initialization_effective_audit_v2.json"
 QUEUE = RUNTIME / "grouped_pressure_off_parent_plan_v2/pressure_off_queue_status_v1.json"
 V1_SOURCE = RUNTIME / "transfer_grouped_pressure_off_parent_v1.py"
 TRANSFER = RUNTIME / "grouped_pressure_off_parent_transfer_v1"
-MANIFEST = TRANSFER / "manifest_early_v2.json"
-SNAPSHOT = TRANSFER / "seed42_queue_snapshot_early_v2.json"
+MANIFEST = TRANSFER / "manifest_early_v3.json"
+SNAPSHOT = TRANSFER / "seed42_queue_snapshot_early_v3.json"
 PARENT_FILES = ("config.json", "checkpoint.pth", "training_history.json",
                 "training_complete.json")
 
@@ -153,19 +153,37 @@ def restricted_transfer(repo: Path, paths: list[Path], manifest: Path) -> None:
 
 
 def retire_waiter(repo: Path, session: str) -> None:
-    """Stop only the original transfer waiter after its v2 replacement succeeds."""
+    """Stop only the original transfer waiter after its replacement succeeds."""
     result = subprocess.run(["tmux", "has-session", "-t", session],
                             capture_output=True)
     if result.returncode:
-        raise RuntimeError(f"Original transfer waiter disappeared: {session}")
-    subprocess.run(["tmux", "kill-session", "-t", session], check=True)
+        return
+    subprocess.run(["tmux", "kill-session", "-t", session], capture_output=True)
     if subprocess.run(["tmux", "has-session", "-t", session],
                       capture_output=True).returncode == 0:
         raise RuntimeError(f"Original transfer waiter remained live: {session}")
 
 
+def publish_import_receipt(repo: Path, dependency: Path, early_status: Path,
+                           receipt: dict) -> None:
+    """Publish the valid dependency before retiring its old session.
+
+    The consequence queue may start immediately after publication. Cleanup
+    errors therefore belong only to the transfer controller's own status and
+    must never revoke or rewrite the already verified dependency receipt.
+    """
+    write_json(dependency, receipt)
+    try:
+        retire_waiter(repo, "grouped-pressure-off-import")
+    except Exception as error:
+        write_json(early_status, {**receipt, "status": "verified_cleanup_pending",
+            "cleanup_error": str(error), "updated_at": now()})
+        raise
+    write_json(early_status, {**receipt, "original_waiter_retired": True})
+
+
 def export(repo: Path, plan: dict, args: argparse.Namespace) -> None:
-    status_path = repo / TRANSFER / "early_export_status_v2.json"
+    status_path = repo / TRANSFER / "early_export_status_v3.json"
     if status_path.exists():
         raise FileExistsError(status_path)
     write_json(status_path, {"status": "waiting_for_seed42", "started_at": now()})
@@ -192,7 +210,7 @@ def export(repo: Path, plan: dict, args: argparse.Namespace) -> None:
         files = {str(path.relative_to(repo)): {
             "sha256": sha256(path), "bytes": path.stat().st_size} for path in paths}
         manifest_path = repo / MANIFEST
-        write_json(manifest_path, {"stage": "grouped_pressure_off_parent_seed42_early_v2",
+        write_json(manifest_path, {"stage": "grouped_pressure_off_parent_seed42_early_v3",
             "source_commit": SOURCE_COMMIT, "source_sha256": sha256(Path(__file__).resolve()),
             "plan_sha256": PLAN_SHA256, "audit_sha256": AUDIT_SHA256,
             "seed": 42, "files": files, "created_at": now()})
@@ -201,7 +219,7 @@ def export(repo: Path, plan: dict, args: argparse.Namespace) -> None:
         if read_json(original).get("status") != "waiting_for_off_parent_queue":
             raise ValueError("Original H100 exporter left its waiting state")
         retire_waiter(repo, "grouped-pressure-off-export")
-        write_json(original, {"status": "superseded_by_early_v2",
+        write_json(original, {"status": "superseded_by_early_v3",
             "manifest_sha256": sha256(manifest_path), "updated_at": now()})
         write_json(status_path, {"status": "sent_unverified",
             "source_sha256": sha256(Path(__file__).resolve()),
@@ -213,7 +231,7 @@ def export(repo: Path, plan: dict, args: argparse.Namespace) -> None:
 
 
 def import_parent(repo: Path, plan: dict, args: argparse.Namespace) -> None:
-    early_status = repo / TRANSFER / "early_import_status_v2.json"
+    early_status = repo / TRANSFER / "early_import_status_v3.json"
     dependency = repo / TRANSFER / "import_status.json"
     if early_status.exists() or read_json(dependency).get("status") != "waiting_for_manifest":
         raise ValueError("Original A30 transfer waiter is not in its expected state")
@@ -226,7 +244,7 @@ def import_parent(repo: Path, plan: dict, args: argparse.Namespace) -> None:
                 raise TimeoutError("Early seed-42 transfer manifest absent")
             time.sleep(args.poll_seconds)
         manifest = read_json(manifest_path)
-        if (manifest.get("stage") != "grouped_pressure_off_parent_seed42_early_v2" or
+        if (manifest.get("stage") != "grouped_pressure_off_parent_seed42_early_v3" or
                 manifest.get("source_commit") != SOURCE_COMMIT or
                 manifest.get("source_sha256") != sha256(Path(__file__).resolve()) or
                 manifest.get("plan_sha256") != PLAN_SHA256 or
@@ -266,15 +284,13 @@ def import_parent(repo: Path, plan: dict, args: argparse.Namespace) -> None:
             "completed_at": now()}
         if read_json(dependency).get("status") != "waiting_for_manifest":
             raise ValueError("Original A30 importer left its waiting state")
-        retire_waiter(repo, "grouped-pressure-off-import")
-        write_json(dependency, receipt)
-        write_json(early_status, receipt)
     except Exception as error:
         failure = {"status": "failed", "error_type": type(error).__name__,
                    "error": str(error), "updated_at": now()}
         write_json(dependency, failure)
         write_json(early_status, failure)
         raise
+    publish_import_receipt(repo, dependency, early_status, receipt)
 
 
 def main() -> None:
