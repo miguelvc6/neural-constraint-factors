@@ -3258,6 +3258,36 @@ queue verifies and reuses the resulting
 it after the pressure-off campaign. This changes scheduling only; the frozen
 training and evaluation sources, labels and model inputs are unchanged.
 
+### Early seed-42 pressure-off parent handoff
+
+The original pressure-off parent transfer waits for all three H100 parents
+before sending seed 42 to A30, even though seed 42 is the first completed
+job. `scripts/transfer_grouped_pressure_off_parent_early.py` (SHA256
+`6e452e3ab7aa48cf86d6a1d3a7c56153aa1aaad2d31ff0f9c2d32d1bba30127c`)
+is an operational early handoff. It waits for the seed-42 entry in the
+unchanged H100 parent queue, verifies the exact prepared plan, effective
+model config, completion receipt, checkpoint, history, log and exit code,
+then transfers the parent files and a manifest through the existing
+restricted H100-to-A30 route. A30 verifies each transferred byte and
+publishes the dependency receipt already consumed by its unchanged
+pressure-off consequence queue. The transfer manifest is sent last.
+
+The source was staged identically as
+`transfer_grouped_pressure_off_parent_early_v2.py` beside both frozen
+checkouts. Both real preflights passed at 07:44 UTC on 1 October 2026, and a
+synthetic receipt check accepted a valid parent and rejected a tampered
+checkpoint. Detached sessions `grouped-pressure-off-export-early-v2` on H100
+and `grouped-pressure-off-import-early-v2` on A30 started at 07:46 UTC. Their
+statuses are `grouped_pressure_off_parent_transfer_v1/early_export_status_v2.json`
+and `early_import_status_v2.json`. They were verified live and waiting for
+seed 42 and its manifest, respectively. Once the early handoff succeeds,
+each controller retires its original all-parent transfer waiter; the H100
+parent queue itself continues unchanged. This modifies the handoff schedule,
+not the parent training, consequence training, fixed candidates, labels or
+three-seed comparison. Final completion still requires the A30 pressure-off
+seed-42 runner and both H100 pressure-off seeds to finish with their original
+receipts.
+
 ### Action/pathway result consolidation
 
 `scripts/transfer_grouped_action_pathway_results.py` (SHA256
