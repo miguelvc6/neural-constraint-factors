@@ -3450,3 +3450,47 @@ It binds 55 files totaling 1,333,196,096 bytes, including both selected,
 last and recovery checkpoints. A30 verified every hash and size and wrote
 its import receipt at 07:19 UTC. These destinations were absent before
 collection; no running scientific input or dependency receipt was overwritten.
+
+### Seed-42 action-supervision pressure-pathway evaluation completed
+
+The A30 pressure-off action queue completed both graph-only and graph-plus-action
+heads at 07:24:26 UTC on 2 October. The fixed-population evaluator completed
+at 07:29:44 UTC. Its seed status SHA256 is
+`68b2ead3033a7b3c80db8890629b750ca35e956b78a5f74d01f55af03bfa9e40`,
+paired-contrast SHA256
+`43ba906fde23bd421c7301792d925d5e06fb617eec24a23f07852a27db49bc98`,
+summary SHA256
+`be3c9bdeb0ae4ab0ead56445c2048db7b156b3d29941f7afa688974bf8ceac77`,
+and provenance SHA256
+`d879f467d4b782e7cf8fe73a762623d5d83ca60adeec5b9eaf505e6162ddf591`.
+The unchanged three-seed summary helper independently verified the seed receipt,
+all four row-output hashes, summary, paired contrast and provenance.
+
+| Fixed primary product-score pair readout | Pressure on | Pressure off |
+| --- | ---: | ---: |
+| Graph-only safe-versus-harmful repair accuracy | 52.083% | 52.083% |
+| Graph-plus-action safe-versus-harmful repair accuracy | 97.917% | 85.417% |
+| Gain from action supervision | +45.833 points | +33.333 points |
+
+The primary difference in differences is +12.5 points, with 2,000-draw
+subject-paired 95% interval [-4.167, +29.167] points. The direct pressure-on
+minus pressure-off action-head contrast is also +12.5 points, with interval
+[0, +25] points. The fixed informative population remains only 24 event rows
+in 24 subjects. This is an uncertain single-seed development signal, not an
+established pressure-pathway contribution or independent confirmation.
+
+The alternative minimum-score sensitivity has direct action-head contrast
++31.25 points, but its starting graph-only contrast was already +27.083
+points. Action supervision changes pressure-on accuracy by zero and
+pressure-off by -4.167 points. It does not replace the declared primary
+product-score contrast or demonstrate a new pressure-on learning gain.
+
+Under the product selector, action-supervised pressure-on selects safe actions
+on 1,504 of 1,679 supported event rows, versus 1,426 for pressure-off.
+On the 5,831 rows without a safe candidate, however, it selects a
+checkability-losing action on 5,248 rows versus 3,337 for pressure-off.
+Thus the conditional ranking lead does not establish an overall safe policy.
+The completed seed-42 pathway artifacts remain on A30; its three-seed summary
+now waits for the unchanged H100 seed-43/44 training, evaluations and verified
+transfer. No confirmation rows were opened and no score, subset or gate was
+changed after seeing this control.
