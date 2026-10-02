@@ -3545,3 +3545,39 @@ corrupt and unexpected payload files, and scientific plan changes with
 otherwise internally consistent replacement hashes. Both remote tracked
 checkouts remain unchanged at commit
 `85d47d9cba30f148f25554fa17773f61305b456a`.
+
+### Consolidated equally supervised A1/B0 action-ranking report
+
+The existing action-pathway three-seed report covers pressure-on versus
+pressure-off A1. The separately declared A1-versus-B0 action-supervision
+contrast also needs a consolidated report, so
+`scripts/summarize_grouped_action_model_three_seeds.py` was deployed on A30 as
+`summarize_grouped_action_model_three_seeds_v1.py`, SHA256
+`5561d50a1c67ba1fcac266a33049995d30eed64cedd959d851ca0ef27744798b`.
+It uses the previously fixed product-score safe-versus-harmful repair pair
+accuracy, with minimum-score sensitivity kept secondary. It authenticates
+the original seed-42 mixed-pair artifact by its frozen SHA256, checks all
+three original evaluation receipts and row outputs, and reconstructs
+supported/unsupported policy counts from the verified score rows. Its real
+preflight passed with the existing seed-42 A1-minus-B0 contrast of +0.375.
+The label diagnostic supplies a provenance/row receipt but no summary file;
+the report verifies that receipt without requiring a nonexistent summary.
+
+Detached tmux `grouped-action-model-three-seed` started at 08:23 UTC on
+2 October. Its Python PID 2809519 was confirmed live, and status at
+`grouped_action_model_three_seed_v1/status.json` is
+`waiting_for_verified_import`. After the unchanged H100 action/pathway
+transfer verifies, it will authenticate the seed-43/44 evaluator receipts,
+check the common selection-Parquet identity, and emit `summary.json`,
+`report.md`, and a hash-binding completion status in that output directory.
+It includes graph-only starting accuracy, descriptive action-supervision
+gains, per-seed subject-paired intervals, ordinary/event calibration, and
+checkability losses on supported and unsupported rows. Across-seed means
+are descriptive; the report does not invent a new cohort interval, open
+confirmation, or change the existing joint gate or pathway contrast.
+
+Four focused tests passed, including retention of a negative A1/B0 contrast,
+an unavailable metric for an empty informative population, inconsistent
+contrast rejection, and corrupt evaluation-artifact rejection. At 08:23 UTC,
+the unchanged H100 seed-43 joint trainer remained live and had reached epoch
+2, with 5,360 of 10,000 training rows processed in that epoch.
