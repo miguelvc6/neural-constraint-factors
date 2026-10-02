@@ -3494,3 +3494,54 @@ The completed seed-42 pathway artifacts remain on A30; its three-seed summary
 now waits for the unchanged H100 seed-43/44 training, evaluations and verified
 transfer. No confirmation rows were opened and no score, subset or gate was
 changed after seeing this control.
+
+### Recovery-aware result collection and seed-43 joint start
+
+At 08:01 UTC on 2 October, H100 seed 43 had completed its independently
+trained pressure-off consequence head (selected epoch 7) and automatically
+started the unchanged eight-epoch joint command. The runner ledger records
+completed feature extraction and head training, followed by live joint trainer
+PID 2121504. No scientific job was restarted or its specification changed.
+
+The collection audit identified an operational consequence of the comparison
+recovery: seed 44 will first run under the recovery controller, so it will have
+`queue_h100_seed44_recovery_v2.log` rather than an original coordinator log.
+The old result-transfer inventory required that nonexistent original log.
+`scripts/transfer_grouped_pressure_off_results.py` now includes the real
+recovery coordinator log and that seed's archive. It retains an original log
+when present and requires it when the archive binds a failed original ledger.
+The recovered seed-43/44 archives occupy distinct subdirectories on A30 and
+do not overwrite A30's own seed-42 recovery records. Exact tmux checks also
+let export wait through the known comparison-recovery handoff.
+
+The corrected transfer was deployed as a new runtime file
+`transfer_grouped_pressure_off_results_v2.py`, SHA256
+`4cbc51c41beefbededf63a2b8e104d5fc659f118805cd1f20661f0f141a94bcf`.
+The frozen v1 file remains unchanged. Both real preflights passed. Only the
+authenticated original transfer waiters were retired; their waiting receipts
+and session logs were preserved under `result_transfer_h100_v1/`'s
+`waiting_transfer_recovery_v2/`. Version 2 atomically replaced the waiting
+status without removing the prerequisite file. The canonical import/export
+tmux sessions were restored at 08:07 UTC, and their live Python processes and
+new waiting receipts were checked. A30's unchanged three-seed summarizer
+continues waiting for the verified import.
+
+A separate `scripts/transfer_grouped_pressure_recovery_records.py` was staged
+identically on both VMs as `transfer_grouped_pressure_recovery_records_v1.py`,
+SHA256 `56efb10b8f2ae7ca1810bd92be3b1c10bc8f271a966cccbfe0a20e80ddab2201`.
+Its export waits for the completed H100 queue and retired recovery session,
+then copies original/revised plans, failed-ledger records, recovery logs and
+the comparison/controller sources into a separate payload directory. It
+verifies that only the comparison source binding changed, sends the manifest
+last via the existing restricted rsync route, and checks every imported file
+on A30. No payload file is installed over a live scientific output. Preflights
+passed, and live sessions `grouped-pressure-recovery-records-export` and
+`grouped-pressure-recovery-records-import` started at 08:01 UTC. This is a
+queued collection step, not a completed transfer.
+
+Four result-transfer tests and four recovery-record tests passed. These cover
+authenticated waiter replacement, the missing-original-log distinction,
+corrupt and unexpected payload files, and scientific plan changes with
+otherwise internally consistent replacement hashes. Both remote tracked
+checkouts remain unchanged at commit
+`85d47d9cba30f148f25554fa17773f61305b456a`.

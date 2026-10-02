@@ -24,6 +24,7 @@ PARENTS = RUNTIME / "grouped_pressure_off_parent_plan_v2"
 FULL = RUNTIME / "grouped_full_consequence_v1"
 TRANSFER = OFF / "result_transfer_h100_v1"
 SEEDS = (43, 44)
+ORIGINAL_TRANSFER_SHA256 = "564afed8ae42c05549a04a4fff21ccbe54d8c7ba1f748c90e4f71f153caa7f4d"
 
 
 def now() -> str:
@@ -76,10 +77,45 @@ def source_roots(repo: Path) -> list[Path]:
                       repo / OFF / "plans" / f"h100_seed{seed}.json",
                       repo / OFF / "runner" / f"h100-seed{seed}.json",
                       repo / OFF / "runner/logs" / f"h100-seed{seed}",
-                      repo / OFF / f"queue_h100_seed{seed}.log",
                       repo / PARENTS / f"seed{seed}.log",
                       repo / PARENTS / f"seed{seed}.exit"])
+        original_log = repo / OFF / f"queue_h100_seed{seed}.log"
+        recovery = repo / OFF / "comparison_recovery_v2" / f"seed{seed}/manifest.json"
+        if recovery.is_file():
+            receipt = read_json(recovery)
+            if (receipt.get("seed") != seed or
+                    receipt.get("scientific_training_and_replay_jobs_changed") is not False):
+                raise ValueError("Unexpected pressure comparison recovery receipt")
+            # A seed first started by the recovery controller has no original
+            # coordinator log. Preserve its real recovery log instead.
+            if original_log.is_file():
+                paths.append(original_log)
+            elif receipt.get("original_ledger_sha256") is not None:
+                raise ValueError("Missing original coordinator log for a recovered seed")
+            paths.append(recovery.parent)
+            paths.append(repo / OFF / f"queue_h100_seed{seed}_recovery_v2.log")
+        else:
+            paths.append(original_log)
     return paths
+
+
+def begin_waiter(repo: Path, args: argparse.Namespace, host: str,
+                 status_path: Path, state: dict) -> None:
+    if status_path.exists():
+        previous = read_json(status_path)
+        waiting = "waiting_for_off_results" if host == "h100" else "waiting_for_manifest"
+        if (not args.resume_waiter or previous.get("status") != waiting or
+                previous.get("source_sha256") != ORIGINAL_TRANSFER_SHA256 or
+                (repo / TRANSFER / "manifest.json").exists()):
+            raise FileExistsError("Only an untouched original transfer waiter can be resumed")
+        archive = repo / TRANSFER / "waiting_transfer_recovery_v2" / f"{host}_status_v1.json"
+        if archive.exists():
+            raise FileExistsError("Transfer waiter recovery already attempted")
+        write_json(archive, previous)
+        state["superseded_waiter_status_sha256"] = sha256(archive)
+    elif args.resume_waiter:
+        raise FileNotFoundError("No original transfer waiter to resume")
+    write_json(status_path, state)
 
 
 def inventory(repo: Path, roots: list[Path]) -> dict:
@@ -172,9 +208,7 @@ def export(repo: Path, args: argparse.Namespace) -> None:
     root = repo / TRANSFER
     root.mkdir(parents=True, exist_ok=True)
     status_path = root / "export_status.json"
-    if status_path.exists():
-        raise FileExistsError(status_path)
-    write_json(status_path, {"status": "waiting_for_off_results",
+    begin_waiter(repo, args, "h100", status_path, {"status": "waiting_for_off_results",
         "source_sha256": sha256(Path(__file__).resolve()), "started_at": now()})
     started = time.monotonic()
     try:
@@ -182,12 +216,15 @@ def export(repo: Path, args: argparse.Namespace) -> None:
             if time.monotonic() - started >= args.timeout_seconds:
                 raise TimeoutError("H100 pressure-off consequence queue did not finish")
             queue = read_json(repo / OFF / "queue_h100_status_v1.json")
-            if queue.get("status") == "failed":
+            recovery_live = subprocess.run(["tmux", "has-session", "-t",
+                "=grouped-pressure-off-consequence-recovery-h100"], capture_output=True).returncode == 0
+            canonical_live = subprocess.run(["tmux", "has-session", "-t",
+                "=grouped-pressure-off-consequence-h100"], capture_output=True).returncode == 0
+            if queue.get("status") == "failed" and not recovery_live:
                 raise RuntimeError(f"H100 pressure-off consequence queue failed: {queue}")
             if queue.get("status") == "complete":
                 break
-            if subprocess.run(["tmux", "has-session", "-t", "grouped-pressure-off-consequence-h100"],
-                              capture_output=True).returncode:
+            if not canonical_live and not recovery_live:
                 raise RuntimeError("H100 pressure-off consequence queue session missing")
             time.sleep(args.poll_seconds)
         status = verify_completed_h100(repo)
@@ -247,9 +284,7 @@ def import_results(repo: Path, args: argparse.Namespace) -> None:
     root = repo / TRANSFER
     root.mkdir(parents=True, exist_ok=True)
     status_path = root / "import_status.json"
-    if status_path.exists():
-        raise FileExistsError(status_path)
-    write_json(status_path, {"status": "waiting_for_manifest",
+    begin_waiter(repo, args, "a30", status_path, {"status": "waiting_for_manifest",
         "source_sha256": sha256(Path(__file__).resolve()), "started_at": now()})
     started = time.monotonic()
     try:
@@ -278,6 +313,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--poll-seconds", type=int, default=60)
     result.add_argument("--timeout-seconds", type=int, default=1209600)
     result.add_argument("--preflight-only", action="store_true")
+    result.add_argument("--resume-waiter", action="store_true",
+                        help="Preserve and supersede the untouched original waiting transfer")
     return result
 
 
