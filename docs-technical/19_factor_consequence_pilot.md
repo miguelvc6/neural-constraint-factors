@@ -3328,3 +3328,79 @@ mean and sign count across seeds. The same event cohort is reused for all
 three model seeds, so this output does not claim an independent dataset
 replication or open the sealed confirmation split. Preflight passed; its
 current waiting state is expected until the upstream experiments finish.
+
+### 2 October pressure-comparison recovery and artifact completion
+
+The primary grouped campaign finished on 1 October at 09:41 UTC. A30's
+collection receipt verifies seeds 42/43/44 and the three-seed summary
+`grouped_full_consequence_v1/three_seed_summary_v1.json` (SHA256
+`5522a30d826252fe270663bb3f57d64c542658ec0399ffb9296aa8469b477879`).
+The predefined development gate failed its no-worse-checkability criterion;
+the positive repair/ranking directions did not override that failure.
+
+All three pressure-off historical parents completed on H100 by 05:19 UTC
+on 2 October. Seeds 42/43/44 completed 17/27/28 epochs and selected epochs
+9/19/20 respectively. The early seed-42 dependency on A30 was verified on
+1 October at 14:18 UTC, with selected-checkpoint SHA256
+`302fead552b024c945568ee3311ab3621309986a453ae3e49fb996542ec75f62`.
+A30 then completed both feature caches, the consequence head, all joint
+epochs, and the full replay. Only its final `compare` command failed.
+
+The comparison required identical `comparison_protocol` objects, but the
+preparer deliberately gives the pressure-off arm a different `name`, `role`,
+and `interpretation_limit`. Inspection of the actual trained configurations
+found identical training settings and model settings differing only in
+`pressure_enabled`. The corrected `compare_grouped_pressure_control_v2.py`
+(SHA256 `4d10273cfdb65fc92872a1904598b6c0eccae4aadb755bfb8a3f97394a54d0c9`)
+allows only those three descriptive fields to differ. All remaining protocol
+metadata, identity contracts, model settings, training settings, joint
+selections and optimization arguments remain strict. Its verification passed
+against the actual seed-42 replay receipts before the recovery started.
+
+`scripts/recover_grouped_pressure_comparison.py` was staged identically on
+both VMs as `recover_grouped_pressure_comparison_v2.py` (SHA256
+`837b1b67654c4d027de9a85a26fc4a35bd6c946be3074bad8eb16bfdecfdbd8b`).
+It waits for the original queue to reach its terminal comparison failure,
+acquires the queue and runner locks, authenticates all completed jobs, and
+preserves the failed plan, ledger and comparison log under
+`grouped_pressure_off_consequence_v1/comparison_recovery_v2/`. It changes
+only the comparison executable and adds its source hash to the plan. The
+unchanged runner verifies and skips all completed scientific jobs, retaining
+the failed comparison as the prior attempt. Seed 42's revised plan SHA256 is
+`168c88bb486641eaa2e1ff48ce91089701309bdb164132fc3b12a44665bfac8d`.
+
+The A30 recovery started at 06:57 UTC in
+`grouped-pressure-off-consequence-a30`. The H100 recovery watcher started in
+`grouped-pressure-off-consequence-recovery-h100`; it leaves the live seed-43
+training/replay unchanged and takes the canonical queue-session name only
+after the original queue retires. Seed 44 then uses the same corrected
+comparison with its original scientific schedule. The original v1 runtime
+comparison and all tracked remote source/configuration files remain unchanged.
+
+The A30 action-training, pathway-evaluation and two summary controllers had
+stopped because of the failed upstream comparison. Each failed output held
+only a status file, with no trained or evaluated results. Those statuses were
+preserved under `comparison_recovery_v2/dependent_failures_a30/` before all
+four unchanged controllers passed preflight and restarted in their original
+session names. The H100 training and recovery watcher were independently
+confirmed live. Seven pressure-control/transfer/summary tests, two recovery
+plan tests, and three early-handoff tests passed locally.
+
+The early-transfer cleanup errors came from tmux's prefix matching: a bare
+target for the retired original waiter also matches the longer replacement
+session name. A separate temporary H100 session reproduced this behavior;
+exact `=session-name` targeting rejects the absent original. The local handoff
+helper now uses exact targets, with a regression test. The deployed v3 source
+and already verified dependency receipt were retained unchanged.
+
+The early parent transfer intentionally supplied only four training artifacts.
+Its missing last/recovery checkpoints, progress file and curve images were
+subsequently copied through the restricted H100-to-A30 route. The manifest
+`grouped_pressure_off_parent_extras_seed42_v1/manifest.json` (SHA256
+`6ad219df9245f2ba428901bc1f0acb254f14e20915c09b6887531152c3ef89a6`)
+binds all 25 parent files; 21 additional files totaling 535,432,986 bytes
+were transferred. A30 rechecked every hash and size, including the four
+original artifacts, and wrote an import receipt with status `verified` at
+07:04 UTC on 2 October. It did not rewrite the dependency receipt consumed
+by the scientific runner. The final H100 result transfer already includes
+the entire parent directories for seeds 43/44.

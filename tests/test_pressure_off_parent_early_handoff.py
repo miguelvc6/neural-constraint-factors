@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 
 SOURCE = (Path(__file__).resolve().parents[1] /
@@ -16,6 +17,14 @@ spec.loader.exec_module(handoff)
 
 
 class EarlyHandoffTest(unittest.TestCase):
+    def test_retirement_uses_exact_session_target(self):
+        results = [SimpleNamespace(returncode=0), SimpleNamespace(returncode=0),
+                   SimpleNamespace(returncode=1)]
+        with patch.object(handoff.subprocess, "run", side_effect=results) as run:
+            handoff.retire_waiter(Path("/unused"), "grouped-pressure-off-import")
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0][-2:], ["-t", "=grouped-pressure-off-import"])
+
     def test_consumer_has_verified_dependency_when_old_session_disappears(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

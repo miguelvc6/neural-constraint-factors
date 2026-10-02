@@ -53,6 +53,21 @@ class PressurePairContractTest(unittest.TestCase):
                    "artifact_roots": {"a1_parent": str(off_parent),
                                       "a1_run": str(off_run)}}
             control.verify_pressure_pair(on, off)
+            off_config["comparison_protocol"].update(
+                name="pressure_off_parent", role="pressure_off_factorized_parent",
+                interpretation_limit="Disables explicit pressure messages.")
+            (off_parent / "config.json").write_text(json.dumps(off_config))
+            control.verify_pressure_pair(on, off)
+            off_config["comparison_protocol"]["confirmation_rows_used"] = 1
+            (off_parent / "config.json").write_text(json.dumps(off_config))
+            with self.assertRaisesRegex(ValueError, "beyond the residual pathway"):
+                control.verify_pressure_pair(on, off)
+            off_config["comparison_protocol"]["confirmation_rows_used"] = 0
+            off_config["identity_contract"] = {"validator_version": 99}
+            (off_parent / "config.json").write_text(json.dumps(off_config))
+            with self.assertRaisesRegex(ValueError, "beyond the residual pathway"):
+                control.verify_pressure_pair(on, off)
+            del off_config["identity_contract"]
             off_config["model_config"]["hidden_width"] = 384
             (off_parent / "config.json").write_text(json.dumps(off_config))
             with self.assertRaisesRegex(ValueError, "beyond the residual pathway"):

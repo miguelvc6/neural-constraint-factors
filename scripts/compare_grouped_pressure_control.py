@@ -12,6 +12,7 @@ import sys
 
 
 OFF_FILES = ("provenance.json", "a1_metrics.json", "a1_rows.jsonl", "a1_by_role.json")
+PROTOCOL_DESCRIPTIONS = {"name", "role", "interpretation_limit"}
 
 
 def sha256(path: Path) -> str:
@@ -65,11 +66,19 @@ def verify_pressure_pair(on: dict, off: dict) -> None:
     off_parent = read_json(Path(off["artifact_roots"]["a1_parent"]) / "config.json")
     on_model = dict(on_parent["model_config"])
     off_model = dict(off_parent["model_config"])
+    # The preparer names and describes the two treatments differently. Keep
+    # population/seed/confirmation metadata strict, as well as every actual
+    # model and training setting; prose is not an additional intervention.
+    on_protocol = {key: value for key, value in on_parent["comparison_protocol"].items()
+                   if key not in PROTOCOL_DESCRIPTIONS}
+    off_protocol = {key: value for key, value in off_parent["comparison_protocol"].items()
+                    if key not in PROTOCOL_DESCRIPTIONS}
     if (on_model.pop("pressure_enabled") is not True or
             off_model.pop("pressure_enabled") is not False or
             on_model != off_model or
             on_parent["training_config"] != off_parent["training_config"] or
-            on_parent["comparison_protocol"] != off_parent["comparison_protocol"]):
+            on_parent.get("identity_contract") != off_parent.get("identity_contract") or
+            on_protocol != off_protocol):
         raise ValueError("Pressure parents differ beyond the residual pathway")
     off_run = read_json(Path(off["artifact_roots"]["a1_run"]) / "config.json")
     on_run = read_json(Path(on["artifact_roots"]["a1_run"]) / "config.json")

@@ -154,12 +154,15 @@ def restricted_transfer(repo: Path, paths: list[Path], manifest: Path) -> None:
 
 def retire_waiter(repo: Path, session: str) -> None:
     """Stop only the original transfer waiter after its replacement succeeds."""
-    result = subprocess.run(["tmux", "has-session", "-t", session],
+    # A bare tmux target may match the replacement's longer session name.
+    # Exact matching prevents mistaking our own session for the old waiter.
+    target = "=" + session
+    result = subprocess.run(["tmux", "has-session", "-t", target],
                             capture_output=True)
     if result.returncode:
         return
-    subprocess.run(["tmux", "kill-session", "-t", session], capture_output=True)
-    if subprocess.run(["tmux", "has-session", "-t", session],
+    subprocess.run(["tmux", "kill-session", "-t", target], capture_output=True)
+    if subprocess.run(["tmux", "has-session", "-t", target],
                       capture_output=True).returncode == 0:
         raise RuntimeError(f"Original transfer waiter remained live: {session}")
 
