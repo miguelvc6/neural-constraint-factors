@@ -3404,3 +3404,49 @@ original artifacts, and wrote an import receipt with status `verified` at
 07:04 UTC on 2 October. It did not rewrite the dependency receipt consumed
 by the scientific runner. The final H100 result transfer already includes
 the entire parent directories for seeds 43/44.
+
+### Completed seed-42 pressure comparison and remaining parent collection
+
+The corrected A30 comparison finished at 07:12:37 UTC on 2 October. Its
+queue and runner both report `complete`; feature extraction, head training,
+joint training and replay retain attempt 1, while comparison completed on
+attempt 2. The comparison artifact
+`grouped_pressure_off_consequence_v1/seed42/paired_pressure_analysis_v1.json`
+has SHA256 `c142206b987b30bfcb041d8fa2025824a2278ea36dd6f9cc89bed313ca408f52`.
+It pairs all 15,659 selection rows and reports the 7,510 event rows in 6,402
+canonical subject groups with 2,000 subject-paired bootstrap draws.
+
+| Seed-42 event metric | Pressure on | Pressure off | On minus off |
+| --- | ---: | ---: | ---: |
+| Evidence-preserving primary fix | 39.920% | 61.065% | -21.145 points |
+| Historical fidelity micro-F1 | 0.309182 | 0.431935 | -0.122753 |
+| Known-outcome contrast accuracy | 71.933% | 75.438% | -3.504 points |
+| Normalized regret | 0.314160 | 0.177915 | +0.136244 |
+| Checkability losses / opportunities | 2.166% | 3.138% | -0.972 points |
+| Secondary regression rate | 0.341% | 0.412% | -0.070 points |
+
+The primary-fix difference has paired 95% interval [-22.347, -19.936]
+percentage points; the checkability-loss difference has interval
+[-1.066, -0.866] points. Pressure off leads repair and imitation, while
+pressure on preserves more checkability and avoids more secondary regression.
+This is a single-model-seed development tradeoff conditional on the frozen
+pressure-on candidate pool. Both arms retain neural factors and factor losses;
+it is not a comparison against removal of the whole factor architecture or
+independent confirmation. The predeclared three-seed action-pathway readout
+continues unchanged. At 07:12:58 UTC the dependent A30 queue automatically
+started `seed42:graph_only:a1_off`; its real trainer PID and GPU allocation
+were verified.
+
+Direct inspection of all three actual H100 trained parent configurations
+also verified matching effective model configurations except for
+`pressure_enabled`, identical training configurations and identity contracts,
+and the expected effective on/off configuration hashes in the frozen plan.
+The completed seed-43/44 parent directories and their final logs/exit receipts
+were collected ahead of the remaining consequence jobs. The collection
+manifest is
+`grouped_pressure_off_parent_collection_seed43_44_v1/manifest.json`, SHA256
+`f6ced5f4e437ae0acd44bd729be4a6dc76fbba14185e6ae5f887aae28312e981`.
+It binds 55 files totaling 1,333,196,096 bytes, including both selected,
+last and recovery checkpoints. A30 verified every hash and size and wrote
+its import receipt at 07:19 UTC. These destinations were absent before
+collection; no running scientific input or dependency receipt was overwritten.
