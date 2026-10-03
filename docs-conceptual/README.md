@@ -22,3 +22,4 @@ Implementation details and commands belong in the
 - [Validator-supervised edit consequences](14_factor_consequence_supervision.md)
 - [Joint consequence pilot interpretation](15_joint_consequence_pilot_interpretation.md)
 - [Verification efficiency protocol](16_verification_efficiency.md)
+- [Research state and comparison with the deprecated manuscript](17_research_state_and_manuscript_comparison.md)
