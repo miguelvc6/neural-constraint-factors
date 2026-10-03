@@ -21,3 +21,4 @@ Implementation details and commands belong in the
 - [Matched semantic-outcome pilots](13_semantic_outcome_pilots.md)
 - [Validator-supervised edit consequences](14_factor_consequence_supervision.md)
 - [Joint consequence pilot interpretation](15_joint_consequence_pilot_interpretation.md)
+- [Verification efficiency protocol](16_verification_efficiency.md)

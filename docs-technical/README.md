@@ -33,3 +33,4 @@ Research rationale belongs in the
 
 - [Semantic pilot execution](18_semantic_outcome_pilots.md)
 - [Factor consequence pilot execution](19_factor_consequence_pilot.md)
+- [Verification efficiency execution](20_verification_efficiency.md)
