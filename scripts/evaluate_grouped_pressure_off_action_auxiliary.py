@@ -226,8 +226,8 @@ def paired_contrast(records: dict, subjects: dict[str, str],
         if sorted(key for key, row in mapping.items() if row["safe_candidates"]
                   and row["harmful_repair_candidates"]) != keys:
             raise ValueError("Mixed-repair cohort differs across pathway arms")
-    if len(keys) != 24:
-        raise ValueError("Fixed mixed-repair event cohort differs")
+    if not keys:
+        raise ValueError("No informative mixed-repair rows in the frozen seed pool")
     groups = sorted({subjects[key] for key in keys})
     group_index = {value: i for i, value in enumerate(groups)}
     row_group = np.asarray([group_index[subjects[key]] for key in keys],

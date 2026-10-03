@@ -3581,3 +3581,118 @@ an unavailable metric for an empty informative population, inconsistent
 contrast rejection, and corrupt evaluation-artifact rejection. At 08:23 UTC,
 the unchanged H100 seed-43 joint trainer remained live and had reached epoch
 2, with 5,360 of 10,000 training rows processed in that epoch.
+
+### Completed three-seed pressure and action campaign, 3 October 2026
+
+All scheduled grouped parent training, consequence head/joint training,
+symbolic replay, pressure-off controls, action-supervision heads and final
+reports have completed. A30 holds the verified H100 results. The main
+three-seed collection completed on 1 October; the pressure summary completed
+on 2 October; both action reports completed at 05:40 UTC on 3 October.
+There are nine fresh parent models (A1, B0 and pressure-off A1 for seeds
+42/43/44) and eighteen action heads (three parent types, two supervision
+variants and three seeds). The action variants are graph-only safe-existence
+supervision and graph-plus-action repair-preservation supervision.
+
+The pressure-on versus independently trained pressure-off consequence
+comparison varies by seed. On the event cohort, pressure on minus off mean
+evidence-preserving primary fix is -5.912 percentage points, with the
+pressure-on direction favorable in only one of three seeds. Mean checkability
+loss is 0.126 points lower for pressure on, but seed 44 reverses that direction.
+The complete three-seed pressure summary is
+`grouped_pressure_off_consequence_v1/three_seed_pressure_summary_v1.json`,
+SHA256 `c640afe3c337160b232c0b2c62c7f88de6f6844eb1ccea74d10ad0bc5d0d0686`.
+
+The declared product-score safe-versus-harmful primary-repair ranking readout
+for equally action-supervised A1 and B0 is:
+
+| Seed | Informative subjects | A1 accuracy | B0 accuracy | A1 minus B0 | 95% subject-paired interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 42 | 24 | 97.917% | 60.417% | +37.500 points | [+20.833, +58.333] points |
+| 43 | 24 | 83.333% | 77.083% | +6.250 points | [0, +16.667] points |
+| 44 | 104 | 92.308% | 99.038% | -6.731 points | [-12.019, -2.404] points |
+
+For the explicit message-pathway control, the action-supervision gain for
+pressure-on A1 minus the same gain for pressure-off A1 is +12.500, +4.167 and
++2.885 points for seeds 42/43/44. All three directions are positive, but each
+paired interval includes zero. The descriptive mean is +6.517 points.
+Supported-candidate ranking and unsupported-candidate checkability loss remain
+separate policy diagnostics in both JSON reports. These results do not establish
+an overall safe-policy improvement or a consistent A1 advantage over B0.
+
+All seeds use the same development source cohort, but their label-blind proposal
+pools differ. The paired arms within each seed have identical candidate pools
+and labels. Replication therefore includes proposal variation as well as
+initialization variation. Seed 44 has 104 informative subjects; the first two
+seeds have 24. These counts do not represent independent dataset confirmation.
+
+#### Informative-population assertion recovery
+
+The original H100 pressure-off action evaluator completed seed 43 and produced
+all four seed-44 score files, then rejected seed 44 because it hardcoded the
+seed-42 informative count of 24. Independent inspection verified identical
+source identities, candidate labels and informative populations across all
+four paired seed-44 conditions, with 104 informative rows and subjects.
+The correction removes only the constant-count assertion, retains cross-arm
+population equality, and rejects an empty informative cohort. It changes
+neither training nor the declared metric, score or bootstrap procedure.
+
+`scripts/recover_grouped_action_pathway_evaluation.py` was deployed as a new
+runtime v2 controller. It archived the failed receipt and partial outputs,
+retained seed 43, and replayed seed 44 using the unchanged trained heads.
+All four regenerated score files exactly match the archived files by SHA256.
+The revised pathway summarizer authenticates seed-specific counts against the
+already completed A1/B0 paired artifact. The original v1 sources and receipts
+remain preserved; no remote tracked source was changed.
+
+| New runtime source | SHA256 |
+| --- | --- |
+| `evaluate_grouped_pressure_off_action_auxiliary_v2.py` | `3480682e1aba731e2993609570dd3649fd9c94ce45618da6c45e845b25364921` |
+| `recover_grouped_action_pathway_evaluation_v2.py` | `0226db3e4dc06aace8d76378b1535f1d1f30bd0ec5908c2e3c332e8cd3cf8d9e` |
+| `summarize_grouped_action_pathway_three_seeds_v2.py` | `3afea8ba71aa5d28348e64d2e409a047a441a0065f944935d009e7f324047d31` |
+| `summarize_grouped_action_model_three_seeds_v2.py` | `f58777230d8102e972096bbffe1758a5333de4d80a285894b2be55f69fb84034` |
+
+Three focused evaluator tests passed on H100, covering both 24- and
+104-subject populations, cross-arm population mismatch and empty support.
+Four A1/B0 summary tests passed locally; changed Python sources compile and
+the diff whitespace check passes.
+
+#### Final collection and completion receipts
+
+The unchanged H100 action export and A30 import completed after evaluation
+recovery. The action manifest binds 104 files and has SHA256
+`dd92dc0b9e202a68db9a6f8f1bf6400c95e21fcf3ce40489de92080b24cae63a`.
+A separate recovery-record payload binds fifteen files totaling 19,071,202
+bytes, with manifest SHA256
+`c3ebd433fd5062a715bad8d908e4e6bbe1cc310f32f8936dca2f507067eb8a19`.
+It preserves the failed receipt, score files, original/revised evaluator,
+controller, session logs and failed export status without overwriting live
+scientific outputs. A30 verified its exact inventory, every hash and size,
+retained seed-43 receipt and unchanged seed-44 scores.
+
+| Final artifact | SHA256 |
+| --- | --- |
+| `grouped_action_model_three_seed_v1/summary.json` | `102baa1741e517722e8f88a646f48797086c8d3abc986b68a4a0177bf02eed24` |
+| `grouped_action_model_three_seed_v1/report.md` | `5a97164109e9848304c3aca41def4b6d46642de2bc81675207c91aa2eb776e4b` |
+| `grouped_action_pathway_three_seed_v1/summary.json` | `c5711d2facdb31a9415b623619ec1166d72b2ff5cb50a0101f20ce08eebff743` |
+| `grouped_action_pathway_three_seed_v1/report.md` | `e3f69637bab41ead3b4bf8f3ba0527b0b5e47b74a5e3679fa608b81a4d363af1` |
+| `grouped_campaign_completion_audit_20261003.json` | `301408ed8641833aa02c87f13ab82b9a746136b970bacadc2dfb784e680dc72e` |
+
+The final audit independently rechecked the three-seed main collection and
+job artifacts, all nine parent completion receipts and selected/last/recovery
+checkpoint inventories, the pressure-control import, all eighteen action
+head checkpoints/configurations/curves, the action import, both final reports,
+and recovery payload. Final campaign sessions have retired. Both remote
+tracked checkouts remain at
+`85d47d9cba30f148f25554fa17773f61305b456a`.
+
+Local report copies, import manifests and audit are under the task workspace's
+`outputs/grouped-action-final-20261003/`; local hashes were checked against
+the A30 receipts. Checkpoints remain centrally collected on A30.
+
+The frozen main event gate fails its no-worse-checkability criterion.
+Independent confirmation is therefore not triggered, and its rows remain
+sealed. Proposal generation, a separately trained acceptance/abstention gate,
+and further supervision/label-efficiency studies remain follow-up design
+directions rather than queued jobs. The completed development replication
+does not revise the original advancement rule.

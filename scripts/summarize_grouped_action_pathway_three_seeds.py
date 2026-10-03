@@ -94,11 +94,20 @@ def checked_seed(repository: Path, seed: int,
         raise ValueError(f"Seed {seed} provenance differs")
     paired = read_json(root / "paired_contrast.json")
     summary = read_json(root / "summary.json")
-    if (paired.get("mixed_event_rows") != 24 or
-            paired.get("canonical_subject_groups") != 24 or
+    rows, groups = paired.get("mixed_event_rows"), paired.get("canonical_subject_groups")
+    if (not isinstance(rows, int) or not isinstance(groups, int) or not 1 <= groups <= rows or
             summary["selection_event"]["on"]["graph_plus_action"]["rows"] != 7510 or
             summary["selection_ordinary"]["off"]["graph_only"]["rows"] != 612):
         raise ValueError(f"Seed {seed} evaluation population differs")
+    if seed != 42:
+        full = repository / RUNTIME / "grouped_action_aux_replication_v1_eval_v1" / f"seed{seed}"
+        full_status = read_json(full / "status.json")
+        if (full_status.get("status") != "complete" or
+                sha256(full / "paired_mixed.json") != full_status["paired_mixed.json_sha256"]):
+            raise ValueError("Full A1/B0 informative-population receipt differs")
+        full_pair = read_json(full / "paired_mixed.json")
+        if (full_pair["rows"] != rows or full_pair["canonical_subject_groups"] != groups):
+            raise ValueError("Pathway and full-model informative populations differ")
     return paired, summary, {
         "status_sha256": sha256(status_path),
         "provenance_sha256": sha256(root / "provenance.json"),
@@ -153,20 +162,20 @@ def report(records: list[dict], descriptive: dict) -> str:
         "",
         "This is a post-seed-42 development study on the same held-out grouped",
         "event cohort and fixed eight-candidate pools. Seed changes test model",
-        "initialization sensitivity; they do not supply independent dataset",
+        "initialization and seed-specific proposal pools; they do not supply independent dataset",
         "confirmation. Product-score mixed-repair pair accuracy is the fixed",
-        "primary exploratory pathway readout. Each seed has 24 informative",
+        "primary exploratory pathway readout. The table reports each seed's informative",
         "canonical subjects. Paired intervals resample those subjects within",
         "each seed. The original frozen joint gate remains separate.",
         "",
-        "| Seed | Full action gain | Pressure-off action gain | Difference in differences | 95% paired interval | Full minus off action |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Seed | Informative subjects | Full action gain | Pressure-off action gain | Difference in differences | 95% paired interval | Full minus off action |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in records:
         product = row["primary_product"]
         ci = product["paired_subject_ci95"]["difference_in_differences"]
-        lines.append("| {seed} | {on} | {off} | {did} | [{low}, {high}] | {direct} |".format(
-            seed=row["seed"], on=fmt(product["on_action_gain"]),
+        lines.append("| {seed} | {subjects} | {on} | {off} | {did} | [{low}, {high}] | {direct} |".format(
+            seed=row["seed"], subjects=row["mixed_subject_groups"], on=fmt(product["on_action_gain"]),
             off=fmt(product["off_action_gain"]),
             did=fmt(product["difference_in_differences"]),
             low=fmt(ci[0]), high=fmt(ci[1]),
@@ -245,7 +254,7 @@ def run(args: argparse.Namespace) -> None:
                 repository / LOCAL_EVAL / "status.json"),
             "h100_evaluator_status_sha256": sha256(remote_status_path),
             "h100_transfer_manifest_sha256": sha256(manifest_path),
-            "interpretation_limit": "Same inspected grouped development cohort for all model seeds; post-seed-42 product/subset choice; no independent confirmation. Pathway control disables explicit residual factor messages while retaining factor heads. Candidate pool and all symbolic labels are fixed; no safe-policy claim from pair ranking alone.",
+            "interpretation_limit": "Same inspected grouped development cohort for all model seeds; seed-specific proposal pools and informative support vary. Post-seed-42 product/subset choice; no independent confirmation. Pathway control disables explicit residual factor messages while retaining factor heads. Candidate pool and all symbolic labels are fixed within each paired seed; no safe-policy claim from pair ranking alone.",
         }
         write_json(output / "summary.json", result)
         temporary = output / "report.md.tmp"

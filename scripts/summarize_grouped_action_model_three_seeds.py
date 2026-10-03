@@ -175,8 +175,9 @@ def report(records: list[dict]) -> str:
     lines = ["# Action-supervision A1/B0 model-seed replication", "",
         "Product-score safe-versus-harmful primary-repair ranking is the declared",
         "development contrast. Seed 42 was inspected when this metric was chosen.",
-        "All seeds use the same development cohort; replication varies model",
-        "initialization and does not provide independent dataset confirmation.", "",
+        "All seeds use the same development cohort, with seed-specific proposal",
+        "pools. Replication includes initialization and proposal variation; it",
+        "does not provide independent dataset confirmation.", "",
         "| Seed | Informative subjects | A1 action accuracy (%) | B0 action accuracy (%) | A1 minus B0 (points) | 95% subject-paired interval |",
         "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for record in records:
@@ -255,7 +256,7 @@ def run(args) -> None:
             "descriptive_mean_primary_delta": sum(deltas) / 3 if available else None,
             "positive_primary_seed_count": sum(value > 0 for value in deltas) if available else None,
             "model_seed_count": 3, "dataset_cohort_count": 1,
-            "interpretation_limit": "Inspected development cohort; primary product/subset chosen after seed 42. Subject intervals condition on each trained checkpoint. Conditional ranking is not an overall safe-policy or message-pathway claim."}
+            "interpretation_limit": "Inspected development cohort with seed-specific proposal pools; informative support varies across seeds. Primary product/subset chosen after seed 42. Subject intervals condition on each trained checkpoint and pool. Conditional ranking is not an overall safe-policy or message-pathway claim."}
         write_json(output / "summary.json", result)
         (output / "report.md").write_text(report(records))
         write_json(output / "status.json", {"status": "complete",
