@@ -35,3 +35,4 @@ Research rationale belongs in the
 - [Factor consequence pilot execution](19_factor_consequence_pilot.md)
 - [Verification efficiency execution](20_verification_efficiency.md)
 - [Manuscript comparison evidence](21_manuscript_comparison_evidence.md)
+- [Full corrected non-neural baseline execution](22_non_neural_baselines.md)
