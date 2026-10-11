@@ -20,6 +20,8 @@
     "vocabulary_fit_primary_manifest_sha256": "b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d"
   },
   "model_config": {
+    "active_factor_type_ids": null,
+    "allow_experimental_grouped_mm": false,
     "constraint_representation": "eswc_passive",
     "dataset_variant": "bounded_identity_v2_minocc100",
     "dropout": 0.5,
@@ -3073,13 +3075,16 @@
       98461
     ],
     "factor_executor_impl": "per_type_v1",
+    "factor_type_embedding_dim": 8,
+    "gold_edit_embedding_mode": "full",
     "head_hidden": 128,
     "hidden_channels": 128,
     "min_occurrence": 100,
     "model": "GIN",
     "num_embedding_size": 128,
-    "num_factor_types": 29,
+    "num_factor_types": 0,
     "num_layers": 2,
+    "num_role_types": 8,
     "policy_num_classes": 6,
     "predicate_class_ids": [
       0,
@@ -3589,31 +3594,53 @@
     },
     "constraint_loss": {
       "dynamic_reweighting": {
-        "enabled": false
+        "enabled": false,
+        "max_weight": 3.0,
+        "min_weight": 0.5,
+        "scale": 1.0,
+        "smoothing": 0.2,
+        "target_metrics": [
+          "loss"
+        ],
+        "update_frequency": "epoch"
       }
     },
     "direct_safety": {
       "alpha_primary": 1.0,
       "beta_secondary": 0.5,
       "enabled": false,
+      "focus_deletion_weight": 0.0,
+      "loss_weight": 1.0,
       "max_candidates_total": 80,
+      "score_temperature": 1.0,
       "topk_candidates": 20
     },
     "early_stopping_rounds": 2,
     "factor_loss": {
       "enabled": false,
+      "only_checkable": true,
+      "per_graph_reduction": "mean",
+      "pos_weight": null,
       "weight_post_gold": 0.1,
       "weight_pre": 0.1
     },
     "fix_probability_loss": {
-      "enabled": false
+      "decay_epochs": 40.0,
+      "enabled": false,
+      "final_weight": 0.05,
+      "initial_weight": 0.5,
+      "schedule": "exponential",
+      "warmup_epochs": 0.0
     },
     "grad_clip": 0.5,
+    "initialization_checkpoint": null,
     "learning_rate": 0.0001,
+    "max_valid_edit_logit_abs": null,
     "num_epochs": 10,
     "num_workers": 0,
     "pin_memory": false,
     "policy_filter_strict": true,
+    "save_last_checkpoint": false,
     "scheduler_factor": 0.5,
     "scheduler_patience": 0,
     "seed": 42,
