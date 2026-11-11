@@ -196,7 +196,9 @@ def write_archive(root: Path, destination: Path, paths: set[str]) -> list[dict]:
     inventory = []
     with destination.open("wb") as raw, gzip.GzipFile(
             filename="", mode="wb", fileobj=raw, compresslevel=1, mtime=0) as compressed:
-        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+        with tarfile.open(
+                fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT, dereference=True,
+        ) as archive:
             for relative in sorted(paths):
                 source = (root / relative).resolve(strict=True)
                 if not source.is_relative_to(root) or not source.is_file():
