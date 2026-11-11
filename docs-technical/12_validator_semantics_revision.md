@@ -7,7 +7,8 @@ scope intersection, and property-entity exceptions. Its older
 data-generation and checkpoint-reuse procedure is superseded by
 [Identity-preserving bounded generation](14_identity_generation.md): both graph
 representations must be rebuilt and every neural comparison, including the
-passive model, requires fresh training. No corrected model experiments have run.
+passive model, requires fresh training. The [release guide](11_zenodo_release.md)
+indexes the completed ordinary and grouped studies reported in the manuscript.
 
 Validator semantics v3 corrected five defects found in the v2 audit and changed
 the Candidate--C and Candidate--DP primary objective. One parser, evidence-state
@@ -331,7 +332,7 @@ This streaming diagnostic evaluates only `row.constraint_id`, reports both
 transition table, and records source, registry, encoder, hierarchy, and code
 identities. It refuses to run without the parser-v2 fixed-cutoff hierarchy.
 
-Final artifact gates, after the complete generation and paper update, are:
+The earlier five-model workflow used these artifact gates after regeneration:
 
 ```bash
 uv run python scripts/check_corrected_paper_readiness.py
@@ -341,8 +342,10 @@ uv run python scripts/check_corrected_paper_readiness.py \
 uv run python scripts/validate_regenerated_suite.py --require-paper
 ```
 
-The packager remains downstream of these gates and does not publish or
-overwrite the existing Zenodo record automatically.
+The optional LaTeX table comparison refers to the
+[historical five-model draft](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/c5d2544558aa10fdc962915f5b4839c7ef310a47/latex_paper/main.tex).
+The [current packager](11_zenodo_release.md) uses the recorded commits, hashes,
+and audit receipts for the reported experiments.
 
 ## Verification scope
 

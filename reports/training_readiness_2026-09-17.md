@@ -1,9 +1,9 @@
 # Corrected paper-suite execution readiness — 2026-09-17
 
-The repository is ready to launch the corrected full training/evaluation suite
-on the available NVIDIA A30. Full paper experiments have **not** been run.
-The execution evidence below comes from isolated one-epoch integration runs;
-existing manuscript measurements still require replacement after full training.
+This 17 September record covers one-epoch integration runs and CUDA readiness
+for the earlier five-model suite. The
+[supplementary release guide](../docs-technical/11_zenodo_release.md) indexes the
+later full experiments reported in the manuscript.
 
 The numbered CUDA smoke logs are archived at pre-cleanup commit `bcd54288`.
 

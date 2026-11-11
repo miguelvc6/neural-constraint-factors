@@ -177,18 +177,21 @@ Timings describe local generation and verification. Summed per-split acceptance 
 
 Old v1 labels, graph topology, secondary labels, vocabularies, predictions and checkpoints were not reused as corrected truth. The fixed input vocabulary and immutable historical hierarchy remain authenticated shared inputs. Runtime registry identity, semantic interner identity, split identity and row order are enforced at training/evaluation boundaries.
 
+These artifact paths are relative to the canonical A30 repository described in
+the [consolidation record](../docs-technical/23_a30_consolidation.md).
+
 | Artifact | SHA-256 |
 |---|---|
-| [Full row verification](../data/interim/bounded_identity_v2_minocc100/row_verification.json) | `5c581b4912c1eeaeb51e6659e4c8366901e115fd7aac3436b310b56033b662a7` |
-| [Persisted graph verification](../data/processed/bounded_identity_v2_minocc100/verification.json) | `3326154fa6ff6ef72cc10170e0a3f38a8d3778a0d149f66e6609ef58b31e3792` |
-| [All-core acceptance](../data/interim/bounded_identity_v2_minocc100/identity_acceptance_tests.json) | `6e00d747a8351450ef8d32d255ded17bb9c90ba372719c366e07f2dfc2d9504d` |
-| [Cohort manifest](../data/interim/bounded_identity_v2_minocc100/dataset_manifest.json) | `da49687fa12c0f33dec88fd2d477ba6f2985439981f679270ef38daef964f1a4` |
-| [Label manifest](../data/interim/bounded_identity_v2_minocc100/label_manifest.json) | `c8328bd1cde101e74b403438a49094d20a1197d1472a7471121c8667e889fab1` |
-| [Corrected source manifest](../data/interim/bounded_identity_v2_minocc100/semantic_sources/manifest.json) | `c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563` |
-| [Primary verification manifest](../data/interim/bounded_identity_v2_minocc100/primary_manifest.json) | `b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d` |
-| [Graph generation manifest](../data/processed/bounded_identity_v2_minocc100/generation_manifest.json) | `153e7e009f17a25de1cd29d789cfefdd60d0b7a8cb48db9f9915efb264a1031d` |
-| [Identity contract](../data/interim/bounded_identity_v2_minocc100/identity_contract.json) | `bb28ee19ee4f2b103dd63629208788cb361e214962409a3ceff1227302bdb445` |
-| [Frozen output vocabulary](../data/interim/bounded_identity_v2_minocc100/target_vocabs.json) | `bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2` |
+| Full row verification (`data/interim/bounded_identity_v2_minocc100/row_verification.json`) | `5c581b4912c1eeaeb51e6659e4c8366901e115fd7aac3436b310b56033b662a7` |
+| Persisted graph verification (`data/processed/bounded_identity_v2_minocc100/verification.json`) | `3326154fa6ff6ef72cc10170e0a3f38a8d3778a0d149f66e6609ef58b31e3792` |
+| All-core acceptance (`data/interim/bounded_identity_v2_minocc100/identity_acceptance_tests.json`) | `6e00d747a8351450ef8d32d255ded17bb9c90ba372719c366e07f2dfc2d9504d` |
+| Cohort manifest (`data/interim/bounded_identity_v2_minocc100/dataset_manifest.json`) | `da49687fa12c0f33dec88fd2d477ba6f2985439981f679270ef38daef964f1a4` |
+| Label manifest (`data/interim/bounded_identity_v2_minocc100/label_manifest.json`) | `c8328bd1cde101e74b403438a49094d20a1197d1472a7471121c8667e889fab1` |
+| Corrected source manifest (`data/interim/bounded_identity_v2_minocc100/semantic_sources/manifest.json`) | `c5b0c9400252e5252c2ffda249a3fb342861a87ef589b7f5e0ce38500bcae563` |
+| Primary verification manifest (`data/interim/bounded_identity_v2_minocc100/primary_manifest.json`) | `b53608370d627bbb49a8925291df3687c0021888c351bc530c8de573114bd90d` |
+| Graph generation manifest (`data/processed/bounded_identity_v2_minocc100/generation_manifest.json`) | `153e7e009f17a25de1cd29d789cfefdd60d0b7a8cb48db9f9915efb264a1031d` |
+| Identity contract (`data/interim/bounded_identity_v2_minocc100/identity_contract.json`) | `bb28ee19ee4f2b103dd63629208788cb361e214962409a3ceff1227302bdb445` |
+| Frozen output vocabulary (`data/interim/bounded_identity_v2_minocc100/target_vocabs.json`) | `bd524a0bc7162f85c384dda4219c8d29feb449dc5d8a190a5abd86cb94757bd2` |
 
 | Bound input | SHA-256 |
 |---|---|

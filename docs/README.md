@@ -1,8 +1,5 @@
-# Documentation Index
+# Documentation
 
-Repository documentation is split into two primary areas:
-
-- [Conceptual docs](../docs-conceptual/README.md): research direction, benchmark framing, taxonomy intent, and evaluation philosophy.
-- [Technical docs](../docs-technical/README.md): repository implementation, artifacts, scripts, and operational details.
-
-Keep substantive documentation in `docs-conceptual/` or `docs-technical/`; this directory is only an entry point.
+- [Project README](../README.md) for the manuscript, reported studies, and local checks.
+- [Conceptual documentation](../docs-conceptual/README.md) for research questions, experimental design, and interpretation.
+- [Technical documentation](../docs-technical/README.md) for the release bundle, reproduction guides, and execution records.

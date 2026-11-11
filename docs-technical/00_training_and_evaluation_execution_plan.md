@@ -1,9 +1,12 @@
-# Training and evaluation execution
+# Earlier five-model training and evaluation plan
 
-The current paper suite uses `bounded_identity_v2_minocc100`, validator version
+The earlier five-model suite uses `bounded_identity_v2_minocc100`, validator version
 4, identity representation 2, and the frozen training-only V1 output vocabulary.
 The [generation guide](14_identity_generation.md) covers rebuilding and accepting
 the datasets. This guide covers execution after those artifacts exist.
+
+For the studies reported in the [current manuscript](../paper_latex/main.tex),
+start with the [supplementary release guide](11_zenodo_release.md).
 
 ## Prepare and inspect
 
@@ -107,7 +110,7 @@ test cohorts and all baselines, and exercises the diagnostics and artifact check
 validation. Smoke artifacts cannot pass the production full-population gate.
 See the [readiness report](../reports/training_readiness_2026-09-17.md).
 
-## Manuscript acceptance
+## Historical manuscript acceptance
 
 Readiness of code and inputs is separate from completed scientific results.
 After full training and evaluation, update paper values from the generated
@@ -120,7 +123,9 @@ artifacts, then run:
 .venv/bin/python -m pytest -q
 ```
 
-The final gate binds both test cohorts, configs, checkpoints, histories,
-predictions, evaluation reports and diagnostic sidecars to their checksums.
-`--require-paper` also requires manuscript-bound readiness. Existing manuscript
-measurements remain stale until the full corrected suite has completed.
+These commands record the acceptance workflow for the five-model draft. Run
+the optional table comparison only with the historical manuscript at
+[`c5d2544`](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/c5d2544558aa10fdc962915f5b4839c7ef310a47/latex_paper/main.tex),
+which has the expected table labels. The gate binds both test cohorts, configs,
+checkpoints, histories, predictions, evaluation reports, and diagnostics to
+their checksums.

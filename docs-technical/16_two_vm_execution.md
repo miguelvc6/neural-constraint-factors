@@ -1,8 +1,10 @@
 # Corrected experiments on A30 and H100
 
 This procedure prepares and runs the corrected `bounded_identity_v2_minocc100`
-suite with one GPU queue on each host. Preparation checks use separate
-`cuda_smoke_*` datasets and run directories; their values are not paper results.
+five-model suite with one GPU queue on each host. The procedure is a historical
+execution record. Preparation checks used separate `cuda_smoke_*` datasets and
+run directories. For the completed manuscript studies, see the
+[supplementary release guide](11_zenodo_release.md).
 
 The historical launcher `scripts/launch_two_vm_campaign.sh` is available at
 pre-cleanup commit `bcd54288`.
@@ -186,12 +188,12 @@ Final artifact gates run on A30 after all producers and collection:
   --variant bounded_identity_v2_minocc100
 ```
 
-These authenticate 18 system/cohort evaluations and required diagnostics. The
-manuscript remains an earlier draft until those runs finish. Regenerate its
-numbers and supplementary S1–S3 evidence, then use `--paper latex_paper/main.tex`
-and `--require-paper` for manuscript acceptance. The table checker now uses the
-draft's CTM name and factor-message labels. H2's unsupported post-gold probe is
-still explicitly partial; preparation does not invent that analysis.
+These gates were designed to authenticate 18 system/cohort evaluations and
+required diagnostics. The optional manuscript checks used
+`--paper latex_paper/main.tex` and `--require-paper` with the
+[earlier draft](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/c5d2544558aa10fdc962915f5b4839c7ef310a47/latex_paper/main.tex)
+and its CTM and factor-message table labels. The H2 post-gold probe remained
+partial.
 
 ## Preparation checks
 

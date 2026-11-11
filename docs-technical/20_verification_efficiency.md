@@ -73,9 +73,10 @@ are generation, feature extraction and neural inference.
 
 Both stages completed on 3 October 2026 at 08:57:41 UTC (10:57 Vienna).
 `session.exit` is zero and the completed tmux session has retired. All results,
-including the H100 seed exports, are collected on A30. A local copy is at
-`/Users/miguel/Documents/Codex/2026-09-17/se/outputs/verification-efficiency-20261003/`.
-No further intervention is required for this experiment.
+including the H100 seed exports, are collected on A30. The archived copy is
+`.runtime/consolidation-20261009/laptop/workspace/outputs/verification-efficiency-20261003/`.
+The [supplementary release guide](11_zenodo_release.md) identifies the bundle
+that includes this evidence.
 
 The completed report's primary all-event result is:
 

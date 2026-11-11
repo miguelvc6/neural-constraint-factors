@@ -216,10 +216,10 @@ diagnostics use the same runtime registry and split contracts.
 
 ## 6. Table 1 and unchanged bounded rules
 
-[Table 1 and its shared definitions](../latex_paper/main.tex) now describe the
-implemented contract. Several corrections to the manuscript document behavior
-that was already present before this implementation; they are not additional
-changes to symbolic truth conditions:
+The [earlier Table 1](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/c5d2544558aa10fdc962915f5b4839c7ef310a47/latex_paper/main.tex)
+was updated to describe the implemented contract. Appendix A of the
+[current manuscript](../paper_latex/appendix.tex) describes the bounded validator
+rules. Several earlier corrections documented behavior already implemented:
 
 - Primary checks bind to the focus subject and **all current values** of its
   constrained property, including replacements and values remaining after the

@@ -11,7 +11,7 @@ The soft fix probability augments the standard six-slot cross-entropy loss with 
 3. **Soft matching** – During training we take the model's logits for the six slots, apply `softmax`, and sum the probability mass each slot assigns to the ids allowed by a pattern. The probability for one candidate triple is the product of its per-slot masses (subject x predicate x object). Because we use the dense distributions rather than the argmax, gradients can flow through the whole computation.
 
 4. **Union into a fix probability** – A violation is considered repaired if *any* candidate triple is produced. For each action we sum (and clamp) the candidate triple probabilities to obtain the probability that the `add` action fixes the violation, and likewise for `delete`. Treating both actions as independent attempts gives the final probability:
- ``` fix_prob = 1 - (1 - add_prob) * (1 - del_prob) ```
+   `fix_prob = 1 - (1 - add_prob) * (1 - del_prob)`
  This scalar is near one when the model concentrates probability mass on constraint-satisfying triples, and near zero when it spreads probability over irrelevant ids.
 
 ### Training loss

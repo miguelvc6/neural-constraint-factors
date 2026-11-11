@@ -122,12 +122,12 @@ Validation: **206 tests passed, 3 CUDA-only tests skipped**, with three dependen
 
 ## Artifacts and provenance
 
-- [Full row statistics](../../identity_dataset_statistics.json) and [full graph verification](../../identity_graph_verification.json).
-- [Imported provenance](../../../data/provenance/identity_v1/import_manifest.json), [identity contract](../../../data/interim/bounded_identity_v1_minocc100/identity_contract.json), and [cohort manifest](../../../data/interim/bounded_identity_v1_minocc100/dataset_manifest.json).
-- [Label manifest](../../../data/interim/bounded_identity_v1_minocc100/label_manifest.json) and [graph generation manifest](../../../data/processed/bounded_identity_v1_minocc100/generation_manifest.json).
+- [Full row statistics](identity_dataset_statistics.json) and [full graph verification](identity_graph_verification.json).
+- Imported provenance (`data/provenance/identity_v1/import_manifest.json`), identity contract (`data/interim/bounded_identity_v1_minocc100/identity_contract.json`), and cohort manifest (`data/interim/bounded_identity_v1_minocc100/dataset_manifest.json`).
+- Label manifest (`data/interim/bounded_identity_v1_minocc100/label_manifest.json`) and graph generation manifest (`data/processed/bounded_identity_v1_minocc100/generation_manifest.json`).
 - [Technical implementation guide](../../../docs-technical/14_identity_generation.md) and [execution log](../../implementation_and_validation_log.md).
 
-Artifacts are local to this working checkout. Import provenance pins the corrected validator reference, authenticated coverage and V1 audits, registry, fixed 1 July 2018 hierarchy, raw sources, and parent splits. The historical non-core aggregate-manifest mismatch remains documented; that file was not consumed. Older topology, secondary labels, predictions, and checkpoints were not reused as corrected truth.
+The data paths above are relative to the [canonical A30 repository](../../../docs-technical/23_a30_consolidation.md). Import provenance pins the corrected validator reference, authenticated coverage and V1 audits, registry, fixed 1 July 2018 hierarchy, raw sources, and parent splits. The historical non-core aggregate-manifest mismatch remains documented; that file was not consumed. Older topology, secondary labels, predictions, and checkpoints were not reused as corrected truth.
 
 ## Remaining work and limits
 

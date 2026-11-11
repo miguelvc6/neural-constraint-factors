@@ -1,6 +1,13 @@
 # Research state and comparison with the deprecated manuscript
 
-Research snapshot dated 3 October 2026. This report compares `latex_paper/main.tex` with the corrected benchmark and the experiments completed through the verification-efficiency study. It is a research synthesis and a proposed narrative for the next manuscript; it does not modify the manuscript or redefine any frozen experimental gate.
+Research snapshot dated 3 October 2026. This report compares the earlier
+manuscript with the corrected benchmark and the experiments completed through
+the verification-efficiency study. The [current manuscript](../paper_latex/main.tex)
+and [supplementary release guide](../docs-technical/11_zenodo_release.md) describe
+the later paper and artifact bundle.
+
+Historical artifact paths beginning with `outputs/` are relative to the
+[archived laptop workspace on A30](../docs-technical/23_a30_consolidation.md).
 
 The project now supports a different story from the deprecated draft. The corrected ordinary imitation comparison favors the passive B0 baseline. Richer supervision of edit consequences produces useful A1 results on a withheld constraint interaction, but unverified selection loses more checkability and fails the declared advancement gate. The latest experiment supplies a more defensible practical role for learned consequence scores: ordering candidates so that symbolic verification finds acceptable repairs within a limited budget. Explicit factor messages influence a trained model, but their consistent advantage over a separately trained pressure-off model remains unestablished.
 
@@ -22,7 +29,7 @@ The grouped consequence study also evaluates 8,149 ordinary selection rows, givi
 
 The inspected manuscript already contains a revision warning in Experimental Setup. Its validator table and some candidate-method descriptions were updated, while its empirical tables and several limitations still describe the earlier pipeline. This mixed state is why a coordinated rewrite is needed. The foundational correction records are dated 16 September; the subsequent training and research program extends through 3 October. This report includes both, without attributing every foundational audit to work performed during this conversation.
 
-Source paths, hashes, manuscript line references and execution records are collected in the [evidence companion](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/docs-technical/21_manuscript_comparison_evidence.md). The supplement also retains obsolete action construction and scoring details, so updating only the main manuscript would leave contradictory reproducibility instructions.
+Source paths, hashes, manuscript line references and execution records are collected in the [evidence companion](../docs-technical/21_manuscript_comparison_evidence.md). The supplement also retains obsolete action construction and scoring details, so updating only the main manuscript would leave contradictory reproducibility instructions.
 
 ## The old narrative and its current replacement
 
@@ -67,7 +74,7 @@ The corrected generation processes all 1,910,794 parent records rather than reta
 
 The complete core has 1,220,939 rows. Every core row passed the recorded historical replay, legality, applicability and grounding checks. All ten primary families are represented, including symmetric. The original corrected output language has 3,045 entity classes and 483 predicate classes and retains the no-copy six-slot design. Broader verified evaluation exposes the expressibility limit rather than hiding those rows.
 
-This is a changed task population, not merely cleaner labels on the old sample. All core primaries are violated before editing by construction, and historical edits fix them by construction. Consequently, the old 37.84% primary eligibility rate and its repair denominator do not apply. Uniform primary pre/post labels also do not demonstrate learned semantic discrimination. Old and new aggregate improvements cannot be attributed solely to a better model or validator. [Generation evidence](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/reports/identity_generation_summary.md).
+This is a changed task population, not merely cleaner labels on the old sample. All core primaries are violated before editing by construction, and historical edits fix them by construction. Consequently, the old 37.84% primary eligibility rate and its repair denominator do not apply. Uniform primary pre/post labels also do not demonstrate learned semantic discrimination. Old and new aggregate improvements cannot be attributed solely to a better model or validator. [Generation evidence](../reports/identity_generation_summary.md).
 
 ### Actions and evaluation
 
@@ -75,7 +82,7 @@ Candidate representations now preserve slot order; exchanging subject/object or 
 
 Historical fidelity now compares grounded semantic actions, so genuine role/constant aliases receive the same credit. Malformed or ungrounded requests remain visible as prediction errors and uncertain symbolic operations. Primary denominators stay fixed, and post-edit unknown outcomes do not disappear as convenient exclusions. Checkability loss is reported separately from known satisfied-to-violated regression.
 
-The later research caches use **eight candidates**, with some explicit 16/32/80-candidate diagnostics. Their pool budgets are not the canonical manuscript generator's cap of 80. Likewise, the old candidate oracle's no-secondary-regression criterion differs from the latest verification criterion. A new manuscript must define each experiment's action pool and acceptance rule separately. [Implementation changes](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/reports/symbolic_validator_semantics_changes.md).
+The later research caches use **eight candidates**, with some explicit 16/32/80-candidate diagnostics. Their pool budgets are not the canonical manuscript generator's cap of 80. Likewise, the old candidate oracle's no-secondary-regression criterion differs from the latest verification criterion. A new manuscript must define each experiment's action pool and acceptance rule separately. [Implementation changes](../reports/symbolic_validator_semantics_changes.md).
 
 ## Changes to training and experimental control
 
@@ -87,7 +94,7 @@ These are models with matched backbone settings, not matched total capacity. An 
 
 Inference precision proved material. A1 training validation used BF16 while the initial evaluator used FP32. The completed deterministic BF16 protocol is therefore the primary arithmetic-consistent ordinary comparison in this report; FP32 is retained as sensitivity evidence. It improves A1's core F1 from 80.98% to 84.99%, but does not reverse the B0 ranking. Both use the same arithmetic policy, although their original evaluations ran on different GPUs; this is not a cross-GPU bitwise-equivalence claim.
 
-Execution moved to frozen isolated worktrees, VM-resident detached sessions, resumable queues and verified result transfers. Both GPUs contributed, including A1 work on A30. A30 holds the collected checkpoints, logs and evaluation artifacts; the laptop is not required to keep a VM-resident campaign alive. The engineering changes make results traceable, but passing an artifact audit is distinct from passing a scientific hypothesis test. [Training investigation](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/training-stability-update.md), [matched training protocol](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/docs-technical/17_training_stability.md).
+Execution moved to frozen isolated worktrees, VM-resident detached sessions, resumable queues and verified result transfers. Both GPUs contributed, including A1 work on A30. A30 holds the collected checkpoints, logs and evaluation artifacts; the laptop is not required to keep a VM-resident campaign alive. The engineering changes make results traceable, but passing an artifact audit is distinct from passing a scientific hypothesis test. Training investigation (`outputs/training-stability-update.md`), [matched training protocol](../docs-technical/17_training_stability.md).
 
 ## Relevant experiments and what they establish
 
@@ -106,23 +113,23 @@ The final deterministic BF16 comparison was audited successfully on 21 September
 
 B0 leads fidelity, primary fixes and base-preserving primary fixes. A1 has lower measured secondary regression and slightly less base removal; secondary rates use constraint-instance opportunities, not graph counts. This is a nuanced profile, not an A1 win. It is one training seed on the original corrected random split, which is now inspected.
 
-Within the same frozen A1, normal core-test F1 is 84.99%, all-pressure-off F1 is 73.49%, primary-only is 77.40%, and secondary-only is 80.95%. Messages therefore affect the learned solution. Secondary-only no longer nearly reproduces normal inference as in the deprecated draft. The H2 artifact remains marked partial because the compact evaluation omits post-gold auxiliary semantics; the repair predictions and pressure variants themselves completed. [Completed audit](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/paper-research-comparison-20261003/evidence/precision-audit.json).
+Within the same frozen A1, normal core-test F1 is 84.99%, all-pressure-off F1 is 73.49%, primary-only is 77.40%, and secondary-only is 80.95%. Messages therefore affect the learned solution. Secondary-only no longer nearly reproduces normal inference as in the deprecated draft. The H2 artifact remains marked partial because the compact evaluation omits post-gold auxiliary semantics; the repair predictions and pressure variants themselves completed. Completed audit (`outputs/paper-research-comparison-20261003/evidence/precision-audit.json`).
 
 ### Direct semantic-risk supervision
 
 Eight three-epoch pilots compare B0/A1 at weights 0, 0.1, 0.3 and 1.0. On the fixed 1,280-row weighted validation screen, increasing A1's weight from zero to one raises candidate-decoded base-preserving fixes from 66.55% to 70.22% and lowers historical F1 from 85.16% to 84.33%. B0 at weight one reaches 72.40% and 86.12%, respectively.
 
-These pilots demonstrate that direct symbolic supervision can move the preservation/fidelity tradeoff. They do not demonstrate an A1-specific advantage; B0 leads the main repair metrics at every matched weight. Rare regressions and device sensitivity require caution. These are sample-based screening results, not replacement full-test tables. [Completed pilots](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/semantic-pilots-final-20260928.md).
+These pilots demonstrate that direct symbolic supervision can move the preservation/fidelity tradeoff. They do not demonstrate an A1-specific advantage; B0 leads the main repair metrics at every matched weight. Rare regressions and device sensitivity require caution. These are sample-based screening results, not replacement full-test tables. Completed pilots (`outputs/semantic-pilots-final-20260928.md`).
 
 ### Frozen consequence learning and factor diagnostics
 
 The next change is conceptual: train on the outcomes of several possible edits for each fixed constraint, including satisfied, violated and unknown, rather than relying mainly on the observed historical action and binary auxiliary labels. B0 receives the same action features and outcome targets. The initial action feature was found to collapse to zero because its parent projection had collapsed; that queue was stopped and replaced by a corrected common noncollapsed representation. Its invalid results are excluded.
 
-The corrected frozen-encoder screen fits three head seeds per model on 1,280 balanced development graphs. A1 has lower mean three-class NLL (0.1094 versus 0.1299), better known-outcome contrast accuracy (92.90% versus 90.00%), and lower raw risk regret (0.0452 versus 0.1196). However, it loses checkability more often: 0.587% versus 0.398%. The learnability gate passes and the architecture-promise gate fails. These are head-seed replications with fixed parent encoders, not independent full-training seeds. [Screen and gate](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/factor-consequence-v2-comparison/report.md).
+The corrected frozen-encoder screen fits three head seeds per model on 1,280 balanced development graphs. A1 has lower mean three-class NLL (0.1094 versus 0.1299), better known-outcome contrast accuracy (92.90% versus 90.00%), and lower raw risk regret (0.0452 versus 0.1196). However, it loses checkability more often: 0.587% versus 0.398%. The learnability gate passes and the architecture-promise gate fails. These are head-seed replications with fixed parent encoders, not independent full-training seeds. Screen and gate (`outputs/factor-consequence-v2-comparison/report.md`).
 
 Mechanistic controls add useful but narrower evidence. On the original parent, disabling object-directed messages changes 282 of 1,280 candidate choices and reduces primary repair from 91.64% to 78.67%; subject/predicate message removals change only three/two choices. Some trained paths and the historical-edit projection had nearly collapsed, while fresh initialization showed nonzero gradients. This establishes uneven pathway use in that checkpoint, not a universal factor mechanism.
 
-A matched binding control rotates factor states within graph and family, preserving their multiset and normalization while changing which definition receives each state. On 96 inspected `conflictWith` graphs, aligned states improve mean within-graph ranking by 20.2 points and supported safe selection by 38.1 points over deranged states across three head seeds. This is evidence that definition-to-state binding carries useful information. Its small, inspected population and frozen parents limit architectural attribution. [Message intervention](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/factor-pressure-message-v1/report.md), [binding control record](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/docs-technical/19_factor_consequence_pilot.md:911).
+A matched binding control rotates factor states within graph and family, preserving their multiset and normalization while changing which definition receives each state. On 96 inspected `conflictWith` graphs, aligned states improve mean within-graph ranking by 20.2 points and supported safe selection by 38.1 points over deranged states across three head seeds. This is evidence that definition-to-state binding carries useful information. Its small, inspected population and frozen parents limit architectural attribution. Message intervention (`outputs/factor-pressure-message-v1/report.md`), [binding control record](../docs-technical/19_factor_consequence_pilot.md).
 
 ### Joint learning and candidate support diagnostics
 
@@ -130,7 +137,7 @@ A matched warm-start joint pilot used 1,000 training graphs and two epochs. On 9
 
 The `oneOf` branch exposed a preservation-definition problem. Correcting an invalid value can require replacing the original triple, which EPPF necessarily rejects. A separately named replacement-aware utility and expansion from eight to 16 candidates made such actions available. After matched learning, A1 fixed 84 of 96 graphs and B0 87; repairs without measured collateral effects were 56 versus 57, near a pool ceiling of 60. This improves both systems, without showing a factor advantage or factual truth of replacement values.
 
-For `conflictWith`, generic expansion raises checkability-retaining, base-preserving support only from 34/96 at eight actions to 39/96 at 32 and 40/96 at 80. The declared 50%-at-32 training gate failed. The program did not proceed as if more candidates had solved the problem. Later diagnostics separate rows where ranking misses an available acceptable action from rows where no such action exists in the pool. [Joint and proposal interpretation](/Users/miguel/Documents/Codex/2026-09-17/se/work/prep-repo/docs-conceptual/15_joint_consequence_pilot_interpretation.md).
+For `conflictWith`, generic expansion raises checkability-retaining, base-preserving support only from 34/96 at eight actions to 39/96 at 32 and 40/96 at 80. The declared 50%-at-32 training gate failed. The program did not proceed as if more candidates had solved the problem. Later diagnostics separate rows where ranking misses an available acceptable action from rows where no such action exists in the pool. [Joint and proposal interpretation](15_joint_consequence_pilot_interpretation.md).
 
 ### Fresh grouped full-training replication
 
@@ -151,7 +158,7 @@ Nine fresh parent models completed: B0, full A1 and pressure-off A1 at seeds 42/
 
 A1 improves repair and consequence ranking across all three seeds, but also increases checkability loss. The frozen event gate fails. Higher historical F1 here also means this is not the desired worse-imitation/better-validator dissociation. The original random-split B0 result and this lower grouped B0 result measure different training distributions, vocabularies, objectives and decoding; they are not contradictory measurements of one model.
 
-Separately trained pressure-off controls do not show stable repair benefit from outgoing messages: pressure-on minus off event EPPF is −21.15, −8.07 and +11.48 points across the three seeds. Keeping factor inputs while removing messages can perform well. Thus an A1/B0 difference cannot be assigned automatically to the residual message pathway. These pools contain pressure-on A1 proposals; the off comparison is conditional on that construction and is not a proposal-independent mechanism test. [Three-seed results](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/grouped-three-seed-summary-20261001.json), [pressure controls](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/grouped-pressure-three-seed-20261003/summary.json).
+Separately trained pressure-off controls do not show stable repair benefit from outgoing messages: pressure-on minus off event EPPF is −21.15, −8.07 and +11.48 points across the three seeds. Keeping factor inputs while removing messages can perform well. Thus an A1/B0 difference cannot be assigned automatically to the residual message pathway. These pools contain pressure-on A1 proposals; the off comparison is conditional on that construction and is not a proposal-independent mechanism test. Three-seed results (`outputs/grouped-three-seed-summary-20261001.json`), pressure controls (`outputs/grouped-pressure-three-seed-20261003/summary.json`).
 
 ### Additional graph and action supervision
 
@@ -165,7 +172,7 @@ All 18 auxiliary heads completed: three parent types, two supervision variants a
 | 43 | 24 | 83.33% | 77.08% | +6.25 points |
 | 44 | 104 | 92.31% | 99.04% | −6.73 points |
 
-The sign reversal in seed 44 prevents a consistent A1 ranking claim. The pressure-on action-learning gain minus the corresponding off gain is positive in all seeds (+12.50, +4.17, +2.88 points), but every paired interval includes zero. Those small conditional populations do not establish an overall safe policy. Seed 42 was inspected while selecting this readout; seeds 43/44 are development replications on the same source cohort with different proposal pools. [Model comparison](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/grouped-action-final-20261003/model/report.md), [pathway comparison](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/grouped-action-final-20261003/pathway/report.md).
+The sign reversal in seed 44 prevents a consistent A1 ranking claim. The pressure-on action-learning gain minus the corresponding off gain is positive in all seeds (+12.50, +4.17, +2.88 points), but every paired interval includes zero. Those small conditional populations do not establish an overall safe policy. Seed 42 was inspected while selecting this readout; seeds 43/44 are development replications on the same source cohort with different proposal pools. Model comparison (`outputs/grouped-action-final-20261003/model/report.md`), pathway comparison (`outputs/grouped-action-final-20261003/pathway/report.md`).
 
 ### Verification efficiency with the existing models
 
@@ -183,9 +190,9 @@ The mean A1/B0 gain is +3.87 points, with positive estimates in all seeds; seed 
 
 At full budget, every ranking reaches the same finite-pool ceiling: 22.36%, 22.24% and 22.73% in seeds 42/43/44. The benefit is earlier discovery and fewer stopped checks, not a higher achievable ceiling. Unsupported rows incur work and remain in the denominator. Uniform random, historical B0 scores, original pool order and exhaustive verification are retained alongside all budgets. The 612 ordinary primary-`conflictWith` rows are reported separately.
 
-All nine tests passed on A30. Live replay verified 12,045 candidate evaluations on a fixed sample of 32 unique source graphs, producing 3,744 timing records. The benchmark excludes initialization, generation, feature extraction and neural inference. It therefore establishes the measured verification-stage behavior, not complete-system acceleration. The study is exploratory on an inspected cohort and cannot replace the failed original gate. [Full report](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/verification-efficiency-20261003/report.md).
+All nine tests passed on A30. Live replay verified 12,045 candidate evaluations on a fixed sample of 32 unique source graphs, producing 3,744 timing records. The benchmark excludes initialization, generation, feature extraction and neural inference. It therefore establishes the measured verification-stage behavior, not complete-system acceleration. The study is exploratory on an inspected cohort and cannot replace the failed original gate. Full report (`outputs/verification-efficiency-20261003/report.md`).
 
-![All seeds and budgets for the verification study](/Users/miguel/Documents/Codex/2026-09-17/se/outputs/verification-efficiency-20261003/figures/verification_budget_yield.png)
+The verification-budget figure covering all seeds is preserved at `outputs/verification-efficiency-20261003/figures/verification_budget_yield.png`.
 
 ## A coherent narrative for the next paper
 

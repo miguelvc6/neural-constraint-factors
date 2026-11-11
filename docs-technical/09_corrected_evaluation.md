@@ -9,7 +9,7 @@ the identity generation.
 Validator version 4 uses the same constraint parser, evidence-state builder,
 and three-valued evaluator in label generation, candidate training, reranking,
 diagnostics, and evaluation. The full semantics and hierarchy construction are
-specified in [the validator-v3 guide](12_validator_semantics_revision.md); the
+specified in [the validator semantics guide](12_validator_semantics_revision.md); the
 evaluation-population rationale is in
 [Validator-v3 evaluation and objective decisions](../docs-conceptual/11_validator_v3_evaluation_and_objective_decisions.md).
 

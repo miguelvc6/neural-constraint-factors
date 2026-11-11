@@ -1,8 +1,11 @@
-# Paper Models and Evaluation Matrix
+# Earlier five-model evaluation matrix
 
-This document maps the reader-facing systems in the paper to repository
-configurations. Internal run names are retained only to make commands and
-artifacts unambiguous.
+This document maps the reader-facing systems in the earlier five-model draft
+to repository configurations. The internal run names identify the commands
+and artifacts.
+
+See the [current manuscript](../paper_latex/main.tex) and
+[supplementary release guide](11_zenodo_release.md) for the reported studies.
 
 ## Learned systems
 
@@ -14,10 +17,10 @@ artifacts unambiguous.
 | Candidate--DP | `m1d_safe_factor_direct_compact_grouped` | executable factors | `src/07_train.py` | proposal-score candidate selection |
 | Candidate--SR | `g0_globalfix_reference_v2` | factor proposals plus reranker | `src/08_train_reranker.py` | learned satisfaction reranking |
 
-The current training templates use seed 42; corrected experiments remain to be
-run. Direct--Passive GNN has a 128-wide,
+The five-model templates use seed 42. Direct--Passive GNN has a 128-wide,
 two-layer backbone and dropout 0.5. The three factor-based proposal models use
-the same 400-wide, four-layer backbone and the regenerated validator-v4 factorized graph suite.
+the same 400-wide, four-layer backbone and the regenerated validator-v4
+factorized graph suite.
 Candidate--SR draws proposals from Direct--Factor GNN.
 
 The current identity generation and frozen output masks are described in the
@@ -47,7 +50,7 @@ constraint satisfaction and saves its final checkpoint.
 
 ## Deterministic baselines
 
-The paper reports:
+The four deterministic policies used these labels in the draft.
 
 | Paper name | Implementation |
 | --- | --- |

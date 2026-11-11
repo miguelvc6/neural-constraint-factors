@@ -1,5 +1,9 @@
 # Implementation and validation log
 
+This dated log records the validator and dataset corrections. The
+[supplementary release guide](../docs-technical/11_zenodo_release.md) indexes the
+completed experiments that followed this work.
+
 ## Scope and authority (2026-09-16)
 
 The specification is [the agreed decision record](bounded_validator_identity_and_dataset_decisions.md). The worktree started at `de39acd` (source-only initialization from corrected validator revision `018e2845de43bdb9480a1aa9a7791befb8b317ee`), with only `data/raw/` populated and the decision record untracked. The manuscript contains stale dataset counts, collapsed-identity assumptions, and model results; it is context, not semantic authority.
@@ -378,4 +382,5 @@ and all required sidecar types also ran. The full-data preflight passed and the
 regression suite ran with GPU/device and multiprocessing access. Detailed scope,
 counts, commands, artifact bindings and limits are in the
 [readiness report](training_readiness_2026-09-17.md). These optimizer runs belong
-to the separate integration sample; full corrected paper training remains pending.
+to the separate integration sample. Full corrected training had yet to begin
+at the time of this readiness check.

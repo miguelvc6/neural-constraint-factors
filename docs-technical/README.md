@@ -1,39 +1,35 @@
-# Technical Documentation
+# Technical documentation
 
-The current generation is documented in
-[Identity-preserving bounded generation](14_identity_generation.md). See the
-[completion report](../reports/identity_generation_summary.md) for verified
-counts and the [implementation log](../reports/implementation_and_validation_log.md)
-for execution history.
-The [execution guide](00_training_and_evaluation_execution_plan.md) covers the
-current CUDA preflight, complete suite and isolated training smoke checks.
+Start with the [supplementary release guide](11_zenodo_release.md) for the
+verified bundle, manuscript source, and artifact locations.
 
-These documents cover repository structure, implementation, artifacts, and
-operating procedures:
+## Reported experiments and evidence
 
-- [Models and evaluation matrix](00_models_and_evaluation_matrix.md)
-- [Training and evaluation execution plan](00_training_and_evaluation_execution_plan.md)
-- [Two-VM execution, recovery and result collection](16_two_vm_execution.md)
-- [B0/A1 training stability investigation](17_training_stability.md)
-- [Symbolic evaluation and prediction artifacts](09_corrected_evaluation.md)
-- [Model configuration reference](00_model_config_reference.md)
+- [Full-data B0/A1 training and stability](17_training_stability.md)
+- [Full corrected non-neural baselines](22_non_neural_baselines.md)
+- [Grouped consequence and pressure-control execution](19_factor_consequence_pilot.md)
+- [Budgeted verification and live replay](20_verification_efficiency.md)
+- [Research consolidation and frozen worktrees on A30](23_a30_consolidation.md)
+
+## Data and implementation
+
 - [Data specification](05_data_spec.md)
-- [Constraint labeler](05_constraint_labeler.md)
-- [Graph generation](06_graph.md)
-- [Training](07_train.md)
+- [Downloader](01_data_downloader.md), [dataframe builder](02_dataframe_builder.md), and [historical stratified sampler](02b_stratified_benchmark_sampler.md)
+- [Constraint registry](03_constraint_registry.md), [Wikidata retriever](04_wikidata_retriever.md), and [constraint labeler](05_constraint_labeler.md)
+- [Identity-preserving benchmark generation](14_identity_generation.md) and [verified dataset counts](../reports/identity_generation_summary.md)
+- [Graph generation](06_graph.md) and [training](07_train.md)
+- [Model configuration reference](00_model_config_reference.md)
+- [Validator semantics and regeneration](12_validator_semantics_revision.md)
 - [Candidate actions and slot-sensitive scoring](15_candidate_action_semantics.md)
-- [Deletion-shortcut study](10_deletion_shortcut_study.md)
-- [Zenodo release preparation](11_zenodo_release.md)
-- [Current validator semantics and regeneration](12_validator_semantics_revision.md)
-- [Validator-v3 verification record](13_validator_v3_verification.md)
+- [Symbolic evaluation and prediction artifacts](09_corrected_evaluation.md)
 
-Research rationale belongs in the
-[conceptual documentation](../docs-conceptual/README.md).
-# Follow-up semantic pilots
+## Earlier suites and research records
 
-- [Semantic pilot execution](18_semantic_outcome_pilots.md)
-- [Factor consequence pilot execution](19_factor_consequence_pilot.md)
-- [Verification efficiency execution](20_verification_efficiency.md)
-- [Manuscript comparison evidence](21_manuscript_comparison_evidence.md)
-- [Full corrected non-neural baseline execution](22_non_neural_baselines.md)
-- [Research consolidation on A30](23_a30_consolidation.md)
+- [Five-model execution plan](00_training_and_evaluation_execution_plan.md), [model matrix](00_models_and_evaluation_matrix.md), and [two-VM procedure](16_two_vm_execution.md)
+- [Architecture efficiency comparison](08_model_architecture_efficiency_comparison.md) and [deletion-shortcut study](10_deletion_shortcut_study.md)
+- [Validator-v3 verification](13_validator_v3_verification.md) and [semantic pilot execution](18_semantic_outcome_pilots.md)
+- [3 October 2026 manuscript comparison evidence](21_manuscript_comparison_evidence.md)
+- [Implementation and validation log](../reports/implementation_and_validation_log.md)
+
+See the [conceptual documentation](../docs-conceptual/README.md) for research
+rationale and interpretation.

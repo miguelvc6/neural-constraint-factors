@@ -39,7 +39,7 @@ outgoing map complete and no `P31`/`P279` edges. The current validator returns
 `satisfied`; the reference requires an actual first relation edge and returns
 `violated`. A checked value equal to an allowed class is insufficient by itself.
 
-Repository [constraint_checkers.py:401](../../src/modules/constraint_checkers.py#L401)
+Repository [constraint_checkers.py:401](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/59144beac342ec41e1729087e9552b5aa3968967/src/modules/constraint_checkers.py#L401)
 immediately accepts `entity in allowed`, then starts reflexive hierarchy traversal
 from that entity. Reference
 [TypeCheckerHelper.php:166](https://github.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/blob/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/TypeCheckerHelper.php#L166)
@@ -97,7 +97,7 @@ and [ValueTypeChecker.php:105](https://github.com/wikimedia/mediawiki-extensions
 explicitly returns violation for non-`EntityIdValue` concrete values before
 looking up the target entity.
 
-Repository [constraint_checkers.py:561](../../src/modules/constraint_checkers.py#L561)
+Repository [constraint_checkers.py:561](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/59144beac342ec41e1729087e9552b5aa3968967/src/modules/constraint_checkers.py#L561)
 dispatches directly to relation/evidence checking. `EvidenceState` contains opaque
 IDs but no term-kind lookup. The identity encoder retains term kinds, so the
 information exists upstream but is unavailable at this decision point.
@@ -118,7 +118,7 @@ definite violation, not false satisfaction.
 and reference `Q46466805`. A constraint applying to main values and qualifiers is
 still checkable on a represented main value. The parser instead invalidates the
 whole definition whenever any scope is outside its two-item main-value whitelist
-([constraint_checkers.py:240](../../src/modules/constraint_checkers.py#L240)).
+([constraint_checkers.py:240](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/59144beac342ec41e1729087e9552b5aa3968967/src/modules/constraint_checkers.py#L240)).
 The fixture uses `single` (whose reference checker supports all three contexts),
 avoiding families that do not support qualifier contexts.
 
@@ -140,7 +140,7 @@ generated labels changed.
 ### 4. Property-entity exceptions invalidate definitions
 
 A `single` definition with `P2303=P999` currently becomes invalid because
-[constraint_checkers.py:277](../../src/modules/constraint_checkers.py#L277) calls
+[constraint_checkers.py:277](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/blob/59144beac342ec41e1729087e9552b5aa3968967/src/modules/constraint_checkers.py#L277) calls
 the Q-only item parser. Reference
 [ConstraintParameterParser.php:589](https://github.com/wikimedia/mediawiki-extensions-WikibaseQualityConstraints/blob/e58668f5d76db19681c1f38e6a2f6d818da35faa/src/ConstraintCheck/Helper/ConstraintParameterParser.php#L589)
 accepts any entity ID as an exception. On ordinary `Q1`, the exception is unrelated

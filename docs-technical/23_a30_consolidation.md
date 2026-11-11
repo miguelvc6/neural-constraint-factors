@@ -1,9 +1,9 @@
 # Research consolidation on A30
 
 The canonical repository is `/home/mvazquez/fidelity-safety-gap-validator-work`
-on `gpu-wu-a30`. Its research index is
-[`CONSOLIDATED_RESEARCH.md`](/home/mvazquez/fidelity-safety-gap-validator-work/.runtime/consolidation-20261009/CONSOLIDATED_RESEARCH.md).
-The control directory is `.runtime/consolidation-20261009` under that repository.
+on `gpu-wu-a30`. Its control directory is `.runtime/consolidation-20261009` under that repository.
+The `CONSOLIDATED_RESEARCH.md` file there indexes the preserved research.
+For the current manuscript bundle, see the [supplementary release guide](11_zenodo_release.md).
 Consolidation preserves scientific evidence and provenance; it does not change
 research conclusions, cohort definitions, acceptance gates or frozen experiment
 source commits. See the [research comparison](../docs-conceptual/17_research_state_and_manuscript_comparison.md)
@@ -45,8 +45,11 @@ The primary A30 branch is `codex/consolidated-research-20261009`, based on lapto
 commit `db2383a5b3244036c7d97f98ba61a5995052c382`. Configuration integration commit
 `5b2459c9591801811795e8d65a4678c67068e826` preserves A30's B0/M1D edits and
 H100's A1/G0 edits together. The documentation commit is then merged into this
-branch. `final-receipt.json` records the final merge commit and disk measurement.
-Original primary branch refs remain available.
+branch. `final-receipt.json` records the consolidation merge commit and disk
+measurement at that time. The pre-cleanup source and retired files are also
+preserved at commit [`bcd54288`](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/commit/bcd54288d3bca77ca18457985b17925b82733d84)
+and in the verified bundle under `pre-final-git-cleanup-bcd54288/` in the
+control directory. Original primary branch refs remain available.
 
 Imported histories use `refs/consolidation/h100/<worktree>/`,
 `refs/consolidation/laptop/`, and `refs/consolidation/laptop-docs/`. Original A30
@@ -64,8 +67,8 @@ included in the consolidation documentation commit.
 | `.runtime/stability-runtime-check` | `a1d2f003b48cbc3f540180162362e099ed62044e` | Runtime and normalization diagnostics |
 | `.runtime/stability-worktree` | `384363241f0638f22ac924e010a98f88b2d66be8` | Original stability diagnostics |
 
-All seven A30 worktrees, including the primary checkout, are clean after
-integration. Frozen experiment HEADs remain unchanged. The original grouped
+The consolidation audit verified all seven A30 worktrees as clean at integration.
+Frozen experiment HEADs remain unchanged. The original grouped
 checkability gate remains failed and confirmation remains unopened.
 
 ## Verification and receipts
