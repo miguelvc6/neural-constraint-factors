@@ -1,68 +1,55 @@
-# Zenodo release preparation
+# Supplementary release preparation
 
-The maintained software is published as a fixed GitHub release. The associated
-Zenodo record contains the immutable data, model, result, and supplementary-text
-artifacts needed for the paper.
+The current manuscript is [Learning Repair Consequences with Neural Constraint
+Factors and Symbolic Verification](../paper_latex/main.tex). Appendix A–D is
+part of the manuscript PDF. The supplementary bundle pairs that PDF with the
+exact source and preserved A30 evidence for the reported studies.
 
-## Archive boundary
+## Contents
 
-The upload contains:
+- **Source:** the current manuscript and implementation, tracked experiment
+  templates, the frozen ordinary training and evaluator source, the frozen
+  grouped source, and the runtime source bound by the verification plan.
+- **Benchmark inputs:** corrected ordinary train, validation, test and broader
+  verified test Parquet files, grouped training and development inputs,
+  vocabularies, registries, the fixed 2018 hierarchy, and graph metadata.
+- **Checkpoints:** selected ordinary B0/A1 models, grouped parents and pressure
+  controls, consequence and joint heads, and verification heads. The archive
+  includes their run-specific configurations.
+- **Results:** ordinary model and baseline predictions for both test
+  populations, grouped replays and summaries for seeds 42–44, and verification
+  scores, per-row expectations, timing measurements, and audit receipts.
+- **Standalone files:** the compiled manuscript with appendix, licence scope,
+  and checksums. The manifest records the Git commit and the SHA-256 and size
+  of each archive member.
 
-- the exact unlabeled benchmark rows used for symbolic evaluation;
-- the exact labeled train, validation, and test rows used to materialize the
-  training graphs;
-- the frozen global integer encoder, constraint registry, fixed 2018 hierarchy,
-  validator-v3 label manifest, graph manifests, and target vocabulary;
-- the selected checkpoints for Direct--Passive GNN, Direct--Factor GNN,
-  Candidate--C, Candidate--DP, and Candidate--SR;
-- the tracked predictions, metric outputs, diagnostics, configurations, and
-  training histories for the five learned systems and four deterministic
-  baselines; and
-- the supplementary results PDF and explicit artifact-licence files.
+Generated graph and feature caches, unselected checkpoints, and the sealed
+grouped confirmation rows are outside the bundle. The original research and
+the historical v1.0.0 bundles are retained.
 
-The generated graph payloads are not uploaded. They occupy 89.4 GB and can be
-reconstructed from the archived inputs with the pinned graph builder. Duplicate
-or transitional files, including `checkpoint.last.pth`, legacy reranker JSON,
-pre-schema-v3 backups, plots, logs, and exploratory runs, are also excluded.
+## Build and verify on A30
 
-The published `v1.0.0` bundles are immutable historical artifacts. They must be
-verified in place with `sha256sum --check SHA256SUMS` and never overwritten by
-the validator-v3 regeneration. External publication of a new version is a
-separate, out-of-scope release action.
-
-## Build a candidate upload
-
-From the repository root, run:
-
-```bash
-uv run python scripts/prepare_zenodo_release.py --release-version <new-version>
-```
-
-The output is written to `release/zenodo/<new-version>/`, which is ignored by Git. The
-script requires all selected result files to be tracked and unchanged. It
-creates deterministic `tar.gz` bundles, a per-file provenance manifest, an
-upload README, and `SHA256SUMS`.
-
-The version DOI reserved for the artifact record is
-`10.5281/zenodo.22013512`. It is the script default and is recorded in both the
-README and manifest. To state it explicitly, run:
+Use the primary A30 checkout and compile
+[the manuscript](../paper_latex/main.tex) from the same clean commit. Pass
+the resulting PDF to the packager. Use a new release-candidate version for
+each new build.
 
 ```bash
-uv run python scripts/prepare_zenodo_release.py --release-version <new-version> --doi <new-version-doi>
+python3 scripts/prepare_zenodo_release.py \
+  --release-version v2.0.0-rc.1 \
+  --manuscript-pdf /path/to/compiled/main.pdf
+
+python3 scripts/prepare_zenodo_release.py \
+  --release-version v2.0.0-rc.1 --verify-only
 ```
 
-## Final checks before publication
+The default output is `release/zenodo/<release-version>/`. The script
+checks the frozen worktree commits, documented result hashes, and verification
+plan before packaging. It verifies the top-level files and every member of each
+archive before exposing the output directory. Existing bundles are retained.
+The archives preserve repository-relative paths. Original absolute paths in
+the preserved plans record provenance and may need rebasing for local replay.
 
-Do not publish the Zenodo record until:
-
-1. the release commit is clean and tagged with the version passed to the script;
-2. `ARTIFACT_MANIFEST.json` reports that the tag was present and the worktree was
-   clean;
-3. the generated files pass `sha256sum --check SHA256SUMS`;
-4. each archive can be listed and extracted without error;
-5. the GitHub release is publicly accessible without authentication; and
-6. the DOI and exact software release are present in the paper's
-   `\supplementdetails` metadata.
-
-Publishing a Zenodo version freezes its files. Subsequent changes should use a
-new record version rather than replacing the paper's cited artifact version.
+The output is a local release candidate. Before a Zenodo deposit, assign the
+correct DOI, ensure the release tag points to the recorded commit, and verify
+the deposit URL and access terms for the manuscript.
