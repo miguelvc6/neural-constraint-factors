@@ -1,0 +1,78 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{
+\begin{tikzpicture}[
+  font=\small,
+  term/.style={draw,ellipse,align=center,minimum width=2.15cm,minimum height=.95cm,inner sep=2pt,fill=black!1},
+  focusitem/.style={term,line width=.85pt,minimum width=2.55cm,minimum height=1.15cm},
+  pred/.style={draw,rounded corners=2pt,align=center,text width=2.05cm,minimum height=.70cm,inner sep=3pt,fill=black!5},
+  parpred/.style={pred,text width=1.65cm,minimum height=.64cm,fill=black!2},
+  factor/.style={draw,rounded corners=2pt,align=center,text width=4.10cm,minimum height=1.0cm,inner sep=4pt},
+  primfactor/.style={factor,draw=blue!65!black,fill=blue!5,line width=.85pt},
+  secfactor/.style={factor,draw=orange!80!black,fill=orange!6,line width=.85pt},
+  outside/.style={draw,rounded corners=2pt,align=left,text width=7.35cm,minimum height=1.85cm,inner sep=5pt,fill=black!2},
+  stredge/.style={-{Latex[length=2.0mm]},line width=.70pt},
+  relattach/.style={densely dotted,draw=black!60,line width=.55pt},
+  scopePrim/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},dashed,draw=blue!65!black,line width=.56pt},
+  scopeSec/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},densely dashed,draw=orange!80!black,line width=.56pt},
+  role/.style={font=\scriptsize,fill=white,inner sep=1.1pt,align=center},
+  stmtrole/.style={font=\scriptsize\itshape,fill=white,inner sep=1.2pt},
+  paneltitle/.style={font=\small\bfseries,fill=white,inner sep=1.5pt},
+  note/.style={font=\scriptsize,align=center,text=black!70}
+]
+\draw[rounded corners=3pt,draw=black!40,line width=.55pt] (-8.65,-5.05) rectangle (8.10,5.20);
+\node[paneltitle,anchor=north east] at (7.86,5.04) {Factorised model input $\mathcal{G}_i$};
+
+\node[focusitem] (x) at (0,0) {1949--50\\Cypriot Cup\\\scriptsize Q28021};
+\node[term] (cup) at (-5.95,0) {Cypriot Cup\\\scriptsize Q245970};
+\path (x) -- coordinate[midway] (m3450) (cup);
+\draw[stredge] (x) -- (cup);
+\node[pred] (p3450) at ($(m3450)+(0,.82)$) {P3450\\\scriptsize sports season\\or competition};
+\draw[relattach] (p3450) -- (m3450);
+\node[stmtrole] at (-3.00,-.38) {base statement $\tau_i$};
+
+\node[term] (prev) at (5.75,2.60) {1948--49\\Cypriot Cup\\\scriptsize Q28674};
+\path (x) -- coordinate[midway] (m155) (prev);
+\draw[stredge] (x) -- (prev);
+\node[pred] (p155) at ($(m155)+(.15,.82)$) {P155\\\scriptsize follows};
+\draw[relattach] (p155) -- (m155);
+\node[stmtrole] at (3.55,.92) {conflicting witness};
+
+\node[term] (football) at (5.75,-2.60) {association\\football\\\scriptsize Q2736};
+\path (x) -- coordinate[midway] (m641) (football);
+\draw[stredge] (x) -- (football);
+\node[pred] (p641) at ($(m641)+(.15,-.82)$) {P641\\\scriptsize sport};
+\draw[relattach] (p641) -- (m641);
+\node[stmtrole] at (3.55,-.92) {supporting witness};
+\node[note] at (6.35,0) {$\cdots$\\additional encoder edges omitted};
+
+\node[primfactor] (fprim) at (-2.95,3.25) {\textbf{$f_{c_i^\star}$}\\[-1pt]\scriptsize primary constraint definition\\[-1pt]\scriptsize type: \emph{conflicts-with}};
+\node[term,minimum width=1.75cm] (vprim) at (-7.55,4.25) {P155\\\scriptsize parameter value};
+\path (fprim) -- coordinate[midway] (mqprim) (vprim);
+\draw[stredge] (fprim) -- (vprim);
+\node[parpred] (qprim) at ($(mqprim)+(0,.72)$) {P2306\\\scriptsize parameter property};
+\draw[relattach] (qprim) -- (mqprim);
+\draw[scopePrim] (fprim) -- node[role,right,pos=.56] {subj} (x);
+\draw[scopePrim] (fprim) -- node[role,right,pos=.52] {pred} (p3450);
+\draw[scopePrim] (fprim) to[bend right=12] node[role,above,pos=.52] {obj} (cup);
+\draw[scopePrim] (fprim) to[bend left=10] node[role,above,pos=.55] {pred} (p155);
+
+\node[secfactor] (fsec) at (-2.95,-3.25) {\textbf{$f_{c_i'}$}\\[-1pt]\scriptsize secondary constraint definition\\[-1pt]\scriptsize type: \emph{item-requires-statement}};
+\node[term,minimum width=1.75cm] (vsec) at (-7.55,-4.25) {P641\\\scriptsize parameter value};
+\path (fsec) -- coordinate[midway] (mqsec) (vsec);
+\draw[stredge] (fsec) -- (vsec);
+\node[parpred] (qsec) at ($(mqsec)+(0,-.72)$) {P2306\\\scriptsize parameter property};
+\draw[relattach] (qsec) -- (mqsec);
+\draw[scopeSec] (fsec) -- node[role,right,pos=.56] {subj} (x);
+\draw[scopeSec] (fsec) -- node[role,right,pos=.52] {pred} (p3450);
+\draw[scopeSec] (fsec) to[bend left=12] node[role,below,pos=.52] {obj} (cup);
+\draw[scopeSec] (fsec) to[bend right=10] node[role,below,pos=.55] {pred} (p641);
+
+\node[outside] (labels) at (-4.15,-6.45) {\textbf{Symbolic validator outcomes (outside $\mathcal{G}_i$)}\\[-1pt]\scriptsize $c_i^\star$: violated\qquad$c_i'$: satisfied\\[-1pt]\scriptsize These labels supervise and evaluate the factors; they are not neural inputs.};
+\node[outside] (edits) at (4.15,-6.45) {\textbf{Example candidate edits (outside $\mathcal{G}_i$)}\\[-1pt]\scriptsize base-preserving: delete the conflicting witness\\[-2pt]\scriptsize $\Delta_{\mathrm{cw}}=(\bot,(\mathrm{Q28021},\mathrm{P155},\mathrm{Q28674}))$\\[-1pt]\scriptsize base-deleting: delete the base statement\\[-2pt]\scriptsize $\Delta_{\mathrm{base}}=(\bot,(\mathrm{Q28021},\mathrm{P3450},\mathrm{Q245970}))$};
+\end{tikzpicture}
+}
+\caption{A schematic repair instance represented by the factorised model input \(\mathcal{G}_i\). Ellipses denote Wikidata term nodes, rounded grey boxes denote state-bearing predicate-occurrence nodes, and coloured boxes denote neural constraint factors. Solid arrows denote encoder edges; dashed links indicate role-specific factor scopes.
+}
+\label{fig:subgraph-model}
+\end{figure}

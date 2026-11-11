@@ -1,0 +1,99 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  >=Latex,
+  main/.style={
+    draw=black!65,
+    rounded corners=2pt,
+    line width=0.6pt,
+    align=center,
+    inner sep=4pt,
+    minimum height=12mm,
+    fill=black!1
+  },
+  aux/.style={
+    draw=black!50,
+    dashed,
+    rounded corners=2pt,
+    line width=0.5pt,
+    align=center,
+    inner sep=3.5pt,
+    minimum height=9mm
+  },
+  flow/.style={
+    ->,
+    line width=0.8pt,
+    draw=black!75
+  },
+  auxflow/.style={
+    ->,
+    dashed,
+    line width=0.6pt,
+    draw=black!55
+  }
+]
+
+% Main factor-computation path
+\node[main,text width=30mm] (scope) {
+  role-specific scopes\\[1mm]
+  $\widetilde h_z^{(k+1)}$,
+  $z\in\mathcal R_{c,r}$
+};
+
+\node[main,text width=32mm,right=6mm of scope] (input) {
+  factor input\\[1mm]
+  role-wise means\\
+  and scope sizes\\[1mm]
+  $\phi_c^{(k+1)}$
+};
+
+\node[main,text width=25mm,right=6mm of input] (factor) {
+  type-specific\\
+  factor MLP\\[1mm]
+  $F_{t_c}$
+};
+
+\node[main,text width=24mm,right=6mm of factor] (state) {
+  latent factor state\\[1mm]
+  $\eta_c^{(k+1)}$
+};
+
+\node[main,text width=37mm,right=6mm of state] (write) {
+  role-specific messages\\
+  and residual update\\[1mm]
+  $m_{c\to z,r}^{(k+1)}$,
+  $h_z^{(k+1)}$
+};
+
+\draw[flow] (scope) -- (input);
+\draw[flow] (input) -- (factor);
+\draw[flow] (factor) -- (state);
+\draw[flow] (state) -- (write);
+
+% Auxiliary supervision branch
+\node[main,text width=24mm,below=8mm of state] (logit) {
+  satisfaction logit\\[1mm]
+  $\ell_c^{(k+1)}$
+};
+
+\node[aux,text width=25mm,left=7mm of logit] (loss) {
+  auxiliary BCE\\
+  training/validation only
+};
+
+\node[aux,text width=27mm,left=7mm of loss] (label) {
+  validator-derived\\
+  satisfaction label
+};
+
+\draw[flow] (factor.south east) -- (logit.north west);
+\draw[auxflow] (label) -- (loss);
+\draw[auxflow] (logit) -- (loss);
+
+\end{tikzpicture}%
+}
+\caption{Read--compute--write interface of a neural constraint factor. Solid arrows show the factor computation and residual message pathway; dashed arrows show the auxiliary validator supervision used during training and validation.}
+\label{fig:factor-architecture}
+\end{figure}

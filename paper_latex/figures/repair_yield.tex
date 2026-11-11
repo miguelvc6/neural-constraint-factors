@@ -1,0 +1,52 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.55cm},width=0.31\textwidth,height=4.5cm,scale only axis=false,xmin=1,xmax=8,ymin=0,ymax=26,xmode=log,log basis x=2,xtick={1,2,4,8},xticklabels={1,2,4,8},ytick={0,10,20},tick label style={font=\scriptsize},title style={font=\small},label style={font=\scriptsize},xlabel={Candidate budget},grid=major,grid style={black!10},axis lines=left,legend style={font=\scriptsize,draw=none,legend columns=3},legend to name=verificationlegend]
+\nextgroupplot[title={Seed 42},ylabel={Accepted repairs (\%)}]
+\addplot[color=blue!75!black,mark=*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,20.0266311585) (2,21.5179760320) (4,22.0639147803) (8,22.3568575233)};
+\addlegendentry{Factor + action}
+\addplot[color=orange!90!black,mark=square*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,8.4953395473) (2,13.0226364847) (4,21.4114513981) (8,22.3568575233)};
+\addlegendentry{Passive + action}
+\addplot[color=green!45!black,mark=triangle*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,18.9880159787) (2,20.7723035952) (4,22.1770972037) (8,22.3568575233)};
+\addlegendentry{Factor, no messages}
+\addplot[color=violet,mark=diamond*,dashed,line width=0.8pt,mark size=1.5pt] coordinates {(1,5.8832667554) (2,9.0368397692) (4,20.0532623169) (8,22.3568575233)};
+\addlegendentry{Historical passive}
+\addplot[color=black!55,mark=x,dotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,4.4770147740) (2,8.7001458373) (4,16.3548284827) (8,22.3568575233)};
+\addlegendentry{Random}
+\addplot[color=brown,mark=+,dashdotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,0.0000000000) (2,12.2103861518) (4,22.1571238349) (8,22.3568575233)};
+\addlegendentry{Pool order}
+\addplot[black!40,densely dashed,no marks,forget plot] coordinates {(1,22.3568575233) (8,22.3568575233)};
+\nextgroupplot[title={Seed 43}]
+\addplot[color=blue!75!black,mark=*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,10.6657789614) (2,15.6458055925) (4,21.8774966711) (8,22.2370173103)};
+\addlegendentry{Factor + action}
+\addplot[color=orange!90!black,mark=square*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,5.9520639148) (2,12.8495339547) (4,21.4913448735) (8,22.2370173103)};
+\addlegendentry{Passive + action}
+\addplot[color=green!45!black,mark=triangle*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,9.3874833555) (2,18.8015978695) (4,22.1549045717) (8,22.2370173103)};
+\addlegendentry{Factor, no messages}
+\addplot[color=violet,mark=diamond*,dashed,line width=0.8pt,mark size=1.5pt] coordinates {(1,3.7106080781) (2,9.4118952508) (4,20.4793608522) (8,22.2370173103)};
+\addlegendentry{Historical passive}
+\addplot[color=black!55,mark=x,dotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,4.9541880667) (2,9.5572886944) (4,17.5784668062) (8,22.2370173103)};
+\addlegendentry{Random}
+\addplot[color=brown,mark=+,dashdotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,0.0000000000) (2,11.6378162450) (4,21.9840213049) (8,22.2370173103)};
+\addlegendentry{Pool order}
+\addplot[black!40,densely dashed,no marks,forget plot] coordinates {(1,22.2370173103) (8,22.2370173103)};
+\nextgroupplot[title={Seed 44}]
+\addplot[color=blue!75!black,mark=*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,11.4380825566) (2,17.4833555260) (4,22.3568575233) (8,22.7296937417)};
+\addlegendentry{Factor + action}
+\addplot[color=orange!90!black,mark=square*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,11.1850865513) (2,17.1637816245) (4,21.9707057257) (8,22.7296937417)};
+\addlegendentry{Passive + action}
+\addplot[color=green!45!black,mark=triangle*,solid,line width=0.8pt,mark size=1.5pt] coordinates {(1,15.1531291611) (2,19.2410119840) (4,22.2769640479) (8,22.7296937417)};
+\addlegendentry{Factor, no messages}
+\addplot[color=violet,mark=diamond*,dashed,line width=0.8pt,mark size=1.5pt] coordinates {(1,6.1318242344) (2,8.3089214381) (4,18.9880159787) (8,22.7296937417)};
+\addlegendentry{Historical passive}
+\addplot[color=black!55,mark=x,dotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,4.8660516137) (2,9.3741043688) (4,17.1212985860) (8,22.7296937417)};
+\addlegendentry{Random}
+\addplot[color=brown,mark=+,dashdotted,line width=0.8pt,mark size=1.5pt] coordinates {(1,0.0000000000) (2,11.8109187750) (4,21.4780292943) (8,22.7296937417)};
+\addlegendentry{Pool order}
+\addplot[black!40,densely dashed,no marks,forget plot] coordinates {(1,22.7296937417) (8,22.7296937417)};
+\end{groupplot}
+\end{tikzpicture}
+\par\smallskip\ref{verificationlegend}
+\caption{Accepted-repair yield across budgets on the same 7,510 withheld-interaction development instances for each seed. All orderings share the candidate pools within a seed. Dashed horizontal lines mark the full-pool yield ceilings.}
+\label{fig:verification-budget}
+\end{figure}

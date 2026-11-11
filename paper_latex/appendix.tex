@@ -1,0 +1,528 @@
+\section{Bounded Validator Semantics}
+\label{app:validator-details}
+
+
+\subsection{Available evidence.}
+The validators evaluate the bounded state from \cref{subsec:symbolic-states} and a fixed class hierarchy built from the Wikidata 2018 dump. They do not query live Wikidata; the hierarchy is used for validation, not as neural input. The rules adapt Wikidata property constraints to the statement-triple bounded projection \cite{wikidataPropertyConstraintsPortal,wikibaseQualityConstraints}. Each definition returns satisfied (\(\mathsf S\)), violated (\(\mathsf V\)), or unknown (\(\mathsf U\)); only the first two are checkable.
+
+Because the graph is bounded, a missing statement may indicate either a violation or unavailable evidence. The validators distinguish these cases using explicit completeness assumptions.
+
+An \emph{outgoing map} lists the local statements for which an entity is the subject, including focus and witness statements. An empty map means no such statements occur locally; a missing map means they are unavailable. Mentioning an entity only as an object or constraint parameter does not supply a map. Within the bounded view, an outgoing map is treated as complete for every property, including properties not listed. This is a local completeness assumption, not a claim that Wikidata contains all facts about that subject.
+
+A required statement's presence establishes \(\mathsf S\). Its absence establishes \(\mathsf V\) only when the relevant subject's outgoing map is complete; otherwise the outcome is \(\mathsf U\). Thus, a missing reverse statement violates a symmetric constraint only if the reverse statement's subject has a complete outgoing map.
+
+Inverse, symmetric, value-requires-statement and value-type constraints distinguish missing evidence from an invalid kind of value. A known literal or non-entity internationalised resource identifier (IRI) gives \(\mathsf V\), because it cannot be the subject of the required Wikidata statement.
+
+\subsection{Applicability and parameters.}
+Before evaluating statements, the validator checks that the constrained property is a Wikidata property identifier and that the definition's parameters are valid (\cref{tab:validator-parameters}). Invalid definitions and exempt primary subjects give \(\mathsf U\). Single-value and distinct-values rules with separator qualifiers also give \(\mathsf U\), because the triple projection omits qualifiers.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Wikidata constraint parameters used in bounded validation.}
+\label{tab:validator-parameters}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Parameter & Use and requirements \\
+\midrule
+property (\texttt{P2306}) & Related property \(q\), required exactly once for conflicts-with, inverse, item-requires-statement and value-requires-statement. \\
+\addlinespace[1pt]
+item of property constraint (\texttt{P2305}) & Limits matching values for conflicts-with and the two required-statement rules; if omitted, any value matches. One-of requires a nonempty set of permitted values. Every supplied value must be valid and resolvable; otherwise the definition is invalid. \\
+\addlinespace[1pt]
+class (\texttt{P2308}) & Required nonempty set of permitted classes for subject type and value-type. \\
+\addlinespace[1pt]
+relation (\texttt{P2309}) & Exactly one test: instance of (\texttt{Q21503252}), subclass of (\texttt{Q21514624}), or instance or subclass of (\texttt{Q30208840}). \\
+\addlinespace[1pt]
+constraint scope (\texttt{P4680}) & If present, must use recognised scope items and include main-value checking (\texttt{Q46466787}); qualifier and reference scopes are not checked. \\
+\addlinespace[1pt]
+exception to constraint (\texttt{P2303}) & Entities excluded from the subjects checked, including items and properties. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For inverse constraints, the reverse property comes exclusively from the definition's \emph{property} parameter (\texttt{P2306}); the validator neither consults \emph{inverse property} (\texttt{P1696}) nor falls back to the constrained property.
+
+\subsection{Subjects, values, and aggregation.}
+For a subject \(s\) and constrained property \(p\), let \(A\) be the set of current values in state \(G\)
+\[
+A=\operatorname{values}_G(s,p)=\{o\mid(s,p,o)\in G\}.
+\]
+
+The primary definition is evaluated at the focus subject \(s_i\) and property \(p_i\), using all current values rather than only the original value \(o_i\). Deleting the base statement therefore does not resolve a violation caused by another current value. If the validator can confirm that the subject of the original violation has no remaining statements using the constrained property, it marks the primary rule as \(\mathsf S\).
+
+Each selected secondary definition is evaluated over all non-exempt subjects with an outgoing map and a current statement using its constrained property. If there are no such subjects, it returns \(\mathsf U\). The selected secondary definitions remain fixed across edits.
+
+\Cref{tab:validator-semantics} gives the tests for nonempty \(A\). Subject-based rules test \(s\) once; value-based rules test every \(o\in A\). When aggregating a nonempty set of checks over values or subjects, any violation gives \(\mathsf V\), all-satisfied checks give \(\mathsf S\), and every other combination gives \(\mathsf U\). The empty cases above are handled before aggregation.
+
+\begin{table}[hbtp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{4pt}
+\caption{Constraint tests for a valid, non-exempt subject \(s\) with current values \(A\ne\varnothing\). Required-statement tests use the match, absence and completeness rules above. Where used, \(q\) is the related property specified by \texttt{P2306}; for inverse constraints it is the reverse property.}
+\label{tab:validator-semantics}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Constraint type & Test \\
+\midrule
+Conflicts-with &
+A statement with property \(q\) at \(s\), matching any specified value restriction, gives \(\mathsf V\). Confirmed absence gives \(\mathsf S\); incomplete evidence gives \(\mathsf U\). \\
+\addlinespace[3pt]
+Distinct-values &
+For each \(o\in A\), the check gives \(\mathsf V\) if another subject with an outgoing map also has \(o\) as a value of \(p\), and \(\mathsf S\) otherwise within the bounded graph. Exempt competing subjects still count; no recorded witness is required. \\
+\addlinespace[3pt]
+Inverse &
+For every \(o\in A\), require the reverse statement \((o,q,s)\). \\
+\addlinespace[3pt]
+Symmetric &
+For every \(o\in A\), require the reverse statement \((o,p,s)\). \\
+\addlinespace[3pt]
+Item-requires-\newline statement &
+Require at least one statement with property \(q\) at \(s\), matching any specified value restriction. \\
+\addlinespace[3pt]
+Value-requires-\newline statement &
+For every \(o\in A\), require a statement with property \(q\) at \(o\), matching any specified value restriction. \\
+\addlinespace[3pt]
+One-of &
+Return \(\mathsf S\) if every value in \(A\) belongs to the permitted set, and \(\mathsf V\) otherwise. \\
+\addlinespace[3pt]
+Single-value &
+Return \(\mathsf S\) if \(\lvert A\rvert\leq1\), and \(\mathsf V\) otherwise. Count distinct values in the statement-triple set. \\
+\addlinespace[3pt]
+Subject type &
+Apply the selected typing test to \(s\), as described below. \\
+\addlinespace[3pt]
+Value-type &
+Apply the selected typing test to every \(o\in A\). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Typing and the effective hierarchy.}
+The relation parameter selects tests over \emph{instance of} (\texttt{P31}) and \emph{subclass of} (\texttt{P279}); these properties are distinct from the selector items in \cref{tab:validator-parameters}. Subclass traversal combines the fixed hierarchy with current local subclass statements. Edges successfully deleted by the edit are excluded; adding an edge back reinstates it. Alternative paths remain available, and traversal handles cycles.
+
+The instance test follows one instance-of edge and then zero or more subclass-of edges. The subclass test follows one or more subclass-of edges: equality with a permitted class alone does not suffice. The combined test accepts either path. Reaching any permitted class gives \(\mathsf S\). If no path is found, the result is \(\mathsf V\) only when the evidence needed to rule out the relevant paths is complete, including every searched direct adjacency; otherwise it is \(\mathsf U\). For example, an instance-only test gives \(\mathsf V\) when the \texttt{P31} list is known to be empty and the constraint still applies. An empty local subclass list alone does not rule out a path through the fixed hierarchy.
+
+\subsection{Uncertain edits.}
+The evaluator applies deletions before additions. Both operations require a subject with an outgoing map. Deletions additionally require the predicate to belong to the instance's pre-edit local predicate scope, whereas additions with fully specified triples may introduce new predicates. These restrictions determine which edits can be applied to the bounded state; they do not affect the completeness assumption for an outgoing map.
+
+Operations that cannot be applied are not simply discarded: their known triple components are retained to determine whether they could affect validation. If an uncertain operation is irrelevant to the constraint being checked, the validation outcome remains unchanged. Otherwise, for fully specified triples, the evaluator considers all possible combinations of successful and unsuccessful operations, starting from the same pre-edit state and respecting deletion-before-addition order. A definite outcome (\(\mathsf S\) or \(\mathsf V\)) is returned only if all possibilities agree; otherwise, the result is \(\mathsf U\). Relevant operations with incompletely specified triples also yield \(\mathsf U\).
+
+\section{Architecture, Objectives, and Training Details}
+\label{app:architecture}
+
+\subsection{Graph-encoder details}
+\label{app:encoder-details}
+
+Each node \(z\in\mathcal Z_i\) receives a categorical embedding \(E_{\mathrm{cat}}(z)\) and a base-statement role embedding \(E_{\mathrm{role}}(z)\). The categorical entry represents the underlying term or property, or the concrete definition for a factor node. The role embedding distinguishes the base subject, predicate and object, a combined subject--object role, and a neutral role for other nodes. A multilayer perceptron maps their concatenation to the initial hidden state
+\[
+h_z^{(0)}=\mathrm{MLP}_{\mathrm{init}}\!\left(E_{\mathrm{cat}}(z)\Vert E_{\mathrm{role}}(z)\right).
+\]
+
+The graph-encoder updates are indexed by \(k=0,\dots,L-1\). For an incoming encoder edge \(e=(u,\pi,z)\), where \(\pi\) is its predicate-occurrence node, the edge feature is
+\[
+\epsilon_e^{(k)}=\mathrm{MLP}_{\mathrm{edge}}\!\left(h_\pi^{(k)}\right).
+\]
+The encoder combines the recipient's current state with the messages from its incoming edges:
+\[
+\widetilde h_z^{(k+1)}=\mathrm{Enc}_k\!\left(h_z^{(k)},\left\{\left(h_u^{(k)},\epsilon_e^{(k)}\right):e=(u,\pi,z)\in\mathcal E_i^{\mathrm{enc}}\right\}\right).
+\]
+We instantiate \(\mathrm{Enc}_k\) with GINE, a graph isomorphism network incorporating edge features \cite{xu2019gin,hu2020gine}. In the Factor GNN, these intermediate states enter the constraint-factor read--write update in \cref{subsec:factor-update}. Its residual writes complete the block and provide the states for the next block.
+
+\subsection{Historical edit-decoder details}
+\label{app:decoder-details}
+
+After the final block, the model mean-pools the node states \(h_z^{(L)}\) to obtain a graph-level representation. A shared linear projection feeds three separate subject, predicate and object branches. Each branch feeds separate addition and deletion heads, yielding six slot-logit vectors \(\mathbf s_{i,j}\), \(j\in\{1,\dots,6\}\). Selecting the highest-scoring category in each slot gives the encoding of the predicted edit \(\prededit_i\).
+
+Let \((\histedit_i)_j\) denote the categorical target for slot \(j\) in the historical edit. The edit-prediction objective averages the six cross-entropy losses:
+\begin{equation}
+\mathcal L_{\mathrm{edit}}^{(i)}=\tfrac16\sum_{j=1}^6\mathrm{CE}(\mathbf s_{i,j},(\histedit_i)_j).
+\label{eq:edit-loss}
+\end{equation}
+
+\subsection{Ordinary auxiliary satisfaction loss}
+\label{app:ordinary-loss}
+
+The Passive GNN uses only the six-slot edit-prediction loss in \cref{eq:edit-loss}. The Factor GNN additionally receives two auxiliary satisfaction objectives from the symbolic validators.
+
+For each supported definition \(c\in\mathcal C_i^{\mathrm{fac}}\) of type \(t_c\), the final factor read on the pre-edit graph yields the state \(\eta_{ic}^{\mathrm{out}}\) and the pre-edit satisfaction logit
+\[
+\ell_{ic}^{\mathrm{pre}}=a_{t_c}^{\top}\eta_{ic}^{\mathrm{out}}+b_{t_c}.
+\]
+This scalar readout is shared by definitions of the same type. The post-edit head uses the same final factor state, together with a representation of the historical edit. It does not encode the edited graph.
+
+Let \(E\) be the learned embedding lookup shared by all six slots, and let \((\histedit_i)_j\) be the same categorical target used for slot \(j\) in the edit-prediction loss. We represent the historical edit as
+\[
+e_i^{\mathrm H}
+=W_{\mathrm{edit}}\bigl[E((\histedit_i)_1)\Vert\cdots\Vert E((\histedit_i)_6)\bigr]
++b_{\mathrm{edit}}.
+\]
+The concatenation places the subject, predicate and object of the addition first, followed by the same three slots for the deletion. Thus the same category occupies a different part of the input when it occurs in a different slot. The learned affine projection maps the concatenated vector to the factor-state width, and \(e_i^{\mathrm H}\) is shared by all factors in instance \(i\).
+
+A separate head for each constraint type combines the edit representation with the final factor state:
+\[
+\ell_{ic}^{\mathrm{hist}}
+=v_{t_c}^{\top}\operatorname{ReLU}\!\left(
+W_{t_c}\bigl[\eta_{ic}^{\mathrm{out}}\Vert e_i^{\mathrm H}\bigr]+d_{t_c}
+\right)+k_{t_c}.
+\]
+Here \(W_{t_c}\) and \(d_{t_c}\) define a hidden layer of the same width as the factor state, and \(v_{t_c}\) and \(k_{t_c}\) map its output to a scalar logit.
+
+For \(r\in\{\mathrm{pre},\mathrm{hist}\}\), let \(\mathcal K_i^r\) be the supported definitions that the symbolic validators can check in \(\Gpre\) or \(\Ghist\), respectively. For \(c\in\mathcal K_i^r\), the binary target \(y_{ic}^r\) is one for satisfaction and zero for violation. Unknown outcomes are excluded separately for each state. With \(\sigma\) denoting the sigmoid, the mean binary cross-entropy (BCE) for each instance and state is
+\[
+\overline{\mathrm{BCE}}_r^{(i)}
+=\frac{\displaystyle\sum_{c\in\mathcal K_i^r}
+\mathrm{BCE}\bigl(\sigma(\ell_{ic}^r),y_{ic}^r\bigr)}
+{\max(1,|\mathcal K_i^r|)}.
+\]
+The sum is zero when no definitions are checkable. The complete ordinary Factor GNN objective is
+\[
+\mathcal L_{\mathrm{DF}}^{(i)}=\mathcal L_{\mathrm{edit}}^{(i)}+0.1\,\overline{\mathrm{BCE}}_{\mathrm{pre}}^{(i)}+0.1\,\overline{\mathrm{BCE}}_{\mathrm{hist}}^{(i)}.
+\]
+The historical edit enters the post-edit head only during training and validation, never at inference. The auxiliary losses shape the learned representations, but the auxiliary logits are not inputs to the edit decoder. Reported constraint outcomes are computed independently by applying the predicted edit and executing the symbolic validators.
+
+\subsection{Consequence features and prediction heads}
+\label{app:consequence-heads}
+
+For each instance \(i\), let \(\Gamma_i=\{\Delta_{ij}\}_{j=1}^{|\Gamma_i|}\) be the candidate pool and let \(G_{ij}=\operatorname{apply}(\Gpre,\Delta_{ij})\) be candidate \(j\)'s post-edit state. The target \(y_{ijc}\) is the symbolic outcome of supported definition \(c\) on \(G_{ij}\), as introduced in \cref{subsec:consequence-prediction}. Candidate membership is fixed before outcomes are computed and does not use held-out historical edits or post-candidate validator labels. Candidate pools and targets are shared across compared arms within a seed; their construction is described in \cref{subsec:training-protocol}.
+
+Let \(e_{ij}\) represent the candidate through ordered six-slot embeddings and a projection from the historical Factor GNN. Let \(d_{ic}\) concatenate the definition's categorical embedding, mean parameter-property embeddings, mean parameter-value embeddings and logarithmic parameter count. These common features are derived from the historical Factor GNN and remain frozen during subsequent adaptation. Both the Factor GNN and Passive GNN consequence heads receive them. The Passive GNN control therefore receives factor-derived information through these features; it is not a wholly independent system without such input.
+
+Let \(\eta_{ic}^{\mathrm{out}}\) denote the final factor state for definition \(c\) in instance \(i\). The Factor GNN head receives
+\[
+x_{ijc}^{\mathrm F}=[d_{ic}\Vert e_{ij}\Vert\eta_{ic}^{\mathrm{out}}].
+\]
+The Passive GNN head receives
+\[
+x_{ijc}^{\mathrm P}=[d_{ic}\Vert e_{ij}\Vert u_{ic}\Vert g_i\Vert\operatorname{onehot}(t_c)],
+\]
+where \(g_i\) is its mean-pooled graph representation, \(u_{ic}\) concatenates role-specific means and logarithmic scope sizes computed from its own node states over the same scopes, and \(\operatorname{onehot}(t_c)\) identifies the constraint type. Continuous feature blocks are standardised using training statistics fitted before adaptation; the type indicator is concatenated unchanged.
+
+The Factor GNN uses a type-specific prediction head; the Passive GNN uses a shared head with an explicit type input. Each head is an MLP with one hidden layer, ReLU activation, dropout 0.1 and three output logits \(z_{ijc}\), ordered as \(\mathsf V,\mathsf S,\mathsf U\). Hidden widths give a total consequence-head budget of approximately one million parameters for each configuration, including all type-specific heads. This matches consequence-head capacity approximately and supplies the same candidate information and outcome targets. 
+
+The independently trained Factor GNN without factor messages retains the factor readouts but suppresses outgoing writes. It is evaluated using the same fixed candidate pools, including full-factor proposals. This is a comparison conditional on those pools, rather than an independent test of proposal quality.
+
+\subsection{Consequence loss and score correction}
+\label{app:consequence-loss}
+
+The consequence objective in \cref{eq:consequence-loss} supervises all three outcomes, including unknown. Averaging candidate--definition pairs within each instance gives equal instance weight before type/outcome reweighting.
+
+Weights use training data only. Each candidate--definition label contributes \(1/(|\Gamma_i|\,|\mathcal C_i^{\mathrm{fac}}|)\) to its type/outcome count. Let \(n_{t,y}\) be the resulting weighted count, \(N\) the number of training instances, \(\mathcal T\) the observed constraint types and \(m_t\) the number of outcome classes observed for type \(t\). For observed classes,
+\[
+w_{t,y}=\min\!\left(20,\frac{N}{|\mathcal T|\,m_t\,n_{t,y}}\right).
+\]
+A class absent from a type's training support receives weight zero. The inverse-frequency weights balance types and their observed outcomes, subject to the cap.
+
+Class weighting changes the effective class prior. Reporting and ranking therefore subtract the logarithm of the training weight from each supported outcome logit before softmax. With \(\mathsf Y_t=\{y\in\{\mathsf V,\mathsf S,\mathsf U\}:w_{t,y}>0\}\), the corrected score is
+\[
+\widehat p_{ijc}(y)=\frac{\exp(z_{ijc,y}-\log w_{t_c,y})}{\sum_{y'\in\mathsf Y_{t_c}}\exp(z_{ijc,y'}-\log w_{t_c,y'})},\qquad y\in\mathsf Y_{t_c}.
+\]
+Classes outside \(\mathsf Y_{t_c}\) receive zero probability. Neither the correction nor the product ranking score in \cref{eq:product-score} guarantees calibration or validator-equivalent reasoning.
+
+\subsection{Verification-head auxiliary objective}
+\label{app:auxiliary-loss}
+Using the fixed initially checkable support \(\mathcal K_i\) and base-retention indicator \(b_{ij}\) from \cref{subsec:verification-acceptance}, let \(q_i=1-\prod_{j=1}^{|\Gamma_i|}(1-s_{ij})\) be the noisy-OR graph score derived from \cref{eq:product-score}. The graph target is \(A_i=\mathbf1[\exists j:a_{ij}=1]\). For \(J_i=\{j:y_{ijc_i^\star}=\mathsf S\land b_{ij}=1\}\), the indices of candidates that actually fix the primary and retain the base, the action target is \(R_{ij}=\mathbf1[\forall c\in\mathcal K_i\setminus\{c_i^\star\}:y_{ijc}\ne\mathsf U]\). The head-adaptation objective is
+\begin{equation}
+\mathcal L_{\mathrm{aux}}^{(i)}=
+\mathcal L_{\mathrm{con}}^{(i)}+
+\mathbf1[i\in\mathcal T_{\mathrm{cw}}]
+\left(0.5\,\mathrm{BCE}(q_i,A_i)+
+\frac{0.5}{\max(1,|J_i|)}\sum_{j\in J_i}\mathrm{BCE}(r_{ij},R_{ij})\right).
+\label{eq:aux-loss}
+\end{equation}
+Here BCE denotes binary cross-entropy, and \(\mathcal T_{\mathrm{cw}}\) contains permitted training rows with primary conflicts-with constraints. Both auxiliary terms have weight 0.5. All compared models receive the same labels and schedule, and the verification study uses their resulting graph-plus-action product scores. The action-level term is zero when no candidate belongs to \(J_i\). Graph and action scores are clipped to \([10^{-6},1-10^{-6}]\) when computing their BCE losses. Post-candidate outcomes determine the training targets; they do not select held-out candidates or enter their inference rankings. Because candidate outcomes can be dependent, the noisy-OR score is an aggregation rule rather than a guaranteed probability of acceptable-candidate existence.
+
+\subsection{Optimisation and vocabulary details}
+\label{app:training-details}
+% Author check: the previous draft reported approximately 48.1 million parameters without identifying the model. Confirm the model-specific counts before restoring a parameter-count statement.
+\Cref{tab:training-settings} summarises the architecture and optimisation settings by stage. Ordinary training mixes constraint types through an epoch-seeded shard order and a cross-shard buffer of 8,192, emitting every training row once per epoch.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\caption{Architecture, optimisation and checkpoint selection. The grouped experiments train three historical model configurations for each of seeds 42, 43 and 44.}
+\label{tab:training-settings}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Stage & Settings and checkpoint selection \\
+\midrule
+Shared historical architecture & Hidden width 400; categorical and role embedding widths 128 and 16; three encoder blocks; dropout 0.17; batch normalisation. \\
+\addlinespace[3pt]
+Ordinary historical training & Adam; initial learning rate \(10^{-4}\); batch size 256; seed 42. The Passive GNN completes 22 epochs and selects epoch 14; the Factor GNN completes 30 and selects epoch 24. Selection minimises validation loss. Training losses use FP32. \\
+\addlinespace[3pt]
+Ordinary inference & Deterministic brain floating point (BF16); batch size 32. \\
+\addlinespace[3pt]
+Grouped historical training & Shared architecture above; nine independently trained models; at most 30 epochs with patience eight. \\
+\addlinespace[3pt]
+Initial consequence heads & Dropout 0.1; batches of 16 graphs; at most 12 epochs with patience four. Selection minimises development negative log-likelihood averaged across constraint types. \\
+\addlinespace[3pt]
+Joint adaptation (RQ2) & AdamW; backbone/head learning rates \(10^{-5}/10^{-4}\); weight decay \(10^{-4}\); batches of four graphs; eight epochs; frozen batch-normalisation running statistics. Selection minimises consequence loss on a fixed type-stratified development subset. \\
+\addlinespace[3pt]
+Verification heads (RQ3) & Frozen historical encoders; AdamW; learning rate and weight decay \(10^{-4}\); batches of 16 graphs; two additional epochs. The final checkpoint is retained. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Joint adaptation uses \(\mathcal L_{\mathrm{con}}^{(i)}+\alpha\mathcal L_{\mathrm{edit}}^{(i)}\), with \(\alpha=0\) for the first two epochs and \(\alpha=0.1\) for the remaining six. Candidates, symbolic labels and the common definition/edit features remain fixed, while graph and factor states are recomputed with gradients. Feature coordinates whose training standard deviation is at most \(10^{-4}\) are masked. The complete 15,659-row development evaluation includes the subset used for checkpoint selection.
+
+The verification heads start from the consequence heads fitted to frozen historical encoders, before joint adaptation. Three-class supervision uses all 10,000 permitted training graphs; the graph and action losses apply only to the 1,000 ordinary-subject training rows with primary conflicts-with definitions. Although these two additional epochs use no development-based checkpoint selection, earlier consequence-head selection and subsequent design/readout choices use inspected development evidence. RQ2 and RQ3 therefore do not provide an evaluation on an untouched final test set.
+
+The ordinary complete core has 1,220,939 rows. Its training-fitted vocabulary contains 98,873 neural feature IDs, 3,045 entity output classes and 483 predicate output classes. Blank-node semantic identities are scoped to the source record. The freshly fitted grouped vocabulary instead contains 12,338 feature IDs, 754 entity output classes and 218 predicate output classes. Each evaluation uses the vocabulary and expressibility filter fitted for its own training split.
+
+Both majority baselines fit only the 854,576 ordinary core training rows. They fall back to global training modes for unseen conditioning keys and resolve ties by choosing the smallest class identifier.
+
+\section{Metric Definitions}
+\label{app:metric-details}
+The following formulas make the row and definition-instance denominators explicit. For a supported definition \(c\), \(\chi_c(G)=1\) for a checkable outcome on \(G\) and \(\chi_c(G)=0\) for an unknown outcome. When \(\chi_c(G)=1\), define \(\sigma_c(G)=1\) for satisfaction and \(\sigma_c(G)=0\) for violation. The satisfaction indicator is not assigned a Boolean value for unknown outcomes; the formulas below restrict its use to checkable support. The predicted action here can be either the ordinary decoder output or the joint policy's selected candidate, according to the experiment; the two prediction procedures are not pooled.
+\subsection{Historical fidelity and primary repair formulas}
+
+Historical semantic micro-F1 uses the grounded addition and deletion counts defined in \cref{subsec:repair-metrics}. If \(\mathrm{TP}_i\), \(\mathrm{FP}_i\) and \(\mathrm{FN}_i\) are the true-positive, false-positive and false-negative operation counts for instance \(i\), then
+\[
+\mathrm{F1}_{\mathrm{hist}}=
+\frac{2\sum_i\mathrm{TP}_i}
+{2\sum_i\mathrm{TP}_i+\sum_i\mathrm{FP}_i+\sum_i\mathrm{FN}_i}.
+\]
+An unresolved predicted operation contributes a false positive; an unreproduced historical operation contributes a false negative.
+
+Let \(\mathcal I_{\mathrm{PF}}\) be the fixed set of rows with a checkable, violated pre-edit primary. The Primary Fix Rate (PFR) and Base-Preserving Primary Fix rate (BPPFR) are
+\begin{align}
+\mathrm{PFR}&=\frac{\sum_{i\in\mathcal I_{\mathrm{PF}}}
+ \mathbf1[\chi_{c_i^\star}(\Gpred)=1\land\sigma_{c_i^\star}(\Gpred)=1]}{|\mathcal I_{\mathrm{PF}}|},\\
+\bppfr&=\frac{\sum_{i\in\mathcal I_{\mathrm{PF}}}
+ \mathbf1[\chi_{c_i^\star}(\Gpred)=1\land\sigma_{c_i^\star}(\Gpred)=1
+ \land\tau_i\text{ definitely retained}]}{|\mathcal I_{\mathrm{PF}}|}.
+\end{align}
+Unknown is a primary-fix failure. All ordinary verified rows are eligible.
+
+\subsection{Secondary effects and checkability loss}
+
+Let \(\mathcal C_i^{\leftrightarrow}=\{c\in\mathcal C_i^{\mathrm{fac}}:
+\chi_c(\Gpre)=\chi_c(\Gpred)=1\}\) be the common support, and
+\(\mathcal C_i^{\mathrm{sec}}=\mathcal C_i^{\leftrightarrow}\setminus\{c_i^\star\}\).
+The Secondary Regression Rate (SRR) is
+\[
+\srr=\frac{\sum_i\sum_{c\in\mathcal C_i^{\mathrm{sec}}}
+ \mathbf1[\sigma_c(\Gpre)=1\land\sigma_c(\Gpred)=0]}
+ {\sum_i\sum_{c\in\mathcal C_i^{\mathrm{sec}}}\mathbf1[\sigma_c(\Gpre)=1]}.
+\]
+This definition--instance rate is restricted to common support; pairs that become unknown leave that support. Checkability loss (CL) instead uses \(\mathcal K_i\), the set of initially checkable definitions defined in \cref{subsec:verification-acceptance}:
+\[
+\mathrm{CL}=\frac{\sum_i\sum_{c\in\mathcal K_i}\mathbf1[\chi_c(\Gpred)=0]}
+                  {\sum_i|\mathcal K_i|}.
+\]
+CL includes initially checkable primaries and counts definition--instance pairs rather than graphs that lose any outcome. Rates with empty supports are unavailable.
+
+\subsection{Consequence ranking, selection and regret}
+\label{app:ranking-metrics}
+
+All prediction-based quantities below use the corrected outcome scores \(\widehat p_{ijc}\) from \cref{app:consequence-loss}. For definition \(c\) in instance \(i\), let \(J_{ic}^{\mathsf S}\) and \(J_{ic}^{\mathsf V}\) contain the candidate indices with satisfied and violated symbolic outcomes, respectively. When both sets are nonempty, the definition-level satisfaction ranking accuracy is
+\begin{equation}
+\begin{split}
+\operatorname{SRA}_{ic}={}&
+\frac{1}{|J_{ic}^{\mathsf S}|\,|J_{ic}^{\mathsf V}|}
+\sum_{j\in J_{ic}^{\mathsf S}}\sum_{k\in J_{ic}^{\mathsf V}}\Bigl(
+\mathbf1[\widehat p_{ijc}(\mathsf S)>\widehat p_{ikc}(\mathsf S)]\\
+&\hspace{38mm}+\tfrac12\mathbf1[\widehat p_{ijc}(\mathsf S)=\widehat p_{ikc}(\mathsf S)]\Bigr).
+\end{split}
+\label{eq:sra-definition}
+\end{equation}
+Let \(\mathcal D_i\) contain the supported definitions with both kinds of candidate, and let \(\mathcal I_{\mathrm{SRA}}=\{i:|\mathcal D_i|>0\}\). The reported SRA averages over definitions within each eligible instance and then over those instances:
+\[
+\operatorname{SRA}=
+\frac{1}{|\mathcal I_{\mathrm{SRA}}|}
+\sum_{i\in\mathcal I_{\mathrm{SRA}}}
+\frac{1}{|\mathcal D_i|}\sum_{c\in\mathcal D_i}\operatorname{SRA}_{ic}.
+\]
+Candidates with unknown outcomes do not enter these satisfied-versus-violated comparisons. Instances without a comparison remain in the repair and regret evaluations.
+
+For candidate selection, let \(\nu_{ic}^{\mathrm{pre}}\in\{\mathsf V,\mathsf S,\mathsf U\}\) be the pre-edit symbolic outcome and define the fixed set of initially satisfied secondary definitions as
+\[
+\mathcal S_i=\{c\in\mathcal C_i^{\mathrm{fac}}\setminus\{c_i^\star\}:
+\nu_{ic}^{\mathrm{pre}}=\mathsf S\}.
+\]
+With the definite base-retention indicator \(b_{ij}\) from \cref{subsec:verification-acceptance}, the actual and predicted penalties are
+\begin{align}
+\pi_{ij}&=\mathbf1[y_{ijc_i^\star}\ne\mathsf S]+(1-b_{ij})
++\frac{1}{2\max(1,|\mathcal S_i|)}
+\sum_{c\in\mathcal S_i}\mathbf1[y_{ijc}\ne\mathsf S],
+\label{eq:actual-penalty}\\
+\widehat\pi_{ij}&=(1-\widehat p_{ijc_i^\star}(\mathsf S))+(1-b_{ij})
++\frac{1}{2\max(1,|\mathcal S_i|)}
+\sum_{c\in\mathcal S_i}(1-\widehat p_{ijc}(\mathsf S)).
+\label{eq:predicted-penalty}
+\end{align}
+Thus both violation and unknown contribute to the actual non-satisfaction terms, and the secondary term is zero if no secondary definition was initially satisfied. The base-retention term is identical in the actual and predicted penalties.
+
+Let \(\widehat j_i\in\arg\min_j\widehat\pi_{ij}\) be the selected candidate, and let \(\pi_i^{\min}=\min_j\pi_{ij}\) and \(\pi_i^{\max}=\max_j\pi_{ij}\). Per-instance regret and normalised regret are
+\begin{align}
+\operatorname{Regret}_i&=\pi_{i\widehat j_i}-\pi_i^{\min},\nonumber\\
+\operatorname{NRegret}_i&=
+\begin{cases}
+\dfrac{\pi_{i\widehat j_i}-\pi_i^{\min}}{\pi_i^{\max}-\pi_i^{\min}},&\pi_i^{\max}>\pi_i^{\min},\\[6pt]
+0,&\pi_i^{\max}=\pi_i^{\min}.
+\end{cases}
+\label{eq:normalised-regret}
+\end{align}
+Reported regret averages over all evaluated instances, including those whose candidates have identical actual penalties. Repair metrics are computed for the same selected candidates.
+
+\section{Supplementary Results}
+
+\subsection{RQ1: Broader ordinary evaluation}
+\label{app:ordinary}
+
+The broader verified population includes historical fixes outside the frozen decoder's expressive core. All 198,757 rows remain in historical-fidelity and fixed-primary denominators. The same neural checkpoints and the same four non-neural policies are evaluated under the same bounded semantic contract. \Cref{tab:ordinary-broader} confirms that primary fixing can favour base-removing policies while historical fidelity and BPPFR favour the neural systems. It does not remove the output-language limitation or turn the recurrent-definition split into an unseen-definition test.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Broader verified ordinary test (198,757 rows; one neural training seed per model). Values are percentages; SRR is per eligible secondary definition--instance pair. Bold and underlining mark the best and second-best values.}
+\label{tab:ordinary-broader}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+System & Hist. F1 \(\uparrow\) & PFR \(\uparrow\) & BPPFR \(\uparrow\) & Base removal \(\downarrow\) & SRR \(\downarrow\) \\
+\midrule
+Passive GNN & \textbf{80.89} & 95.33 & \textbf{63.25} & 32.19 & 0.0592 \\
+Factor GNN & \underline{78.81} & 90.06 & \underline{59.55} & \underline{30.55} & \underline{0.0450} \\
+\addlinespace[3pt]
+Baseline--DB & 29.40 & \textbf{97.52} & 0.00 & 100.00 & 1.0382 \\
+Baseline--AM & 17.50 & 10.96 & 10.96 & \textbf{0.00} & \textbf{0.0097} \\
+Baseline--CTM & 40.84 & 66.04 & 31.74 & 34.29 & 0.5368 \\
+Baseline--DM & 64.73 & \underline{95.95} & 53.98 & 42.08 & 0.0568 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: Grouped development and mechanism analyses}
+\label{app:grouped-seeds}
+
+\Cref{tab:grouped-seeds} gives the full-model-seed estimates underlying the main descriptive comparison. All seeds use the same source cohort; they repeat initialisation, training and seed-specific proposal construction. The comparison failed the development requirement of no worse mean checkability loss: the Factor GNN lost more checkability in every seed.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Per-seed joint candidate selection on the withheld-interaction development cohort. SRA is satisfaction ranking accuracy; CL is checkability loss. Values are percentages except normalised regret. Bold marks the better result within each seed.}
+\label{tab:grouped-seeds}
+\begin{tabular}{@{}rlrrrrrr@{}}
+\toprule
+Seed & Model & Hist. F1 \(\uparrow\) & BPPFR \(\uparrow\) & SRA \(\uparrow\) & Regret \(\downarrow\) & CL \(\downarrow\) & SRR \(\downarrow\) \\
+\midrule
+42 & Passive & 11.60 & 14.07 & 65.66 & 0.4429 & \textbf{0.235} & \textbf{0.195} \\
+42 & Factor & \textbf{30.92} & \textbf{39.92} & \textbf{71.93} & \textbf{0.3142} & 2.166 & 0.341 \\
+\addlinespace[3pt]
+43 & Passive & 7.24 & 7.32 & 57.17 & 0.4889 & \textbf{0.576} & \textbf{0.055} \\
+43 & Factor & \textbf{20.24} & \textbf{39.37} & \textbf{71.59} & \textbf{0.3060} & 2.677 & 0.353 \\
+\addlinespace[3pt]
+44 & Passive & 17.44 & 31.49 & 56.48 & 0.3341 & \textbf{2.036} & \textbf{0.184} \\
+44 & Factor & \textbf{44.74} & \textbf{57.28} & \textbf{72.50} & \textbf{0.2136} & 3.427 & 0.392 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The joint replay covers all 15,659 expressible development rows: 7,510 interaction and 8,149 ordinary. Known-outcome contrast support on interaction rows is 7,507, 7,506 and 7,504 for seeds 42, 43 and 44. Uninformative rows remain in repair and regret calculations.
+
+\subsubsection{Supporting consequence and mechanism analyses}
+\label{app:mechanism}
+
+\paragraph{Definition-to-state association and message use.}
+
+A within-graph, within-type rotation associates factor states with other definitions while preserving the state multiset and feature normalisation. On 96 inspected conflicts-with graphs and three head seeds, aligned association improves mean within-graph ranking by 20.2 percentage points over the rotated control, with a paired 95\% interval of [13.7, 26.6] points. The narrow population and frozen encoders limit the interpretation to this binding diagnostic.
+
+Ordinary inference masking addresses a different intervention. Normal factor F1 is 84.99\%; removing all writes gives 73.49\%, keeping primary writes gives 77.40\% and keeping secondary writes gives 80.95\%. These are predictions of one fixed model. They do not estimate how a separately trained no-write architecture performs. The independently trained comparison in \cref{tab:message-control} therefore remains necessary, and its reversals preclude a stable outgoing-message advantage.
+
+\subsection{RQ3: Budgeted verification}
+\label{app:verification}
+
+\subsubsection{Detailed comparison at budget two}
+
+\Cref{tab:verification-two} reports the supported instance counts and paired full-Factor-minus-Passive yield contrasts at budget two. The intervals exclude zero in seeds 42 and 43 and include zero in seed 44. Model-specific yields appear in \cref{tab:verification-all}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Pool support and yield contrasts at budget two on all 7,510 withheld-interaction instances. Supported counts instances with an acceptable candidate. The Factor-minus-Passive difference and subject-paired intervals are in percentage points.}
+\label{tab:verification-two}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+Seed & Supported & Factor minus Passive & 95\% CI \\
+\midrule
+42 & 1,679 & +8.50 & [+7.83, +9.16] \\
+43 & 1,670 & +2.80 & [+2.20, +3.40] \\
+44 & 1,707 & +0.32 & [-0.25, +0.85] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Results across budgets}
+
+\Cref{tab:verification-all} gives all interaction budgets for every ordering, retaining the no-message, historical, random and pool-order controls. All methods share a pool within each seed and reach its common ceiling at full budget. Full-budget stopped verification and exhaustive checking have equal yield but different work: the former can stop after its first acceptance, while the latter checks every eligible edit.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Accepted-repair yield across budgets on the withheld-interaction cohort. Work@2 is the mean number of checks at budget two. Bold and underlining mark the best and second-best values within each seed; all orderings tie at eight checks.}
+\label{tab:verification-all}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Accepted-repair yield (\%) \(\uparrow\)} & \\
+\cmidrule(lr){3-6}
+Seed & Ordering & 1 & 2 & 4 & 8 & Work@2 \(\downarrow\) \\
+\midrule
+42 & Factor + action & \textbf{20.03} & \textbf{21.52} & 22.06 & 22.36 & \textbf{1.800} \\
+42 & Passive + action & 8.50 & 13.02 & 21.41 & 22.36 & 1.915 \\
+42 & Factor, no messages & \underline{18.99} & \underline{20.77} & \textbf{22.18} & 22.36 & \underline{1.810} \\
+42 & Historical passive & 5.88 & 9.04 & 20.05 & 22.36 & 1.941 \\
+42 & Random & 4.48 & 8.70 & 16.35 & 22.36 & 1.955 \\
+42 & Pool order & 0.00 & 12.21 & \underline{22.16} & 22.36 & 2.000 \\
+\addlinespace[3pt]
+43 & Factor + action & \textbf{10.67} & \underline{15.65} & 21.88 & 22.24 & \textbf{1.893} \\
+43 & Passive + action & 5.95 & 12.85 & 21.49 & 22.24 & 1.940 \\
+43 & Factor, no messages & \underline{9.39} & \textbf{18.80} & \textbf{22.15} & 22.24 & \underline{1.905} \\
+43 & Historical passive & 3.71 & 9.41 & 20.48 & 22.24 & 1.962 \\
+43 & Random & 4.95 & 9.56 & 17.58 & 22.24 & 1.950 \\
+43 & Pool order & 0.00 & 11.64 & \underline{21.98} & 22.24 & 1.999 \\
+\addlinespace[3pt]
+44 & Factor + action & \underline{11.44} & \underline{17.48} & \textbf{22.36} & 22.73 & \underline{1.885} \\
+44 & Passive + action & 11.19 & 17.16 & 21.97 & 22.73 & 1.888 \\
+44 & Factor, no messages & \textbf{15.15} & \textbf{19.24} & \underline{22.28} & 22.73 & \textbf{1.848} \\
+44 & Historical passive & 6.13 & 8.31 & 18.99 & 22.73 & 1.938 \\
+44 & Random & 4.87 & 9.37 & 17.12 & 22.73 & 1.951 \\
+44 & Pool order & 0.00 & 11.81 & 21.48 & 22.73 & 2.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Separate ordinary development comparison}
+
+The separate 612-row ordinary development readout uses the same acceptance rule and scorer checkpoints; its rows are not added to the primary interaction denominator. Its budget-two values and pool coverage are given in \cref{tab:verification-ordinary}. These rows also have primary conflicts-with constraints, but their canonical subjects lack the withheld training-exclusion interaction.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Yield at two checks on the separate 612-row ordinary development cohort (primary conflicts-with). Supported counts instances with an acceptable candidate. Bold and underlining mark the best and second-best values within each seed.}
+\label{tab:verification-ordinary}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Accepted-repair yield (\%) \(\uparrow\)} \\
+\cmidrule(lr){3-6}
+Seed & Supported & Passive & Factor & \shortstack{No\\messages} & Random \\
+\midrule
+42 & 365 & 56.37 & \textbf{58.33} & \underline{58.01} & 26.58 \\
+43 & 359 & 46.57 & \underline{49.35} & \textbf{52.29} & 26.00 \\
+44 & 365 & 54.58 & \textbf{57.52} & \underline{57.03} & 28.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Candidate checks and replay protocol}
+
+The Work@2 column of \cref{tab:verification-all} gives the mean number of candidate checks performed at budget two. Savings are modest across all instances because checking often runs to the budget or pool limit when no acceptable candidate exists.
+
+The live replay uses 32 unique source graphs, 16 from each development cohort (interaction and ordinary), selected without outcome access. Each graph is evaluated for three seeds with three repetitions to check that the validators reproduce the recorded outcomes under the fixed scope. This replay concerns candidate validation and excludes initialisation, the shared base-retention precheck, proposal generation and neural computation; it does not measure end-to-end latency.
