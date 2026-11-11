@@ -1,60 +1,0 @@
-2026-09-17 06:46:17,733 INFO [root]: Device: cuda
-2026-09-17 06:46:17,734 INFO [root]: Evaluating baselines dataset=cuda_smoke_20260917_minocc100 min_occurrence=100 using interim parquet data
-2026-09-17 06:46:17,734 INFO [root]: Baseline parquet source: data/interim/cuda_smoke_20260917_minocc100
-Test Batches:   0%|          | 0/2 [00:00<?, ?it/s]2026-09-17 06:46:54,093 INFO [root]: Model forward returned tensor outputs.
-Test Batches: 100%|██████████| 2/2 [00:00<00:00, 29.07it/s]
-2026-09-17 06:46:54,284 INFO [root]: Micro Precision 0.3000 Recall 0.3000 F1 0.3000
-2026-09-17 06:46:54,284 INFO [root]: Macro Precision 0.2350 Recall 0.2350 F1 0.2350
-2026-09-17 06:46:54,284 INFO [root]: Type conflictWith micro P 0.2500 R 0.2500 F 0.2500 | macro P 0.2500 R 0.2500 F 0.2500
-2026-09-17 06:46:54,284 INFO [root]: Type distinct micro P 0.6000 R 0.6000 F 0.6000 | macro P 0.6000 R 0.6000 F 0.6000
-2026-09-17 06:46:54,284 INFO [root]: Type symmetric micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type inverse micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type oneOf micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:54,284 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type valueType micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,284 INFO [root]: Type single micro P 0.5000 R 0.5000 F 0.5000 | macro P 0.5000 R 0.5000 F 0.5000
-Test Batches:   0%|          | 0/2 [00:00<?, ?it/s]2026-09-17 06:46:54,720 INFO [root]: Model forward returned tensor outputs.
-Test Batches: 100%|██████████| 2/2 [00:00<00:00, 52.82it/s]
-2026-09-17 06:46:54,955 INFO [root]: Micro Precision 1.0000 Recall 0.1000 F1 0.1818
-2026-09-17 06:46:54,955 INFO [root]: Macro Precision 0.2000 Recall 0.2000 F1 0.2000
-2026-09-17 06:46:54,955 INFO [root]: Type conflictWith micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,955 INFO [root]: Type distinct micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type symmetric micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:54,956 INFO [root]: Type inverse micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:54,956 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type oneOf micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type valueType micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:54,956 INFO [root]: Type single micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-Test Batches:   0%|          | 0/2 [00:00<?, ?it/s]2026-09-17 06:46:55,573 INFO [root]: Model forward returned tensor outputs.
-Test Batches: 100%|██████████| 2/2 [00:00<00:00, 57.31it/s]
-2026-09-17 06:46:55,801 INFO [root]: Micro Precision 0.4500 Recall 0.4500 F1 0.4500
-2026-09-17 06:46:55,801 INFO [root]: Macro Precision 0.4600 Recall 0.4600 F1 0.4600
-2026-09-17 06:46:55,802 INFO [root]: Type conflictWith micro P 0.5000 R 0.5000 F 0.5000 | macro P 0.5000 R 0.5000 F 0.5000
-2026-09-17 06:46:55,802 INFO [root]: Type distinct micro P 0.6000 R 0.6000 F 0.6000 | macro P 0.6000 R 0.6000 F 0.6000
-2026-09-17 06:46:55,802 INFO [root]: Type symmetric micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:55,802 INFO [root]: Type inverse micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:55,802 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:55,802 INFO [root]: Type oneOf micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:55,802 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:55,802 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:55,802 INFO [root]: Type valueType micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:55,802 INFO [root]: Type single micro P 0.5000 R 0.5000 F 0.5000 | macro P 0.5000 R 0.5000 F 0.5000
-Test Batches:   0%|          | 0/2 [00:00<?, ?it/s]2026-09-17 06:46:56,400 INFO [root]: Model forward returned tensor outputs.
-Test Batches: 100%|██████████| 2/2 [00:00<00:00, 63.77it/s]
-2026-09-17 06:46:56,598 INFO [root]: Micro Precision 0.3810 Recall 0.4000 F1 0.3902
-2026-09-17 06:46:56,598 INFO [root]: Macro Precision 0.3850 Recall 0.4350 F1 0.4017
-2026-09-17 06:46:56,598 INFO [root]: Type conflictWith micro P 0.2500 R 0.2500 F 0.2500 | macro P 0.2500 R 0.2500 F 0.2500
-2026-09-17 06:46:56,598 INFO [root]: Type distinct micro P 0.6000 R 0.6000 F 0.6000 | macro P 0.6000 R 0.6000 F 0.6000
-2026-09-17 06:46:56,599 INFO [root]: Type symmetric micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:56,599 INFO [root]: Type inverse micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:56,599 INFO [root]: Type itemRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:56,599 INFO [root]: Type oneOf micro P 0.5000 R 1.0000 F 0.6667 | macro P 0.5000 R 0.5000 F 0.5000
-2026-09-17 06:46:56,599 INFO [root]: Type type micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:56,599 INFO [root]: Type valueRequiresStatement micro P 0.0000 R 0.0000 F 0.0000 | macro P 0.0000 R 0.0000 F 0.0000
-2026-09-17 06:46:56,599 INFO [root]: Type valueType micro P 1.0000 R 1.0000 F 1.0000 | macro P 1.0000 R 1.0000 F 1.0000
-2026-09-17 06:46:56,599 INFO [root]: Type single micro P 0.5000 R 0.5000 F 0.5000 | macro P 0.5000 R 0.5000 F 0.5000
-2026-09-17 06:46:57,025 INFO [modules.baselines]: Wrote aggregate baseline results to models/baselines/cuda_smoke_20260917_minocc100/parquet/baselines_all.json

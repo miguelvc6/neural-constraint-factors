@@ -2,14 +2,16 @@
 
 Executable constraint factors for neuro-symbolic knowledge-graph repair.
 
-This repository accompanies *The Fidelity--Safety Gap in Neural Wikidata
-Constraint Repair*. It studies whether explicitly representing local constraints
+This repository accompanies *Learning Repair Consequences with Neural Constraint Factors and Symbolic Verification*. It studies whether explicitly representing local constraints
 helps a repair model reproduce curator edits, and whether that historical
 fidelity translates into safe symbolic outcomes.
 
-## Paper systems
+## Earlier five-model experiment suite
 
-The reported learned systems are:
+The earlier execution plan used the following systems. For evidence behind the
+current manuscript, see the [research comparison](docs-conceptual/17_research_state_and_manuscript_comparison.md),
+[full non-neural baselines](docs-technical/22_non_neural_baselines.md), and
+[verification-efficiency study](docs-technical/20_verification_efficiency.md).
 
 | Paper name | Internal run prefix | Role |
 | --- | --- | --- |
@@ -19,9 +21,8 @@ The reported learned systems are:
 | Candidate--DP | `m1d_safe_factor_direct_compact_grouped` | direct candidate scoring with safety losses |
 | Candidate--SR | `g0_globalfix_reference_v2` | learned satisfaction reranker |
 
-The paper also evaluates four deterministic baselines. The internal prefixes
-are kept for artifact compatibility; the paper uses only the reader-facing
-names above.
+The suite also evaluates four deterministic baselines. The internal prefixes
+are retained for artifact compatibility.
 
 ## Installation
 
@@ -64,14 +65,10 @@ PYTHONPATH=src uv run python scripts/make_experiment_configs.py --variant bounde
 .venv/bin/python src/10_scheduler.py --paper-suite
 ```
 
-All five comparisons require fresh training, including Direct--Passive, whose
-input topology changed with the identity correction. The current templates use
-seed 42; full corrected model experiments remain pending. Short CUDA integration
-checks are documented in the [readiness report](reports/training_readiness_2026-09-17.md).
-Table 1 and the methods
-describe the corrected contract, while existing empirical values are explicitly
-marked as predating it. See the [semantic changes](reports/symbolic_validator_semantics_changes.md)
-and [generation results](reports/identity_generation_summary.md).
+The commands above record the earlier five-model suite. The
+[readiness report](reports/training_readiness_2026-09-17.md) covers its short
+CUDA integration runs. See the [semantic changes](reports/symbolic_validator_semantics_changes.md)
+and [generation results](reports/identity_generation_summary.md) for the corrected dataset.
 
 For individual training, evaluation, replay, and diagnostic commands, see the
 [execution guide](docs-technical/00_training_and_evaluation_execution_plan.md)
@@ -83,7 +80,7 @@ and [evaluation artifact guide](docs-technical/09_corrected_evaluation.md).
 - `src/modules/`: reusable graph, model, and symbolic-evaluation components
 - `scripts/`: configuration, audit, and readiness utilities
 - `tests/`: unit, regression, and paper-surface checks
-- `latex_paper/`: submission source and rendered paper
+- `paper_latex/`: manuscript source, appendix, bibliography, figures, and LaTeX assets
 - `models/`: allowlisted configurations and evaluation results
 - `docs-conceptual/`: research framing and evaluation rationale
 - `docs-technical/`: implementation and operating procedures
@@ -98,15 +95,19 @@ uv run pytest -q
 uv run python -m compileall -q src scripts
 ```
 
-The readiness gate additionally reaggregates reported metrics from prediction
-artifacts, checks provenance, and verifies that the LaTeX result tables match
-the allowlisted outputs.
+The readiness gate reaggregates metrics from prediction artifacts and checks
+provenance. Its optional LaTeX table check targets the earlier five-model manuscript.
+
+## Historical source
+
+The pre-cleanup commit `bcd54288` preserves the superseded v1 configurations,
+retired campaign launchers, and numbered September CUDA smoke logs. The A30
+archive tag is `archive/pre-final-cleanup-bcd54288`.
 
 ## Paper and citation
 
-The paper source is [latex_paper/main.tex](latex_paper/main.tex). The corrected
-source has not yet been rendered to PDF. Citation metadata is provided in
-[CITATION.cff](CITATION.cff).
+The [manuscript](paper_latex/main.tex) includes the [appendix](paper_latex/appendix.tex).
+Citation metadata is provided in [CITATION.cff](CITATION.cff).
 
 ## Licensing
 

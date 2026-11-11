@@ -4,6 +4,9 @@ This procedure prepares and runs the corrected `bounded_identity_v2_minocc100`
 suite with one GPU queue on each host. Preparation checks use separate
 `cuda_smoke_*` datasets and run directories; their values are not paper results.
 
+The historical launcher `scripts/launch_two_vm_campaign.sh` is available at
+pre-cleanup commit `bcd54288`.
+
 ## Locations and frozen inputs
 
 | Host | Checkout | Ownership |

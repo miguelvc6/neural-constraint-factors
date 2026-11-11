@@ -5,6 +5,8 @@ on the available NVIDIA A30. Full paper experiments have **not** been run.
 The execution evidence below comes from isolated one-epoch integration runs;
 existing manuscript measurements still require replacement after full training.
 
+The numbered CUDA smoke logs are archived at pre-cleanup commit `bcd54288`.
+
 ## Fixes
 
 - The scheduler now selects the five `bounded_identity_v2_minocc100` configs,

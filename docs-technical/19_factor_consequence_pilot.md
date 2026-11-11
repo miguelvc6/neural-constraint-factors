@@ -7,6 +7,9 @@ The current research interpretation is in the
 This first implementation trains new heads over frozen representations. It does
 not change the completed semantic pilots or their parent checkpoints.
 
+Historical queue wrappers referenced below are available at pre-cleanup commit
+`bcd54288`.
+
 ## Deployment and ownership
 
 Each VM uses a separate source snapshot and runtime directory at
