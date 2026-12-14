@@ -1,6 +1,6 @@
 # Supplementary release preparation
 
-The current manuscript is [Learning Repair Consequences with Neural Constraint
+The current manuscript is [Learning Repair Consequences by Combining Neural Constraint
 Factors and Symbolic Verification](../paper_latex/main.tex). Appendix A–D is
 part of the manuscript PDF. The supplementary bundle pairs that PDF with the
 exact source and preserved A30 evidence for the reported studies.
@@ -57,7 +57,9 @@ and frozen commits.
 
 Use the primary A30 checkout and compile
 [the manuscript](../paper_latex/main.tex) from the same clean commit. Pass
-the resulting PDF to the packager. Use a new release-candidate version for
+the resulting PDF to the packager. From `paper_latex/`,
+`latexmk -pdf -halt-on-error -Werror main.tex` builds the figures, appendix,
+and bibliography and checks for unresolved references. Use a new release-candidate version for
 each new build.
 
 ```bash

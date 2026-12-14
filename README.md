@@ -1,6 +1,6 @@
 # Neural Constraint Factors for Wikidata Repair
 
-This repository accompanies *Learning Repair Consequences with Neural Constraint
+This repository accompanies *Learning Repair Consequences by Combining Neural Constraint
 Factors and Symbolic Verification*. The models learn from historical Wikidata
 edits and predict how candidate edits affect individual constraints. Executable
 validators use bounded local evidence and a fixed 2018 class hierarchy to score

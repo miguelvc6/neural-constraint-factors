@@ -1,6 +1,5 @@
 \RequirePackage{amssymb}
-\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{tgdk-v2021}
-
+\documentclass[a4paper,UKenglish,cleveref]{tgdk-v2021}
 
 \hideTGDK
 
@@ -14,9 +13,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
 
-\usepackage{todonotes}
-
-\title{Learning Repair Consequences with Neural Constraint Factors and Symbolic Verification}
+\title{Learning Repair Consequences by Combining Neural Constraint Factors and Symbolic Verification}
 \titlerunning{Learning Repair Consequences with Neural Constraint Factors}
 
 \author{Miguel V\'azquez}{Vienna University of Economics and Business (WU Wien), Vienna, Austria}{miguel.vazquez@wu.ac.at}{https://orcid.org/0009-0002-9067-959X}{}
@@ -34,19 +31,24 @@
 
 \funding{This research was funded in whole or in part by the Austrian Science Fund (FWF)\\ 10.55776/COE12.}
 
-\supplement{Appendix D reports supplementary results. The accompanying artifact bundle (\href{https://doi.org/10.5281/zenodo.22013512}{DOI \nolinkurl{10.5281/zenodo.22013512}}) contains the validator and model implementations, data-preparation and evaluation code, run configurations, and preserved evidence for the reported experiments. Software source: \url{https://github.com/miguelvc6/neural-constraint-factors}.}
+\supplement{The accompanying artifact bundle contains the validator and model implementations, code, run configurations, and preserved evidence for the reported experiments. The bundle is publicly available on Zenodo under the licensing terms specified in the archive.}
 
+\supplementdetails[subcategory={Code, data and experiment records}]{Collection}{https://doi.org/10.5281/zenodo.22013512}
 
-\Volume{1}
-\Issue{1}
-\Article{42}
+\supplementdetails[subcategory={Source Code}]{Software}{https://github.com/miguelvc6/neural-constraint-factors}
+
+%\nolinenumbers %uncomment to disable line numbering
+
+%EditorialOffice macros (do not touch as author)%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\SeriesVolume{1}
+\SeriesIssue{1}
+\ArticleNo{42}
 \DateSubmission{Date of submission}
 \DateAcceptance{Date of acceptance}
 \DatePublished{Date of publishing}
 \SectionAreaEditor{TGDK section area editor}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newcommand{\kg}{KG}
-\newcommand{\kgs}{KGs}
 \newcommand{\locsat}{\mathrm{LocalSat}}
 \newcommand{\srr}{\mathrm{SRR}}
 \newcommand{\bppfr}{\mathrm{BPPFR}}
@@ -58,70 +60,58 @@
 \newcommand{\witnessctx}{\mathcal{W}}
 \newcommand{\maskedprededit}[2]{\Delta^{\mathrm{P}}_{#1,#2}}
 
-
-
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepgfplotslibrary{groupplots}
-\renewcommand{\topfraction}{0.95}
-\renewcommand{\bottomfraction}{0.9}
-\renewcommand{\textfraction}{0.05}
-\renewcommand{\floatpagefraction}{0.85}
-\setcounter{topnumber}{4}
-\setcounter{bottomnumber}{3}
-\setcounter{totalnumber}{6}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
-\hideDateSubmission
-\hideDateAcceptance
-\DatePublished{7 November 2026; author review pending}
-\renewcommand{\DatePublishedHeading}{\textbf{Research draft}\enskip}
-\SectionAreaEditor{}
-\AtBeginDocument{\hypersetup{pdfsubject={Research draft, 7 November 2026}}}
-
 
 \begin{document}
 \maketitle
 \begin{abstract}
-Knowledge graph constraints identify potentially problematic statements, but rarely determine how they should be corrected. Learning to imitate historical edits is not sufficient: a proposed repair may resolve a violation by deleting useful information, introduce new violations, or make other constraints impossible to evaluate. Assessing repair quality therefore requires understanding the consequences of edits, rather than relying solely on historical agreement or constraint satisfaction.
+Knowledge graph constraints identify potentially problematic statements, but rarely determine how they should be corrected. Yet, learning to imitate historical edits is not sufficient: a proposed repair may resolve a violation by deleting useful information, introduce new violations, or make other constraints impossible to evaluate. Assessing repair quality therefore also requires understanding the consequences of edits, rather than relying solely on historical agreement or constraint satisfaction.
 
-We propose a neuro-symbolic approach that learns to predict how alternative edits affect individual constraints. Our method introduces neural constraint factors that explicitly represent constraint definitions within a graph neural network. Executable symbolic validators provide training signals about the consequences of candidate edits without requiring additional human annotations. We further use these predictions to prioritize candidate repairs for symbolic verification, which determines whether an edit meets explicit acceptance criteria and allows abstention when none does.
+To this end, we propose a neuro-symbolic approach that learns to predict how alternative edits affect individual constraints. Our method introduces \emph{neural constraint factors} that explicitly represent constraint definitions within a graph neural network (GNN). Checking constraints after applying candidate edits provides training signals without additional human annotations. We combine learned predictions of constraint outcomes with symbolic verification, ranking candidate edits and accepting the first that meets explicit criteria, or abstaining if no candidate qualifies.
 
-We evaluate our approach on Wikidata repair data. In development-set analyses of a constraint combination excluded from training, our model increases the proportion of selected edits that resolve the targeted violation while preserving the original statement from 17.63\% to 45.53\%, compared with a graph neural baseline trained on the same consequence labels. However, these improvements come with increased violations of other constraints and loss of evaluability. Using learned predictions to guide symbolic verification improves mean accepted-repair yield by 3.87 percentage points when only two candidate edits can be checked. These findings demonstrate the potential of learning repair consequences to guide constraint-based verification, while highlighting the importance of evaluating repairs beyond historical imitation and violation removal.
+We evaluate our approach on Wikidata repair data. On development instances exhibiting a constraint combination withheld from training, our model improves satisfaction ranking accuracy from 59.77\% to 72.01\% and the proportion of edits that resolve the targeted violation while preserving the original statement from 17.63\% to 45.53\%, compared with a GNN baseline trained on the same consequence labels. However, these improvements come with increased violations of other constraints and loss of evaluability. Our findings demonstrate the potential of learning repair consequences to guide symbolic verification, while highlighting the importance of evaluating repairs beyond historical imitation and violation removal.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:introduction}
 
-Collaborative knowledge graphs (KGs), including Wikidata, accumulate incomplete and questionable statements as they evolve \cite{hogan2021knowledge,vrandecic2014wikidata,polleres2023evolution,shenoy2022quality}. Wikidata's \emph{property constraints} describe expected property usage and flag violations for review; they do not prohibit non-conforming statements \cite{ferranti2024formalizing,wikidataPropertyConstraintsPortal,wikibaseQualityConstraints}. A constraint violation identifies a possible problem, but does not determine how it should be repaired.
+Collaborative knowledge graphs (KGs), including Wikidata, accumulate partially conflicting and questionable statements as they evolve~\cite{hogan2021knowledge,vrandecic2014wikidata,polleres2023evolution,shenoy2022quality}. To help manage data quality, schema and constraint languages allow curators to define rules for valid data, flagging violations as potential errors. In Wikidata, \emph{property constraints} serve this purpose by describing expected property usage and flagging non-conforming statements for review~\cite{ferranti2024formalizing,wikidataPropertyConstraintsPortal,wikibaseQualityConstraints}. However, while these constraints identify possible issues, they do not determine how those violations should be repaired.
 
-We call the statement identified by a violation record the \emph{base statement}. A \emph{constraint definition} is a concrete rule instantiation attached to a property, including its parameters, which can be used to evaluate satisfaction. A recorded violation identifies its \emph{primary} definition; other locally present constraint definitions are \emph{secondary} and may interact with the base statement. An edit may add, replace, or remove statements \cite{bertossi2022database,ahmetaj2022repairing,ferranti2025repairs}, and can have different consequences for the satisfaction of both primary and secondary constraint definitions.
+Prior work has investigated learning repairs from historical curator edits~\cite{pellissier2019learning,pellissier2021neural}. In this context, graph neural networks (GNNs), which exchange information along graph structure, can exploit local context to reproduce those actions~\cite{vazquez2026structure}. We call agreement with such recorded edits \emph{historical fidelity}.
 
-Historical curator edits provide supervision for learning repair actions \cite{pellissier2019learning,pellissier2021neural}. Graph neural networks (GNNs), which exchange information along graph structure, can exploit local context to reproduce those actions \cite{vazquez2026structure}. We call agreement with a recorded edit \emph{historical fidelity}. However, reproducing historical edits and producing a useful repair are not equivalent objectives. Agreement with a curator's recorded edit does not guarantee that the primary constraint definition becomes satisfied or that other local constraint definitions remain satisfied. Conversely, constraint satisfaction alone does not determine whether an edit is desirable: deleting the base statement may remove the evidence for a violation while also discarding useful information, while a constraint-compliant replacement may still be factually incorrect. Existing learned repair approaches and formal validation therefore provide complementary but incomplete views of repair quality. We call the distinction between reproducing a recorded curator edit (historical fidelity) and satisfying selected constraints after editing (constraint satisfaction) the \emph{fidelity--satisfaction gap}.
+However, reproducing historical edits and producing a useful repair are not equivalent objectives. A recorded violation identifies a \emph{primary constraint definition}: a concrete rule, together with its parameters, attached to the constrained property. Learning to reproduce curator edits does not guarantee that this constraint becomes satisfied on unseen violations. Nor does it guarantee that other constraints remain satisfied: adding, replacing, or removing statements~\cite{bertossi2022database,ahmetaj2022repairing} may affect the satisfaction of \emph{secondary constraint definitions}, namely the other definitions attached to properties in the local neighbourhood.
 
-We introduce \emph{neural constraint factors}, learned units in the neural architecture that represent concrete constraint definitions. We extend their representations with predictions of validator outcomes for alternative edits. By evaluating alternative edits against both primary and secondary constraint definitions, symbolic validators provide additional training targets from the same historical records. This offers a way to make fuller use of the available data without collecting additional manually recorded repairs. We then examine a bounded use of those predictions: learned scores order candidates, while symbolic checks determine acceptance and the procedure abstains if no candidate passes.
+Conversely, satisfying the primary constraint alone also does not determine whether an edit is desirable. In our running example, an item has both a date of death and a living-person classification, violating a constraint that forbids their co-occurrence. Deleting the date removes this violation by discarding the \emph{base statement}, the statement using the constrained property. Replacing the living-person classification with an organisation classification retains the date but violates a secondary constraint requiring the subject to be a person (\cref{fig:subgraph-model}). A constraint-compliant replacement may also be factually incorrect. Existing learned repair approaches and formal validation therefore provide complementary but incomplete views of repair quality. We call the distinction between reproducing a recorded curator edit (historical fidelity) and satisfying selected constraints after editing (constraint satisfaction) the \emph{fidelity--satisfaction gap}.%Example1
+
+To address this gap, we introduce \emph{neural constraint factors}, learned units within a GNN that represent concrete constraint definitions. We use these representations to predict how alternative edits affect both primary and secondary constraints. By checking these constraints after applying alternative edits, symbolic validators provide additional training targets from the same historical records. This offers a way to make fuller use of the available data without collecting additional manually recorded repairs.
+
+We then examine how these predictions can guide repair selection when only a limited number of candidates can be checked. Learned scores order candidates, while symbolic checks determine acceptance: the procedure accepts the first candidate that meets explicit criteria and abstains if none of the checked candidates passes.
+
+Although we focus on property constraints, the distinction between primary and secondary constraints could also apply to node constraint languages such as SHACL and ShEx, where violations are associated with \emph{base nodes} and edits may affect constraints on neighbouring nodes. We leave this generalisation and potentially recursive extensions to future work.
 
 \paragraph*{Research questions and contributions.}
 We investigate three questions:
 
 \begin{enumerate}
-    \item \textbf{Evaluating repairs (RQ1):}
-    What do agreement with historical edits and constraint satisfaction reveal about the quality of a proposed repair? We compare evaluation measures that capture historical agreement, primary fixing, retention of the original statement, and effects on other constraints, including loss of checkability. Comparisons between neural models and non-neural baselines show how these measures expose different repair behaviours.
+    \item \textbf{Evaluating repairs (RQ1):} What do agreement with historical edits and constraint satisfaction reveal about the quality of a proposed repair? We compare evaluation measures that capture historical agreement, primary fixing, retention of the original statement, and effects on other constraints, including loss of checkability. Comparisons between neural models and non-neural baselines show how these measures expose different repair behaviours.
 
-    \item \textbf{Learning edit consequences (RQ2):}
-    How well can neural constraint factors predict the effects of possible edits, compared with a graph neural network without explicit factors? We introduce factors representing individual constraint definitions and extend them with predictions of alternative edits' outcomes, using symbolic validators to supply training labels.
+    \item \textbf{Learning edit consequences (RQ2):} How well can neural constraint factors predict the effects that possible edits have on local constraints, compared with a graph neural network without explicit factors? We introduce factors representing individual constraint definitions and extend them with predictions of alternative edits' outcomes, using symbolic validators to supply training labels.
 
-    \item \textbf{Using those predictions (RQ3):}
-    Can learned predictions help us find more repairs that pass explicit checks when we can check only a limited number of candidates? We evaluate learned candidate ordering followed by symbolic verification, which accepts an edit only when it meets a stated criterion and otherwise allows abstention.
+    \item \textbf{Using those predictions (RQ3):} Can learned predictions help us find more repairs that pass explicit checks when we can check only a limited number of candidates? We evaluate learned candidate ordering followed by symbolic verification, accepting the first edit that meets a stated criterion and abstaining if none of the checked candidates qualifies.
 \end{enumerate}
 
 \section{Related Work}
 \label{sec:related-work}
 
-\paragraph*{Constraint validation and symbolic repair.}
-The Shapes Constraint Language (SHACL) and Shape Expressions (ShEx) validate Resource Description Framework (RDF) graphs \cite{w3cSHACL2017,shex2019spec}. Wikidata constraints have been formalised using SHACL and SPARQL \cite{ferranti2024formalizing}, logical frameworks \cite{martin2020mars,marx2017logic} and Wikibase-oriented shapes \cite{labra2022wshex}. Database repair supplies foundations for repair semantics and minimal change \cite{bertossi2022database}. SHACL repair addresses explanations and preferred repairs, including with answer-set programming \cite{ahmetaj2021explanations,ahmetaj2022repairing,ahmetaj2025logic}; axiom weakening considers information preservation \cite{troquard2018weakening}. Ferranti et al.~\cite{ferranti2025repairs} formalise Wikidata violation repairs and characterise curator edit patterns. We complement these approaches by learning repair choices from historical edits while independently revalidating their post-edit constraint consequences.
+Prior works related to constraint repairs in KGs can be roughly categorized into Symbolic validation and repairs, learning-based, and hybrid (neuro-symbolic) approaches as follows.
+
+\paragraph*{Symbolic constraint validation and repair.}
+Our approach uses symbolic validators both to supervise predictions of edit consequences and to determine candidate acceptance. SHACL and ShEx provide languages for RDF validation~\cite{w3cSHACL2017,shex2019spec}. Wikidata property constraints have been formalised using SHACL and SPARQL~\cite{ferranti2024formalizing} and multi-attributed relational structures (MARS)~\cite{martin2020mars}, with the latter grounded in the logic of generalised property graphs~\cite{marx2017logic}; WShEx supports the description and validation of Wikibase entities~\cite{labra2022wshex}. These formalisms specify what should be checked, while symbolic repair also addresses which changes are preferable. Database repair provides foundations for repair semantics and minimal change~\cite{bertossi2022database}, SHACL repair studies explanations and preferred repairs, including through answer-set programming~\cite{ahmetaj2021explanations,ahmetaj2022repairing,ahmetaj2025logic}, and axiom weakening addresses information preservation~\cite{troquard2018weakening}. This concern with repair quality motivates our separate evaluation of primary fixing, base retention and secondary effects. Ferranti et al.~\cite{ferranti2025repairs} formalise Wikidata violation repairs and characterise curator edit patterns. Building on this setting, we evaluate alternative edits under bounded local evidence to train predictions of their outcomes for individual primary and secondary constraint definitions.
 
 \paragraph*{Learning-based KG repair.}
-Historical Wikidata edits support statistical and neural correction models \cite{pellissier2019learning,pellissier2021neural}. Broader KG quality methods include anomaly detection, plausibility scoring, link prediction and refinement \cite{paulheim2017refinement,subagdja2024refining,zhang2022caged}. Our closest predecessor, V\'azquez et al.~\cite{vazquez2026structure}, encodes correction cases as local multi-relational graphs and learns curator edits with GNNs. We retain that concrete edit-prediction task, add definition-specific factors and alternative-edit supervision, and evaluate symbolic consequences separately from historical agreement. The passive GNN model remains a strong comparator.
+Historical Wikidata edits support statistical and neural correction models \cite{pellissier2019learning,pellissier2021neural}. Broader KG quality methods include anomaly detection, plausibility scoring, link prediction and refinement \cite{paulheim2017refinement,subagdja2024refining,zhang2022caged}. Our closest predecessor, V\'azquez et al.~\cite{vazquez2026structure}, encodes correction cases as local multi-relational graphs and learns curator edits with GNNs. We retain that concrete edit-prediction task, add definition-specific factors and alternative-edit supervision, and evaluate symbolic consequences separately from historical agreement. The Passive GNN model remains a strong comparator.
 
 \paragraph*{Neuro-symbolic learning and learned guidance.}
 Neuro-symbolic methods incorporate structured knowledge into neural learning through logical or differentiable objectives \cite{xu2018semantic,fischer2019dl2,yang2022clste}, constrained structured prediction \cite{jiang2022coresp}, and neural message passing over factor graphs \cite{zhang2023fgnn,garciasatorras2021nebp}. Our architecture is closest to the latter: constraints act as local computational units that exchange information with the graph. Unlike generic learned factors, however, each of our neural constraint factors corresponds to a concrete Wikidata constraint definition selected within a repair instance and is supervised by a separate symbolic validator.
@@ -131,13 +121,18 @@ Neuro-symbolic methods incorporate structured knowledge into neural learning thr
 
 Wikidata contains \emph{items}, representing objects or concepts, and \emph{properties}, representing relations or attributes. We use the statement-triple abstraction \(\tau=(s,p,o)\): subject \(s\), property \(p\), and an item or literal value \(o\). Literals include strings, numbers and dates. Wikidata statements can also carry qualifiers, references and ranks \cite{wikidataDataModel,vrandecic2014wikidata}; these are outside the present edit language.
 
-A property constraint is recorded using \texttt{P2302}. Its value identifies a \emph{constraint type}; its qualifiers specify \emph{parameters}. For example, conflicts-with forbids specified co-occurring statements, subject type requires the subject to belong to a specified class, and inverse requires a reverse statement using a specified property. A concrete instantiation of a constraint, here referred to as \emph{constraint definition}, combines the constrained property, type and parameters \cite{ferranti2024formalizing,ferranti2025repairs,wikidataPropertyConstraintsPortal,wikibaseQualityConstraints}. Several definitions can have the same type.
+A \emph{property constraint} in Wikidata is recorded using the dedicated property \texttt{P2302} attached to the constrained property  $p$ itself: the value of such a property constraint statement identifies a \emph{constraint type}, whereas additional qualifiers specify the constraint \emph{parameters}. For example, \emph{conflicts-with} forbids specified co-occurring statements on $p$, \emph{subject type} requires the subject of $p$ to belong to a specified class, and \emph{inverse} requires a reverse statement using the specified inverse property. A concrete instantiation of a constraint, here referred to as a \emph{constraint definition}, combines the type, parameters and the constrained property $p$. For further details we refer to~\cite{ferranti2024formalizing,ferranti2025repairs,wikidataPropertyConstraintsPortal,wikibaseQualityConstraints}.
 
-Following Ferranti et al.~\cite{ferranti2025repairs}, a \emph{witness pattern} describes the present or missing statements and metadata characterising a violation. The \emph{witness context} contains additional present local statements beyond the base statement; it may be empty. A conflicts-with violation, for example, involves a conflicting statement, whereas an inverse violation can concern a missing reverse edge. A proposed \emph{repair action} need not successfully repair the violation: its success is evaluated after application. We modify assertion-level statements, often called A-box data, while keeping constraint definitions fixed; changes to those definitions would be definition-level or T-box repair. 
+Following Ferranti et al.~\cite{ferranti2025repairs}, a \emph{witness pattern} describes the present or missing statements and metadata characterising a violation. The \emph{witness context} contains local statements that are present in addition to the base statement. It can be empty, for example, for a \emph{one-of} constraint, which restricts the allowed values of the constrained property: the base statement alone witnesses the violation. It can also be empty for an \emph{inverse} violation, which concerns a missing reverse edge. By contrast, a \emph{conflicts-with} violation involves a conflicting statement as a witness. A proposed repair action may fail to resolve the violation, so we evaluate its success after applying it. We consider repair attempts that modify assertion-level statements, often called A-box data, while keeping constraint definitions fixed. Changes to those definitions would be definition-level or T-box repairs, which are outside the scope of this paper.
 
-For constraint satisfaction evaluation, we build \emph{symbolic validators}, each of which executes a specified rule on the available evidence. Our validators operate on the local graph supplied with each repair instance, together with a fixed class hierarchy, rather than the complete Wikidata graph. Their judgements are therefore relative to this bounded view and its completeness assumptions. For example, a distinct-values constraint may be satisfied locally even though another statement outside the available graph uses the same value. Such judgements approximate full-graph satisfaction rather than establish it. The detailed scope, completeness assumptions and rules for each constraint type are specified in \cref{app:validator-details}.
+For constraint satisfaction evaluation, we build \emph{symbolic validators}, each of which executes a specified rule on the available evidence. Our validators operate on the local graph supplied with each dataset instance, together with a fixed class hierarchy, rather than the complete Wikidata graph. Their judgements are therefore relative to this bounded view and its completeness assumptions. For implemented types, the validators return \(\mathsf S\) (satisfied), \(\mathsf V\) (violated) or \(\mathsf U\) (unknown) for implemented types. The first two outcomes are \emph{checkable} within the declared scope; unknown means that the available evidence, rule applicability or edit uncertainty does not justify a definite answer under the bounded validation rules. The detailed scope, completeness assumptions and rules for each constraint type are specified in \cref{app:validator-details}.
 
-The validators return \(\mathsf S\) (satisfied), \(\mathsf V\) (violated) or \(\mathsf U\) (unknown) for implemented types. The first two outcomes are \emph{checkable} within the declared scope; unknown means that the available evidence, rule applicability or edit uncertainty does not justify a definite answer under the bounded validation rules. 
+\paragraph*{Running example.}
+Consider a schematic instance with base statement \(\tau_i=(a,\texttt{dateOfDeath},d)\), where \(a\) denotes Alex and \(d\) is the date \texttt{2001-04-03}. Its witness context contains the statement \(\omega_i\), which classifies Alex as \texttt{LivingPerson} using \texttt{instanceOf}. The local assertion graph contains only these two statements. The fixed hierarchy makes \texttt{LivingPerson} and \texttt{DeceasedPerson} subclasses of \texttt{Person}, while \texttt{Organisation} has no path to \texttt{Person}.%Example2
+
+%PI: Small figure with simple schema for example.
+
+Both constraint definitions are attached to \texttt{dateOfDeath}. The primary conflicts-with definition \(c_i^\star\) forbids a simultaneous \texttt{instanceOf} statement with value \texttt{LivingPerson}. The secondary subject-type definition \(c_i'\) requires the subject to be an instance of \texttt{Person}, directly or through the fixed subclass hierarchy. Initially, the primary is violated and the secondary is satisfied. The same type statement thus supplies both the conflicting witness and the evidence satisfying the secondary definition.%Example3
 
 \section{Task and Problem Formulation}
 \label{sec:task}
@@ -152,58 +147,60 @@ i=(\tau_i,\mathcal W_i,\mathcal A_i,\mathcal C_i,\histedit_i),
 The primary definition is \(c_i^\star\in\mathcal C_i\); the others are secondary. Definitions are selected from properties represented in the local neighbourhood and appear once each, even when their property has several occurrences.
 
 \label{sec:task:action}
-An edit \(\Delta=(\tau^+,\tau^-)\) contains at most one addition and one deletion. A component is a complete triple or the absent symbol \(\bot\); replacement of a statement can be modelled by using both components. The historical edit \(\histedit_i\) and a predicted edit \(\prededit_i\) have this form. 
+An edit \(\Delta=(\tau^+,\tau^-)\) contains at most one addition and one deletion. A component is a complete triple or the absent symbol \(\bot\); replacement of a statement can be modelled by using both components. The historical edit \(\histedit_i\) and a predicted edit \(\prededit_i\) have this form.
+
+In the running example, \(\Delta_{\mathrm D}\) replaces the \texttt{LivingPerson} value in \(\omega_i\) with \texttt{DeceasedPerson}, while \(\Delta_{\mathrm O}\) replaces it with \texttt{Organisation}. Each replacement contains one addition and one deletion. The other candidates are base deletion \(\Delta_{\mathrm B}=(\bot,\tau_i)\) and no edit \(\Delta_0=(\bot,\bot)\). To illustrate historical fidelity, we stipulate \(\histedit_i=\Delta_{\mathrm D}\).%Example4
+
 
 
 \subsection{Symbolic edit states and validation}
 \label{subsec:symbolic-states}
 
-For each repair instance, we construct a pre-edit symbolic state from the base statement and its local context. Historical and predicted edits are applied independently to this common state:
+For each repair instance, we construct a pre-edit state from the base statement and its local context. Historical and predicted edits are applied independently to this common state:
 \[
 \Gpre=\{\tau_i\}\cup\mathcal W_i\cup\mathcal A_i,\qquad
 \Ghist=\operatorname{apply}(\Gpre,\histedit_i),\qquad
 \Gpred=\operatorname{apply}(\Gpre,\prededit_i).
 \]
-These states are sets of triples used for symbolic supervision and evaluation, distinct from the neural input representation.
+%These states are sets of triples used for supervision and evaluation, distinct from the neural input representation.
 
-To assess the consequences of an edit, symbolic validators evaluate the selected constraint definitions on the resulting state. The primary definition is evaluated at the subject of the original violation, while secondary definitions are evaluated over their applicable local statements. The selected definitions remain fixed across edits, allowing us to compare their satisfaction before and after each action.
+Symbolic validators evaluate the constraint definitions on states before and after an edit to assess its consequence, thus revealing whether the primary violation is resolved and whether secondary constraints are preserved, violated, or become uncheckable. The outcomes provide supervision for learning candidate-edit consequences and serve as the basis for symbolic verification of proposed repairs. The complete constraint-specific evaluation rules are provided in \cref{app:validator-details}.
 
-Validation operates on bounded local evidence and a fixed class hierarchy rather than the complete Wikidata graph. It relies on explicit local completeness assumptions: an available outgoing neighbourhood is treated as complete for its subject, whereas an unavailable neighbourhood cannot establish the absence of statements. Each constraint evaluation returns satisfied (\(\mathsf S\)), violated (\(\mathsf V\)), or unknown (\(\mathsf U\)). The first two are definite only relative to the bounded evidence and its assumptions; unknown indicates that the available evidence, rule applicability, or uncertainty in applying the edit does not justify a definite outcome.
+In the running example, \(\Delta_{\mathrm D}\) satisfies both definitions, whereas \(\Delta_{\mathrm O}\) satisfies the primary and violates the secondary. Deleting the base with \(\Delta_{\mathrm B}\) removes the primary conflict at the original subject but leaves no remaining \texttt{dateOfDeath} statement on which to evaluate the secondary definition; the latter therefore becomes unknown under our validation rules (See \Cref{fig:subgraph-model}).%Example5
 
-Comparing these outcomes before and after an edit reveals whether the primary violation is resolved and whether secondary constraints are preserved, violated, or become uncheckable. The outcomes provide supervision for learning candidate-edit consequences and serve as the basis for symbolic verification of proposed repairs. The complete constraint-specific evaluation rules are provided in \cref{app:validator-details}.
 
 \section{Neural Constraint Factors}
 \label{sec:neural-constraint-factors}
 
-A standard GNN encoder can propagate information through the local statements and constraint definitions represented in the input. We introduce \emph{neural constraint factors} to specify which nodes play distinct semantic roles for a particular constraint and how their representations interact. These learned computational units represent individual constraint definitions, read the nodes in their local scopes, and return constraint-conditioned messages to those nodes.
+A standard GNN encoder can propagate information through the local statements and constraint definitions represented in the input. We introduce \emph{neural constraint factors} to specify which nodes play distinct semantic roles for a particular constraint and how their representations interact. These learned units represent individual constraint definitions, read the nodes in their local scopes, and return constraint-conditioned messages to those nodes. The resulting \emph{Factor GNN} alternates between a graph-encoder update over the input graph (\cref{subsec:factor-graph-update}) and a factor update over the represented constraint definitions (\cref{subsec:factor-update}).
 
-The resulting \emph{Factor GNN} alternates between a graph-encoder update over the input graph (\cref{subsec:factor-graph-update}) and a factor update over the represented constraint definitions (\cref{subsec:factor-update}). Symbolic validators supply supervision and evaluation outside the neural forward pass.
-
-For comparison, the \emph{Passive GNN} uses the same graph-encoder and edit-decoder design, with the local statements and primary constraint definition represented as graph input. Ordinary graph message passing processes this constraint context. The explicit factor read--write updates are specific to the Factor GNN.
+For comparison, the \emph{Passive GNN} uses the same graph-encoder and edit-decoder design, with the local statements and primary constraint definition represented as graph input, but ordinary graph message passing processes this constraint context. The explicit factor read--write updates are specific to the Factor GNN.
 
 \subsection{Graph input and factor scopes}
 \label{subsec:factor-graph}
 
-The model input \(\mathcal{G}_i\) represents the local statements and selected constraint definitions of repair instance \(i\). It comprises a node set \(\mathcal{Z}_i\), a directed multiset of encoder edges \(\mathcal{E}_i^{\mathrm{enc}}\) used for graph-encoder message passing, and role-specific factor scopes.
+The model input \(\mathcal{G}_i\) represents the local statements and constraint definitions of repair instance \(i\). It comprises a node set \(\mathcal{Z}_i\), a directed multiset of encoder edges \(\mathcal{E}_i^{\mathrm{enc}}\) used for graph-encoder message passing, and role-specific factor scopes. We describe these components below.
 
 Subjects and objects are represented by term nodes, shared wherever the same term occurs within the instance. Each statement \(\tau=(s,p,o)\) additionally produces a fresh \emph{predicate-occurrence node} \(p_\tau\), representing property \(p\) in that particular statement. The corresponding encoder edge \(e_\tau:s\xrightarrow{p_\tau}o\), recorded as \(e_\tau=(s,p_\tau,o)\), connects the subject node to the object node. The hidden state of \(p_\tau\) is used to construct the edge feature. Occurrences of the same property share its initial categorical embedding but maintain separate hidden states, allowing different uses of that property to develop distinct representations.
 
-Let \(\mathcal C_i^{\mathrm{fac}}\subseteq\mathcal C_i\) contain the selected definitions whose constraint types have implemented symbolic validators. Each \(c\in\mathcal C_i^{\mathrm{fac}}\), of constraint type \(t_c\), is represented by a \emph{factor node} \(f_c\). A parameter \(\theta=(q,a)\), with parameter property \(q\) and value \(a\), follows the same construction. A fresh predicate-occurrence node \(q_\theta\) supplies the state for the edge feature of \(e_{c,\theta}:f_c\xrightarrow{q_\theta}a\), recorded as \(e_{c,\theta}=(f_c,q_\theta,a)\).
+Let \(\mathcal C_i^{\mathrm{fac}}\subseteq\mathcal C_i\) contain the selected definitions whose constraint types have implemented symbolic validators. Each \(c\in\mathcal C_i^{\mathrm{fac}}\), of constraint type \(t_c\), is represented by a \emph{factor node} \(f_c\). A constraint parameter \(\theta=(q,a)\), with parameter property \(q\) and value \(a\), follows the same construction as statements. A fresh predicate-occurrence node \(q_\theta\) supplies the state for the edge feature of \(e_{c,\theta}:f_c\xrightarrow{q_\theta}a\), recorded as \(e_{c,\theta}=(f_c,q_\theta,a)\).
 
 The node set \(\mathcal{Z}_i\) contains all term nodes, all predicate-occurrence nodes, and one factor node \(f_c\) for each supported constraint definition. The multiset \(\mathcal{E}_i^{\mathrm{enc}}\) contains all statement edges \(e_\tau\) and parameter edges \(e_{c,\theta}\).
 
-Factor scopes specify which local statement nodes participate in each definition's factor computation. For each role \(r\in\mathsf{Role}=\{\mathrm{pred},\mathrm{subj},\mathrm{obj}\}\), the scope \(\mathcal{R}_{c,r}\subseteq\mathcal{Z}_i\) identifies the predicate-occurrence, subject or object nodes read by factor \(c\) and receiving its messages. A scope can contain several nodes because a definition can cover several local statements. Scope memberships are separate from encoder edges and define the factor read--write interface. Writing \(\mathcal{R}_i\) for the collection of all such scopes, the complete input is
+Factor scopes specify which statement nodes participate in each definition's factor computation. For each role \(r\in\mathsf{Role}=\{\mathrm{pred},\mathrm{subj},\mathrm{obj}\}\), the scope \(\mathcal{R}_{c,r}\subseteq\mathcal{Z}_i\) identifies the predicate-occurrence, subject or object nodes read by factor \(c\) and receiving its messages. A scope can contain several nodes because a definition can cover several local statements. Subject and object scopes contain the corresponding nodes of the selected local statements using the constrained property. Predicate scopes additionally include relevant predicate occurrences from supporting statements. Scope memberships define the factor read--write interface. Writing \(\mathcal{R}_i\) for the collection of all such scopes, the complete input is
 \[
 \mathcal{G}_i=(\mathcal{Z}_i,\mathcal{E}_i^{\mathrm{enc}},\mathcal{R}_i).
 \]
 
-\Cref{fig:subgraph-model} separates the neural graph from the symbolic validator labels and candidate actions.
-\input{figures/subgraph_model}
+\Cref{fig:subgraph-model} represents the running example as a factorised model input and separates the neural graph from symbolic outcomes of the candidate edits. The two definitions attached to \texttt{dateOfDeath} have distinct factor nodes. The \texttt{LivingPerson} term is shared between the type statement and the primary definition's parameter, while each predicate occurrence has its own node. The fixed hierarchy informs symbolic validation; it is not shown as additional encoder edges.
+\input{figures/subgraph_model}%Example6
 
 \subsection{Graph-encoder update}
 \label{subsec:factor-graph-update}
 
-Each node's categorical and base-statement role embeddings are mapped to its initial state by a multilayer perceptron (MLP). The model applies \(L\) encoder--factor blocks, indexed by \(k=0,\dots,L-1\). In each block, GINE, a graph isomorphism network incorporating edge features \cite{xu2019gin,hu2020gine}, updates the node states \(h_z^{(k)}\) using incoming encoder edges whose features are computed from their predicate-occurrence states. The resulting intermediate states \(\widetilde h_z^{(k+1)}\) enter the factor read--write update below. \Cref{app:encoder-details} gives the initialisation and encoder equations.
+Each node \(z\in\mathcal Z_i\) is represented initially by a categorical embedding and an embedding that marks its role in the base statement \(\tau_i\). A multilayer perceptron (MLP) maps these embeddings to the initial hidden state \(h_z^{(0)}\). Predicate occurrences of the same property share a categorical embedding but have separate hidden states, so their representations can evolve differently during message passing.
+
+The model applies \(L\) encoder--factor blocks, indexed by \(k=0,\dots,L-1\). In each block, GINE, a graph isomorphism network incorporating edge features \cite{xu2019gin,hu2020gine}, updates the node states \(h_z^{(k)}\) using incoming encoder edges whose features are computed from their predicate-occurrence states. The resulting intermediate states \(\widetilde h_z^{(k+1)}\) enter the factor read--write update below. \Cref{app:encoder-details} gives the initialisation and encoder equations.
 
 \subsection{Constraint-factor update}
 \label{subsec:factor-update}
@@ -235,33 +232,33 @@ The latent factor state drives factor communication. A final read on the complet
 \subsection{Historical edit prediction}
 \label{subsec:edit-decoding}
 
-After the final block, the model mean-pools the node states \(h_z^{(L)}\) and predicts six categorical slots: the subject, predicate and object of an addition and of a deletion. Selecting the highest-scoring category in each slot gives the encoding of \(\prededit_i\). The historical edit-prediction objective \(\mathcal L_{\mathrm{edit}}^{(i)}\) is the mean cross-entropy against the six historical targets. \Cref{app:decoder-details} specifies the decoder and loss.
+After the final block, the model mean-pools the node states \(h_z^{(L)}\) and predicts six categorical slots: the subject, predicate and object of an addition and of a deletion. Selecting the highest-scoring category in each slot gives the encoding of \(\prededit_i\). The edit-prediction objective \(\mathcal L_{\mathrm{edit}}^{(i)}\) is the mean cross-entropy against the six historical targets. \Cref{app:decoder-details} specifies the decoder and loss.
 
-During historical training, the Passive GNN uses the edit-prediction objective alone. The Factor GNN additionally learns to predict constraint satisfaction before and after the historical edit through two auxiliary losses. These objectives encourage its factor representations to capture constraint outcomes alongside historical repair choices. The post-edit head receives the historical edit only during training and validation. \Cref{app:ordinary-loss} gives the head details and complete training objective.
+During training, the Passive GNN uses the edit-prediction objective alone. The Factor GNN additionally learns to predict constraint satisfaction before and after the historical edit through two auxiliary losses. These objectives encourage its factor representations to capture constraint outcomes alongside historical repair choices. \Cref{app:ordinary-loss} gives the complete training objective.
 
 \section{Experiments and Results}
 \label{sec:experiments}
 \label{sec:results}
 
-RQ1 evaluates the direct edit predictions of the historical models on the ordinary benchmark. RQ2 and RQ3 use a separate grouped split with historical models trained from scratch on that split. These grouped historical models supply the starting representations for two branches. RQ2 jointly adapts encoders and consequence heads to select candidate edits. RQ3 adapts consequence heads with frozen encoders to order candidates for symbolic checking.
+For RQ1, we evaluate the edits predicted by models trained on historical repairs, comparing historical fidelity with symbolic repair outcomes on the ordinary benchmark. RQ2 and RQ3 use a separate grouped split that withholds the co-occurrence of conflicts-with and subject-type definitions on the same focus predicate. We train historical models from scratch on this split. For RQ2, we jointly adapt the encoders and consequence heads to predict candidate outcomes and select an edit. For RQ3, we keep the historical encoders frozen and train consequence heads to order candidates for symbolic checking, which determines acceptance.
 
 \subsection{Historical fidelity and repair outcomes (RQ1)}
 \label{subsec:benchmark}
 
-\subsubsection{	Ordinary benchmark and comparison systems}
+\subsubsection{Ordinary benchmark and comparison systems}
 \label{subsec:models-baselines}
 
-The parent corpus contains 1,910,794 Wikidata historical correction records with fixed training, validation and test assignments, derived from the July 2018 corpus \cite{pellissier2019learning,pellissier2021neural,pellissier2020wikidataCorrections}. We require that instances have a primary constraint violation before editing and satisfaction after the historical edit. The \emph{core} additionally requires that every operation in the recorded edit can be applied to the bounded graph and that the complete edit can be represented in the six-slot output vocabulary fitted on the training data. \Cref{tab:benchmark-populations} gives the counts.
+The parent corpus contains 1,910,794 Wikidata historical correction records with fixed training, validation and test assignments, derived from the July 2018 corpus \cite{pellissier2019learning,pellissier2021neural,pellissier2020wikidataCorrections}. We require that instances have a primary constraint violation before editing and satisfaction after the historical edit. The \emph{core} subset additionally requires that every operation in the recorded edit can be applied to the bounded graph and that the complete edit can be represented in the six-slot output vocabulary fitted on the training data.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Ordinary benchmark populations. Core requires a verified historical primary fix and a fully expressible historical action. Broader verified evaluation retains the unexpressible remainder.}
+\caption{Ordinary benchmark populations. Core requires a verified historical primary fix and a fully applicable and expressible historical edit.}
 \label{tab:benchmark-populations}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Split & Verified fixes & Core & Unexpressible \\
+Split & Verified fixes & Core & Outside core \\
 \midrule
 Training & 925,892 & 854,576 & 71,316 \\
 Validation & 198,712 & 183,149 & 15,563 \\
@@ -270,7 +267,7 @@ Test & 198,757 & 183,214 & 15,543 \\
 \end{tabular}
 \end{table}
 
-The Passive GNN and Factor GNN share the graph-encoder and edit-decoder design, including three encoder blocks, but differ in input context, supervision and capacity. The Passive GNN receives the primary-definition branch, while the Factor GNN receives the selected supported definitions and uses the auxiliary objectives. The ordinary comparison uses one training seed (42). \Cref{app:training-details} records the architecture settings, optimisation, checkpoint selection and numerical precision.
+The Passive GNN and Factor GNN share the graph-encoder and edit-decoder design, including three encoder blocks, but differ in input context and supervision. The Passive GNN receives the primary-definition branch, while the Factor GNN receives the selected supported definitions and uses the auxiliary objectives. \Cref{app:training-details} records the architecture settings.
 
 We evaluate four deterministic non-neural baselines:
 \begin{itemize}
@@ -287,11 +284,14 @@ Both majority models fit only the 854,576 core training rows. \Cref{app:training
 
 \textbf{Historical fidelity} is measured as micro-averaged F1 over predicted and historical addition and deletion operations, after resolving their encodings to concrete statement triples. A requested operation that cannot be resolved to a complete triple counts as a false positive, while a historical addition or deletion that is not reproduced counts as a false negative.
 
-\textbf{Primary Fix Rate (PFR)} is the fraction of instances with a violated pre-edit primary whose primary becomes satisfied after applying the predicted edit. \textbf{Base-Preserving Primary Fix Rate (BPPFR)} additionally requires definite retention of the base statement and uses the same denominator. An unknown post-edit outcome counts as a failure to fix the primary constraint.
+\textbf{Primary Fix Rate (PFR)} is the fraction of instances whose primary constraint becomes satisfied after applying the predicted edit. \textbf{Base-Preserving Primary Fix Rate (BPPFR)} additionally requires retention of the base statement and uses the same denominator. An unknown post-edit outcome counts as a failure to fix the primary constraint.
 
-\textbf{Secondary Regression Rate (SRR)} is the fraction of initially satisfied secondary constraint evaluations that become violated after applying the predicted edit, among those that remain checkable. Each secondary definition is counted separately in each repair instance where it is evaluated.
+\textbf{Base removal} is the fraction of evaluated instances whose base statement is definitely absent afterward.
 
-\textbf{Base removal} is the fraction of evaluated instances whose base statement is definitely absent afterward. These measures distinguish primary fixing from the specific policy preference of retaining the original statement.
+\textbf{Secondary Regression Rate (SRR)} is the fraction of initially satisfied secondary constraints that become violated after applying the predicted edit, among those that remain checkable.
+
+In the running example, \(\Delta_{\mathrm D}\) and \(\Delta_{\mathrm O}\) both count as base-preserving primary fixes, but only the latter introduces a secondary violation; \(\Delta_{\mathrm B}\) counts as a primary fix without base preservation. Historical F1 additionally distinguishes the two replacements because only \(\Delta_{\mathrm D}\) reproduces both operations of the stipulated historical edit.%Example7
+
 
 \Cref{app:metric-details} gives the full formulas. 
 
@@ -299,6 +299,8 @@ Both majority models fit only the 854,576 core training rows. \Cref{app:training
 \label{subsec:deletion-result}
 
 On the ordinary core, Delete Base fixes 97.45\% of primary violations, despite removing the base in every case and obtaining zero BPPFR (\cref{tab:ordinary-core}). A raw primary-fix score consequently makes this base-removing policy appear competitive with learned models, while leaving open whether deletion is appropriate for a particular case.
+
+%W4 Is this because 2.55% historical repairs are delate base?
 
 \begin{table}[htbp]
 \centering
@@ -329,32 +331,33 @@ On the broader verified test, Delete Base reaches 97.52\% PFR and Definition Maj
 \subsubsection{Grouped split and historical models}
 \label{subsec:grouped-setting}
 
-We construct a grouped split to test whether models can predict edit consequences for a constraint co-occurrence pattern withheld from training. The pattern consists of a conflicts-with definition and a subject-type definition that share the focus predicate. We group repair instances by canonical focus subject and exclude a group from training if any of its instances exhibits this pattern. An edit that fixes one constraint can also change the outcome of the other. Withholding this pattern tests whether models can use what they learn about the two constraint types in other contexts to predict both outcomes when the types occur together on the focus predicate.
+We construct a grouped split that withholds co-occurrences of conflicts-with and subject-type definitions sharing the focus predicate. This tests whether models can predict both outcomes using what they learned about each type in other contexts.
 
-The grouped split contains 273,885 training instances and 15,659 development instances with expressible historical edits. The development set includes 7,510 instances of the withheld interaction from 6,402 subjects, all with a primary conflicts-with definition, and 8,149 instances outside the interaction cohort from 7,104 other subjects. We refit the vocabularies on permitted training groups and train new historical models using the shared backbone settings and seeds 42, 43 and 44.
+The split contains 273,885 training and 15,659 development instances with expressible historical edits. The development set comprises 7,510 withheld-interaction instances from 6,402 subjects, all with a primary conflicts-with definition, and 8,149 other instances from 7,104 other subjects. We refit vocabularies on permitted training groups and use the shared backbone settings to train the Passive GNN, full Factor GNN and a no-message Factor GNN independently with seeds 42, 43 and 44. The no-message model retains factor inputs, reads and auxiliary representations but suppresses outgoing writes throughout training and evaluation.
 
-For each seed, we train the Passive GNN, the full Factor GNN and a Factor GNN without outgoing messages. The independently trained no-message model retains factor inputs, reads and auxiliary representations, with outgoing writes suppressed throughout training and evaluation. These three grouped historical models also provide the starting encoders for RQ3.
-
-The grouped comparisons are exploratory development-set analyses. Consequence-head checkpoint selection and some design and readout choices use development evidence. Joint checkpoint selection uses a fixed type-stratified development subset that is included in the reported full-cohort evaluation. The interaction is excluded from the training instances, but the reported development cohort does not constitute an untouched final test set. \Cref{app:training-details} gives the selection protocol for each stage.
+These exploratory analyses use development evidence for consequence-head checkpoint selection and some design and readout choices.
 
 \subsubsection{Shared candidate pools and consequence heads}
 \label{subsec:training-protocol}
 \label{subsec:consequence-prediction}
 
-The historical auxiliary objectives supervise satisfaction before and after a single recorded edit (\Cref{subsec:edit-decoding}). The primary constraint is violated before that edit and satisfied afterward by construction, so its labels provide little information about the relative merits of alternative actions. We extend supervision to several candidate edits for each instance, using symbolic validators to label their consequences for the primary and selected secondary constraint definitions as satisfied, violated or unknown. This produces a richer supervision signal from the same historical records: each instance provides examples of how different actions affect several constraints, without requiring additional manually recorded repairs. The aim is to learn more from each available instance, although these additional targets are correlated and do not constitute independent repair examples.
+Historical auxiliary objectives supervise outcomes before and after a single recorded edit (\cref{subsec:edit-decoding}). Primary labels change from violated to satisfied by construction, providing little information for ranking alternatives. We therefore label several candidate edits per instance with symbolic outcomes for the primary and selected secondary definitions. These correlated targets produce a richer supervision signal without additional manually recorded repairs.
 
-For each instance and seed, we construct a pool of at most eight edits. We start with no edit, base deletion and three proposals from each of the grouped historical Factor and Passive GNNs. We remove duplicates and fill vacant slots from the remaining proposals, balancing their sources. Pool construction uses neither held-out historical targets nor post-edit validator outcomes. All methods share the same pool and outcome labels within a seed. RQ3 reuses these pools.
+For each instance and seed, we construct a shared pool of at most eight edits: no edit, base deletion and three proposals each from the historical Factor and Passive GNNs. After deduplication, vacant slots are filled from remaining proposals while balancing sources. Construction uses neither held-out historical targets nor post-edit validator outcomes. All methods share the pools and outcome labels within a seed; RQ3 reuses them.
 
-For instance \(i\), let \(\Gamma_i=\{\Delta_{ij}\}_{j=1}^{|\Gamma_i|}\) be the candidate pool and \(y_{ijc}\in\{\mathsf V,\mathsf S,\mathsf U\}\) the symbolic outcome for supported definition \(c\) after applying candidate \(j\) to \(\Gpre\). The selected definition identities stay fixed across candidates. A \emph{consequence head} predicts these three outcomes for each instance--candidate--definition combination, producing raw logits \(z_{ijc}\) ordered as \(\mathsf V,\mathsf S,\mathsf U\).
+Let \(\Gamma_i=\{\Delta_{ij}\}_{j=1}^{|\Gamma_i|}\) be instance \(i\)'s candidate pool and \(y_{ijc}\in\{\mathsf V,\mathsf S,\mathsf U\}\) the symbolic outcome for supported definition \(c\) after applying candidate \(j\) to \(\Gpre\). Definition identities remain fixed across candidates. A \emph{consequence head} predicts logits \(z_{ijc}\) ordered as \(\mathsf V,\mathsf S,\mathsf U\).
 
-The Factor GNN uses the definition's final factor state and a type-specific prediction head. The Passive GNN uses its pooled graph representation and summaries of its own node states in the same role-specific scopes, with a shared head receiving the constraint type as an additional input. Both receive the same definition and candidate-edit features, derived from the historical Factor GNN and kept frozen during subsequent adaptation. These comparisons therefore concern complete systems with different representations and historical supervision; matching the consequence targets does not isolate factor communication. \Cref{app:consequence-heads} gives the feature and head constructions.
+In the running example, both replacements have the primary target \(\mathsf S\), but their secondary targets differ: \(\mathsf S\) for \(\Delta_{\mathrm D}\) and \(\mathsf V\) for \(\Delta_{\mathrm O}\). These additional targets distinguish candidate consequences even when primary satisfaction alone cannot.
 
-We fit consequence heads on representations from the grouped historical models using 10,000 permitted training instances, with 1,000 per primary constraint type and approximately one million head parameters per configuration. For nonempty candidate and supported-definition sets, the per-instance objective is
+
+The Factor GNN predicts from each definition's final factor state; the Passive GNN uses its pooled graph representation and summaries of its own node states. Both receive frozen definition and candidate-edit features derived from the historical Factor GNN. Because the systems differ in representations and historical supervision, this comparison does not isolate factor communication (\cref{app:consequence-heads}).
+
+We fit consequence heads to frozen historical representations using 10,000 permitted training instances, with 1,000 per primary constraint type and approximately one million head parameters per configuration. For nonempty candidate and supported-definition sets, the per-instance objective is
 \begin{equation}
 \mathcal L_{\mathrm{con}}^{(i)}=-\frac{1}{|\Gamma_i|\,|\mathcal C_i^{\mathrm{fac}}|}\sum_{j=1}^{|\Gamma_i|}\sum_{c\in\mathcal C_i^{\mathrm{fac}}}w_{t_c,y_{ijc}}\log\operatorname{softmax}(z_{ijc})_{y_{ijc}}.
 \label{eq:consequence-loss}
 \end{equation}
-The weights \(w_{t,y}\) depend only on training counts for constraint type \(t\) and outcome \(y\). Unknown is a supervised third class. Averaging candidate--definition pairs within an instance gives equal instance weight before type/outcome reweighting. Evaluation and ranking use weight-corrected outcome scores \(\widehat p_{ijc}(y)\); these scores are not assumed to be calibrated probabilities. \Cref{app:consequence-loss} specifies the weights and correction.
+The type/outcome weights \(w_{t,y}\) use training counts only (\cref{app:consequence-loss}).
 
 \subsubsection{Joint adaptation and direct selection}
 \label{subsec:consequence-training}
@@ -362,20 +365,18 @@ The weights \(w_{t,y}\) depend only on training counts for constraint type \(t\)
 
 Joint consequence learning updates the graph encoder and consequence heads together. The consequence loss teaches the model to predict the constraint outcomes of alternative edits, while the historical edit-prediction loss encourages it to retain its ability to reproduce curator actions. \Cref{app:training-details} gives the adaptation schedule.
 
-\textbf{Satisfaction Ranking Accuracy (SRA)} measures how often a candidate that satisfies a definition receives a higher predicted satisfaction score than one that violates it. Ties receive half credit. We average the satisfied-versus-violated comparisons over constraint definitions within each instance and then over instances with such comparisons.
+\textbf{Satisfaction Ranking Accuracy (SRA)} measures how often a satisfying candidate receives a higher predicted satisfaction score than a violating candidate for the same definition, with half credit for ties. We average over definitions with both satisfied and violated candidates within each instance, then over instances with such comparisons.
 
-For each candidate, we define an \emph{actual penalty} using the symbolic validator outcomes. The penalty adds one if the primary outcome is violated or unknown, and one if the candidate fails to definitely retain the base statement. It also adds half the fraction of initially satisfied secondary definitions that become violated or unknown. This secondary term is zero when no secondary definition was initially satisfied. To choose a candidate, the joint policy computes a \emph{predicted penalty} by replacing each indicator of non-satisfaction with the corresponding weight-corrected non-satisfaction score. Both penalties use the same base-retention term. The policy selects the candidate with the lowest predicted penalty.
+Candidate selection balances three goals: fixing the primary violation, retaining the base statement, and preserving initially satisfied secondary constraints. We use learned predictions to select a candidate and symbolic validator outcomes to evaluate that choice.
 
-\textbf{Regret} is the actual penalty of the selected candidate minus the lowest actual penalty in its pool. Actual penalties use symbolic satisfaction indicators in place of the predicted scores. \textbf{Normalised regret} divides regret by the range of actual penalties in the pool and is zero when that range is zero. We evaluate historical F1, BPPFR and SRR for the candidate selected by this policy.
+\textbf{Normalised regret} measures how much worse the selected candidate is than the best candidate in the same pool under these criteria. A value of 0 indicates a best candidate, while 1 indicates a worst candidate. \Cref{app:metric-details} gives the scoring and normalisation formulas. Historical F1, BPPFR and SRR evaluate the same selected candidates.
 
-\textbf{Checkability loss (CL)} is the fraction of initially checkable constraint-definition evaluations that become unknown after applying the selected edit. Its denominator includes all definitions that were checkable before editing, including the primary definition. SRR uses pairs that remain checkable, so CL separately captures the outcomes that leave that support. Under the semantics in \cref{app:validator-details}, this includes secondary definitions that lose all applicable subjects. \Cref{app:metric-details} gives the ranking, penalty and repair-metric formulas.
-
-For the grouped comparisons in RQ2 and RQ3, we calculate paired 95\% intervals from 2,000 bootstrap resamples of focus-subject groups within each seed. Each resample keeps all instances of a sampled subject together and uses the same sampled instances for both methods. The intervals describe uncertainty within the development cohort, conditional on the fitted models and candidate pools. Across-seed means are descriptive because all seeds use the same cohort.
+\textbf{Checkability loss (CL)} is the fraction of initially checkable definition--instance evaluations that become unknown, including primary definitions. It complements SRR, which uses only evaluations that remain checkable. Losing all applicable subjects also makes a secondary definition unknown (\cref{app:validator-details}). \Cref{app:metric-details} gives the metric and penalty formulas.
 
 \subsubsection{Better ranking with greater checkability loss}
 \label{subsec:consequence-result}
 
-On the withheld interaction, the joint Factor GNN has better candidate-selection and ranking measures than the Passive GNN receiving the same consequence targets in all three seeds. Mean BPPFR rises from 17.63\% to 45.53\%, SRA rises from 59.77\% to 72.01\%, and normalised regret falls from 0.4220 to 0.2779. Historical F1 also rises. These differences compare complete systems with their respective representations and historical training objectives. \Cref{tab:grouped-means} reports the seed means, and \cref{tab:grouped-seeds} gives the individual outcomes.
+On the withheld interaction, the joint Factor GNN improves historical F1, BPPFR and SRA and reduces normalised regret relative to the Passive GNN in all three seeds (\cref{tab:grouped-means,tab:grouped-seeds}). Mean BPPFR increases from 17.63\% to 45.53\%.
 
 \begin{table}[htbp]
 \centering
@@ -397,23 +398,23 @@ Known secondary regression (\%) \(\downarrow\) & \textbf{0.145} & 0.362 \\
 \end{tabular}
 \end{table}
 
-Stronger ranking and repair measures coexist with greater checkability loss. CL is 2.757\% for the Factor GNN and 0.949\% for the Passive GNN, and known secondary regression is 0.362\% and 0.145\%, respectively. Every seed has greater factor-model checkability loss, and the individual paired intervals exclude zero.
+However, the Factor GNN has higher CL and known secondary regression. CL increases from 0.949\% to 2.757\%, with a positive paired difference in every seed and all intervals excluding zero.
 
-\paragraph*{Comparison with the independently trained no-message model.}
+\paragraph*{Contribution of outgoing factor messages.}
 \label{subsec:mechanism-result}
-\Cref{tab:message-control} compares the full Factor GNN and the independently trained no-message model after joint adaptation. The full model trails the control by 21.15 and 8.07 percentage points in seeds 42 and 43 and leads by 11.48 in seed 44. The direction therefore varies by seed. Both models select from the same pools, which include proposals from the historical full Factor GNN, so the comparison concerns selection within those pools.
+To assess whether feeding constraint information back into graph nodes improves repair selection, we compare the full Factor GNN with an independently trained model that retains factor representations and read operations but suppresses outgoing factor messages throughout training and evaluation. After joint adaptation, the full model does not consistently achieve a higher base-preserving primary fix rate (\cref{tab:message-control}). The control's competitive performance shows that explicit factor representations can support repair selection without outgoing messages, while the comparison does not establish an additional benefit from the full read--write mechanism.
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{BPPFR for the candidates selected by the grouped joint models. Bold marks the higher BPPFR within each seed.}
+\caption{BPPFR for the candidates selected by the grouped joint models. Differences are computed as full factor minus no messages and reported in percentage points (pp), together with paired 95\% confidence intervals (CI). Bold marks the higher BPPFR within each seed.}
 \label{tab:message-control}
 \begin{tabular}{@{}rrrrl@{}}
 \toprule
 & \multicolumn{2}{c}{BPPFR (\%) \(\uparrow\)} & & \\
 \cmidrule(lr){2-3}
-Seed & Full factor & No messages & Difference & 95\% interval \\
+Seed & Full factor & No messages & Difference (pp) & 95\% CI (pp) \\
 \midrule
 42 & 39.92 & \textbf{61.07} & -21.15 & [-22.35, -19.94] \\
 43 & 39.37 & \textbf{47.44} & -8.07 & [-9.06, -7.04] \\
@@ -430,9 +431,9 @@ In RQ2, the Factor GNN ranked candidate outcomes better than the Passive GNN, bu
 \subsubsection{Training the verification heads}
 \label{subsec:verification-protocol}
 
-For the verification study, we return to the historical models trained on the grouped split and keep their encoders frozen. We start from the consequence heads fitted to these encoders before joint adaptation and further train the heads to order candidates for symbolic checking. We use the grouped development cohort and the same candidate pools introduced in RQ2.
+For the verification study, we return to the historical models trained on the grouped split and keep their encoders frozen. We start from the consequence heads fitted to these encoders before joint adaptation and further train the heads to order candidates for symbolic checking. We evaluate on the grouped development cohort using the same candidate pools introduced in RQ2.
 
-The verification-scoring branch uses two additional objectives. The first asks whether the candidate pool contains an acceptable repair. The second asks whether a candidate that fixes the primary and retains the base also preserves the checkability of the other initially known definitions. During the two further training epochs, the consequence loss uses all 10,000 training instances and the additional objectives apply to the 1,000 instances with a primary conflicts-with definition. \Cref{app:auxiliary-loss,app:training-details} gives the full training protocol.
+The verification-scoring branch uses two additional objectives. The first asks whether the candidate pool contains an acceptable repair. The second asks whether a candidate that fixes the primary and retains the base also preserves the checkability of the other initially known definitions. During the two further training epochs, the consequence loss uses all 10,000 training instances and the additional objectives apply to the 1,000 instances with a primary conflicts-with definition. \Cref{app:auxiliary-loss,app:training-details} give the full training protocol.
 
 \subsubsection{Candidate ranking, acceptance and abstention}
 \label{subsec:verification-acceptance}
@@ -444,15 +445,20 @@ a_{ij}=\mathbf1\!\left[y_{ijc_i^\star}=\mathsf S\ \land\ b_{ij}=1\ \land\ \bigwe
 \end{equation}
 Under this policy, a secondary definition may change from satisfied to violated and still meet the acceptance criterion because its outcome remains checkable.
 
-To rank candidates, we combine the corrected primary-satisfaction score with predicted retention of checkability for the other initially known definitions. Let \(r_{ij}\) combine the latter scores, and let \(s_{ij}\) be the resulting candidate score
+Accordingly, both \(\Delta_{\mathrm D}\) and \(\Delta_{\mathrm O}\) meet this criterion in the running example, since the secondary outcome remains checkable in either case. The no-edit candidate fails primary satisfaction, and \(\Delta_{\mathrm B}\) is excluded by the base-retention precheck.
+
+To rank candidates, we combine predicted primary satisfaction with predicted retention of checkability for the other initially checkable definitions. Let $\widehat{p}_{ijc}(y)$ denote the predicted score for outcome $y$ of definition $c$ after applying candidate $j$ in instance $i$, corrected for the class weights used during training (Appendix~\ref{app:consequence-loss}). Let $r_{ij}$ combine the checkability scores, and let $s_{ij}$ be the resulting candidate score:
 \begin{equation}
 r_{ij}=\prod_{c\in\mathcal K_i\setminus\{c_i^\star\}}\left(1-\widehat p_{ijc}(\mathsf U)\right),\qquad s_{ij}=b_{ij}\,\widehat p_{ijc_i^\star}(\mathsf S)\,r_{ij}.
 \label{eq:product-score}
 \end{equation}
-Each term in \(r_{ij}\) estimates whether one definition will remain checkable. If there are no other initially checkable definitions, \(r_{ij}=1\). The product serves as a ranking score because the individual constraint outcomes can be dependent.
+Each term in \(r_{ij}\) estimates whether one definition will remain checkable. If there are no other initially checkable definitions, \(r_{ij}=1\). We use this product as a ranking score.
 
 \label{subsec:ranked-verification}
 Before ranking, every policy receives the same exact base-retention precheck and discards candidates with \(b_{ij}=0\). The pre-edit outcomes defining \(\mathcal K_i\) are also available to every policy. We then check the remaining candidates in order and stop at the first one satisfying \cref{eq:acceptance}, at budget exhaustion, or when no candidates remain. If none passes, the procedure abstains and selects no edit. The symbolic outcomes of applying a candidate determine acceptance at the checking stage.
+
+For example, after excluding \(\Delta_{\mathrm B}\), an order beginning with \(\Delta_0\) yields no accepted edit at a budget of one check, whereas an order beginning with \(\Delta_{\mathrm D}\) does. Acceptance in either case uses the symbolic outcomes, not the predicted scores.
+
 
 \subsubsection{Checking budgets and comparators}
 \label{subsec:verification-metrics}
@@ -491,7 +497,7 @@ Neural constraint factors give each constraint definition an explicit representa
 Executable validators provide more than a final correctness filter. Applying them to candidate edits yields primary and secondary consequence labels without requiring additional human repairs, while three-valued outcomes expose cases that the available evidence cannot decide. Learned scores can then prioritise candidates for symbolic checking. With two validation checks, the full-factor ordering increases mean accepted-repair yield over passive ordering by 3.87 percentage points (\cref{tab:verification-all}). Crucially, verification determines acceptance; a mistaken ranking can delay discovery but cannot override the specified checks. Acceptance is nevertheless policy-relative: the present criterion retains the base and initial checkability but allows known secondary regressions (\cref{eq:acceptance}). The low full-pool acceptance ceiling (22.24--22.73\%) also shows that better ordering cannot compensate for missing acceptable proposals.
 
 \paragraph*{Scope of the evidence.}
-The validators operate on bounded local graphs and completeness assumptions, not the entire KG; their decisions certify the implemented criteria under that evidence, not factual truth or global consistency. Generalisation is likewise bounded by the ordinary benchmark and one withheld interaction studied over three grouped seeds. The grouped cohort also informed checkpoint selection and some design and readout choices, so those results remain development-set evidence. The limited edit vocabulary (at most one addition and one deletion) further constrains repair coverage. Independent cohorts, additional interactions, richer candidates, and controlled tests of factor communication are needed to establish how broadly the observed advantages hold. These limitations also identify the framework's practical strength: representations, predicted consequences, and symbolic acceptance can be evaluated and improved separately.
+The validators operate on bounded local graphs and completeness assumptions, not the entire KG; their decisions certify the implemented criteria under that evidence, not factual truth or global consistency. Generalisation is likewise bounded by the ordinary benchmark and one withheld interaction studied over three grouped seeds. The grouped cohort also informed checkpoint selection and some design and readout choices, so those results remain development-set evidence. The limited edit language (at most one addition and one deletion) further constrains repair coverage. Independent cohorts, additional interactions, richer candidates, and controlled tests of factor communication are needed to establish how broadly the observed advantages hold. These limitations also identify the framework's practical strength: representations, predicted consequences, and symbolic acceptance can be evaluated and improved separately.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -499,7 +505,7 @@ The validators operate on bounded local graphs and completeness assumptions, not
 We presented neural constraint factors for predicting KG repair consequences, executable validators for candidate-level supervision and acceptance, and an evaluation that distinguishes historical fidelity from constraint satisfaction and information retention. The experiments show that definition-specific consequence modelling can improve ranking and base-preserving fixes, and that learned ordering can find more symbolically acceptable edits within small candidate-check budgets. The remaining trade-offs---particularly checkability loss, candidate coverage, and bounded evidence---show why no single repair metric is sufficient. Together, these contributions establish an inspectable basis for combining learned repair preferences with explicit symbolic criteria.
 
 \paragraph*{Statement on the Use of Generative Artificial Intelligence.}
-Generative AI tools were used to assist with language refinement, manuscript organization, and drafting (ChatGPT, OpenAI), code development and validation of numeric values in the manuscript (Codex, OpenAI). All AI-assisted content was critically reviewed and edited by the authors, who retain full responsibility for the scientific claims, methodology, results, and conclusions presented in this work.
+Generative AI tools were used to assist with language refinement, manuscript organisation, and drafting (ChatGPT, OpenAI), and with code development and validation of numerical values in the manuscript (Codex, OpenAI). All AI-assisted content was critically reviewed and edited by the authors, who retain full responsibility for the scientific claims, methodology, results, and conclusions presented in this work.
 
 \label{main-text-end}
 \clearpage

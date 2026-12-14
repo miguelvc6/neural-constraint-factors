@@ -1,78 +1,81 @@
-\begin{figure}[htbp]
+\begin{figure}[htb]
 \centering
 \resizebox{0.98\textwidth}{!}{
 \begin{tikzpicture}[
   font=\small,
-  term/.style={draw,ellipse,align=center,minimum width=2.15cm,minimum height=.95cm,inner sep=2pt,fill=black!1},
-  focusitem/.style={term,line width=.85pt,minimum width=2.55cm,minimum height=1.15cm},
-  pred/.style={draw,rounded corners=2pt,align=center,text width=2.05cm,minimum height=.70cm,inner sep=3pt,fill=black!5},
-  parpred/.style={pred,text width=1.65cm,minimum height=.64cm,fill=black!2},
-  factor/.style={draw,rounded corners=2pt,align=center,text width=4.10cm,minimum height=1.0cm,inner sep=4pt},
+  term/.style={draw=black!70,ellipse,align=center,minimum width=2.25cm,minimum height=.85cm,inner sep=3pt,fill=black!1},
+  focusitem/.style={term,line width=.85pt,minimum width=1.70cm,minimum height=.95cm},
+  pred/.style={draw=black!65,rounded corners=2pt,align=center,text width=2.05cm,minimum height=.60cm,inner sep=3pt,fill=black!6},
+  parpred/.style={pred,font=\footnotesize,text width=1.85cm,minimum height=.54cm,fill=black!3},
+  factor/.style={draw,rounded corners=2pt,align=center,text width=4.30cm,minimum height=1.00cm,inner sep=4pt},
   primfactor/.style={factor,draw=blue!65!black,fill=blue!5,line width=.85pt},
   secfactor/.style={factor,draw=orange!80!black,fill=orange!6,line width=.85pt},
-  outside/.style={draw,rounded corners=2pt,align=left,text width=7.35cm,minimum height=1.85cm,inner sep=5pt,fill=black!2},
-  stredge/.style={-{Latex[length=2.0mm]},line width=.70pt},
+  outside/.style={draw=black!40,rounded corners=3pt,align=left,text width=14.60cm,inner sep=6pt,fill=black!2},
+  stredge/.style={-{Latex[length=2.0mm]},line width=.75pt,draw=black!85},
   relattach/.style={densely dotted,draw=black!60,line width=.55pt},
-  scopePrim/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},dashed,draw=blue!65!black,line width=.56pt},
-  scopeSec/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},densely dashed,draw=orange!80!black,line width=.56pt},
-  role/.style={font=\scriptsize,fill=white,inner sep=1.1pt,align=center},
-  stmtrole/.style={font=\scriptsize\itshape,fill=white,inner sep=1.2pt},
-  paneltitle/.style={font=\small\bfseries,fill=white,inner sep=1.5pt},
-  note/.style={font=\scriptsize,align=center,text=black!70}
+  scopePrim/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},dashed,draw=blue!65!black,line width=.60pt},
+  scopeSec/.style={{Latex[length=1.55mm]}-{Latex[length=1.55mm]},densely dashed,draw=orange!80!black,line width=.60pt},
+  role/.style={font=\scriptsize,fill=white,inner sep=1.1pt},
+  stmtrole/.style={font=\scriptsize\itshape,fill=white,inner sep=1.2pt,align=center},
+  paneltitle/.style={font=\small\bfseries,fill=white,inner sep=1.5pt}
 ]
-\draw[rounded corners=3pt,draw=black!40,line width=.55pt] (-8.65,-5.05) rectangle (8.10,5.20);
-\node[paneltitle,anchor=north east] at (7.86,5.04) {Factorised model input $\mathcal{G}_i$};
+\draw[rounded corners=3pt,draw=black!40,line width=.55pt] (-7.60,-3.75) rectangle (7.60,4.15);
+\node[paneltitle,anchor=north west] at (-7.35,3.98) {Factorised model input $\mathcal{G}_i$};
 
-\node[focusitem] (x) at (0,0) {1949--50\\Cypriot Cup\\\scriptsize Q28021};
-\node[term] (cup) at (-5.95,0) {Cypriot Cup\\\scriptsize Q245970};
-\path (x) -- coordinate[midway] (m3450) (cup);
-\draw[stredge] (x) -- (cup);
-\node[pred] (p3450) at ($(m3450)+(0,.82)$) {P3450\\\scriptsize sports season\\or competition};
-\draw[relattach] (p3450) -- (m3450);
-\node[stmtrole] at (-3.00,-.38) {base statement $\tau_i$};
+% Assertion terms and state-bearing predicate-occurrence nodes.
+\node[focusitem] (alex) at (0,0) {Alex};
+\node[term] (date) at (-6.00,0) {2001-04-03};
+\node[term] (living) at (6.00,0) {\texttt{LivingPerson}};
+\path (alex) -- coordinate[midway] (mdeath) (date);
+\draw[stredge] (alex) -- (date);
+\node[pred] (pdeath) at (-3.00,.72) {\texttt{dateOfDeath}};
+\draw[relattach] (pdeath) -- (mdeath);
+\node[stmtrole] at (-3.00,-.40) {base statement $\tau_i$};
+\path (alex) -- coordinate[midway] (mtype) (living);
+\draw[stredge] (alex) -- (living);
+\node[pred] (ptype) at (3.00,.72) {\texttt{instanceOf}};
+\draw[relattach] (ptype) -- (mtype);
+\node[stmtrole] at (2.65,-.48) {conflicting statement\\and type evidence};
 
-\node[term] (prev) at (5.75,2.60) {1948--49\\Cypriot Cup\\\scriptsize Q28674};
-\path (x) -- coordinate[midway] (m155) (prev);
-\draw[stredge] (x) -- (prev);
-\node[pred] (p155) at ($(m155)+(.15,.82)$) {P155\\\scriptsize follows};
-\draw[relattach] (p155) -- (m155);
-\node[stmtrole] at (3.55,.92) {conflicting witness};
+% The primary item parameter and the assertion object share one term node.
+\node[primfactor] (fprim) at (0,2.55) {\textbf{$f_{c_i^\star}$: primary}\\[-1pt]\scriptsize conflicts-with on \texttt{dateOfDeath}\\[-1pt]\scriptsize forbids \texttt{instanceOf LivingPerson}};
+\node[term] (instanceproperty) at (-6.00,2.55) {\texttt{instanceOf}\\\scriptsize property P31};
+\path (fprim) -- coordinate[midway] (mproperty) (instanceproperty);
+\draw[stredge] (fprim) -- (instanceproperty);
+\node[parpred] (qproperty) at (-3.60,3.20) {conflicting property};
+\draw[relattach] (qproperty) -- (mproperty);
+\path (fprim.east) -- coordinate[pos=.55] (mitem) (living.north);
+\draw[stredge] (fprim.east) -- (living.north);
+\node[parpred] (qitem) at (5.20,2.60) {conflicting value};
+\draw[relattach] (qitem) -- (mitem);
 
-\node[term] (football) at (5.75,-2.60) {association\\football\\\scriptsize Q2736};
-\path (x) -- coordinate[midway] (m641) (football);
-\draw[stredge] (x) -- (football);
-\node[pred] (p641) at ($(m641)+(.15,-.82)$) {P641\\\scriptsize sport};
-\draw[relattach] (p641) -- (m641);
-\node[stmtrole] at (3.55,-.92) {supporting witness};
-\node[note] at (6.35,0) {$\cdots$\\additional encoder edges omitted};
+\node[secfactor] (fsec) at (0,-2.55) {\textbf{$f_{c_i'}$: secondary}\\[-1pt]\scriptsize subject-type on \texttt{dateOfDeath}\\[-1pt]\scriptsize requires an instance of \texttt{Person}};
+\node[term] (instancerelation) at (-6.00,-2.55) {instance of\\[-1pt]\scriptsize mode for\\[-1pt]\scriptsize checking types};
+\node[term] (person) at (6.00,-2.55) {\texttt{Person}};
+\path (fsec) -- coordinate[midway] (mrelation) (instancerelation);
+\draw[stredge] (fsec) -- (instancerelation);
+\node[parpred] (qrelation) at (-3.60,-3.20) {type relation};
+\draw[relattach] (qrelation) -- (mrelation);
+\path (fsec) -- coordinate[midway] (mclass) (person);
+\draw[stredge] (fsec) -- (person);
+\node[parpred] (qclass) at (3.60,-3.20) {required class};
+\draw[relattach] (qclass) -- (mclass);
 
-\node[primfactor] (fprim) at (-2.95,3.25) {\textbf{$f_{c_i^\star}$}\\[-1pt]\scriptsize primary constraint definition\\[-1pt]\scriptsize type: \emph{conflicts-with}};
-\node[term,minimum width=1.75cm] (vprim) at (-7.55,4.25) {P155\\\scriptsize parameter value};
-\path (fprim) -- coordinate[midway] (mqprim) (vprim);
-\draw[stredge] (fprim) -- (vprim);
-\node[parpred] (qprim) at ($(mqprim)+(0,.72)$) {P2306\\\scriptsize parameter property};
-\draw[relattach] (qprim) -- (mqprim);
-\draw[scopePrim] (fprim) -- node[role,right,pos=.56] {subj} (x);
-\draw[scopePrim] (fprim) -- node[role,right,pos=.52] {pred} (p3450);
-\draw[scopePrim] (fprim) to[bend right=12] node[role,above,pos=.52] {obj} (cup);
-\draw[scopePrim] (fprim) to[bend left=10] node[role,above,pos=.55] {pred} (p155);
+% Complete scopes for this example: subj={Alex}, pred={dateOfDeath occurrence, instanceOf occurrence}, obj={date}.
+\draw[scopePrim] (fprim.south) -- node[role,right,pos=.52] {subj} (alex.north);
+\draw[scopePrim] (fprim.south west) -- node[role,right,pos=.53] {pred} (pdeath.north);
+\draw[scopePrim] (fprim.south east) -- node[role,left,pos=.48] {pred} (ptype.north);
+\draw[scopePrim] (fprim.west) to[bend right=17] node[role,left,pos=.57] {obj} (date.north east);
+\draw[scopeSec] (fsec.north) -- node[role,right,pos=.50] {subj} (alex.south);
+\draw[scopeSec] (fsec.north west) to[out=110,in=-45] node[role,right,pos=.47] {pred} (pdeath.south east);
+\draw[scopeSec] (fsec.north east) .. controls (3.45,-1.45) and (4.25,-.40) .. node[role,right,pos=.42] {pred} (ptype.south east);
+\draw[scopeSec] (fsec.west) to[bend left=17] node[role,left,pos=.57] {obj} (date.south east);
 
-\node[secfactor] (fsec) at (-2.95,-3.25) {\textbf{$f_{c_i'}$}\\[-1pt]\scriptsize secondary constraint definition\\[-1pt]\scriptsize type: \emph{item-requires-statement}};
-\node[term,minimum width=1.75cm] (vsec) at (-7.55,-4.25) {P641\\\scriptsize parameter value};
-\path (fsec) -- coordinate[midway] (mqsec) (vsec);
-\draw[stredge] (fsec) -- (vsec);
-\node[parpred] (qsec) at ($(mqsec)+(0,-.72)$) {P2306\\\scriptsize parameter property};
-\draw[relattach] (qsec) -- (mqsec);
-\draw[scopeSec] (fsec) -- node[role,right,pos=.56] {subj} (x);
-\draw[scopeSec] (fsec) -- node[role,right,pos=.52] {pred} (p3450);
-\draw[scopeSec] (fsec) to[bend left=12] node[role,below,pos=.52] {obj} (cup);
-\draw[scopeSec] (fsec) to[bend right=10] node[role,below,pos=.55] {pred} (p641);
+\node[outside,align=center,anchor=north] (hierarchy) at (0,-3.98) {\textbf{Fixed hierarchy used by symbolic validators (outside $\mathcal{G}_i$)}\\[2pt]\scriptsize $\texttt{LivingPerson}\sqsubseteq\texttt{Person}$; $\texttt{DeceasedPerson}\sqsubseteq\texttt{Person}$; no path from \texttt{Organisation} to \texttt{Person}.};
 
-\node[outside] (labels) at (-4.15,-6.45) {\textbf{Symbolic validator outcomes (outside $\mathcal{G}_i$)}\\[-1pt]\scriptsize $c_i^\star$: violated\qquad$c_i'$: satisfied\\[-1pt]\scriptsize These labels supervise and evaluate the factors; they are not neural inputs.};
-\node[outside] (edits) at (4.15,-6.45) {\textbf{Example candidate edits (outside $\mathcal{G}_i$)}\\[-1pt]\scriptsize base-preserving: delete the conflicting witness\\[-2pt]\scriptsize $\Delta_{\mathrm{cw}}=(\bot,(\mathrm{Q28021},\mathrm{P155},\mathrm{Q28674}))$\\[-1pt]\scriptsize base-deleting: delete the base statement\\[-2pt]\scriptsize $\Delta_{\mathrm{base}}=(\bot,(\mathrm{Q28021},\mathrm{P3450},\mathrm{Q245970}))$};
+\node[outside,anchor=north] (outcomes) at ([yshift=-.23cm]hierarchy.south) {\textbf{Candidate edits and symbolic outcomes (outside $\mathcal{G}_i$)}\\[3pt]{\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{4pt}\begin{tabular*}{14.60cm}{@{\extracolsep{\fill}}llccc@{}}\toprule Candidate & Edit & \shortstack{Primary\\$c_i^\star$} & \shortstack{Secondary\\$c_i'$} & \shortstack{Base\\retained} \\\midrule $\Delta_0$ & no edit (pre-edit state) & $\mathsf V$ & $\mathsf S$ & yes \\ $\Delta_{\mathrm D}$ & replace \texttt{LivingPerson} by \texttt{DeceasedPerson} & $\mathsf S$ & $\mathsf S$ & yes \\ $\Delta_{\mathrm O}$ & replace \texttt{LivingPerson} by \texttt{Organisation} & $\mathsf S$ & $\mathsf V$ & yes \\ $\Delta_{\mathrm B}$ & delete the \texttt{dateOfDeath} statement & $\mathsf S$ & $\mathsf U$ & no \\\bottomrule\end{tabular*}}};
 \end{tikzpicture}
 }
-\caption{A schematic repair instance represented by the factorised model input \(\mathcal{G}_i\). Ellipses denote Wikidata term nodes, rounded grey boxes denote state-bearing predicate-occurrence nodes, and coloured boxes denote neural constraint factors. Solid arrows denote encoder edges; dashed links indicate role-specific factor scopes.
-}
+\caption{Factorised input for the running example. Ellipses denote term nodes, grey boxes predicate-occurrence nodes, and coloured boxes neural constraint factors. Solid arrows denote encoder edges; dotted ties identify their predicate occurrences. Dashed links indicate factor scopes labelled by role.}
 \label{fig:subgraph-model}
 \end{figure}

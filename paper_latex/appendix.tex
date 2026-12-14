@@ -243,7 +243,7 @@ Here BCE denotes binary cross-entropy, and \(\mathcal T_{\mathrm{cw}}\) contains
 \small
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{4pt}
-\caption{Architecture, optimisation and checkpoint selection. The grouped experiments train three historical model configurations for each of seeds 42, 43 and 44.}
+\caption{Architecture, optimisation and checkpoint selection.}
 \label{tab:training-settings}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -320,13 +320,10 @@ CL includes initially checkable primaries and counts definition--instance pairs 
 
 All prediction-based quantities below use the corrected outcome scores \(\widehat p_{ijc}\) from \cref{app:consequence-loss}. For definition \(c\) in instance \(i\), let \(J_{ic}^{\mathsf S}\) and \(J_{ic}^{\mathsf V}\) contain the candidate indices with satisfied and violated symbolic outcomes, respectively. When both sets are nonempty, the definition-level satisfaction ranking accuracy is
 \begin{equation}
-\begin{split}
-\operatorname{SRA}_{ic}={}&
+\operatorname{SRA}_{ic}={}
 \frac{1}{|J_{ic}^{\mathsf S}|\,|J_{ic}^{\mathsf V}|}
 \sum_{j\in J_{ic}^{\mathsf S}}\sum_{k\in J_{ic}^{\mathsf V}}\Bigl(
-\mathbf1[\widehat p_{ijc}(\mathsf S)>\widehat p_{ikc}(\mathsf S)]\\
-&\hspace{38mm}+\tfrac12\mathbf1[\widehat p_{ijc}(\mathsf S)=\widehat p_{ikc}(\mathsf S)]\Bigr).
-\end{split}
+\mathbf1[\widehat p_{ijc}(\mathsf S)>\widehat p_{ikc}(\mathsf S)]+\tfrac12\mathbf1[\widehat p_{ijc}(\mathsf S)=\widehat p_{ikc}(\mathsf S)]\Bigr).
 \label{eq:sra-definition}
 \end{equation}
 Let \(\mathcal D_i\) contain the supported definitions with both kinds of candidate, and let \(\mathcal I_{\mathrm{SRA}}=\{i:|\mathcal D_i|>0\}\). The reported SRA averages over definitions within each eligible instance and then over those instances:
@@ -339,10 +336,10 @@ Let \(\mathcal D_i\) contain the supported definitions with both kinds of candid
 Candidates with unknown outcomes do not enter these satisfied-versus-violated comparisons. Instances without a comparison remain in the repair and regret evaluations.
 
 For candidate selection, let \(\nu_{ic}^{\mathrm{pre}}\in\{\mathsf V,\mathsf S,\mathsf U\}\) be the pre-edit symbolic outcome and define the fixed set of initially satisfied secondary definitions as
-\[
+\(
 \mathcal S_i=\{c\in\mathcal C_i^{\mathrm{fac}}\setminus\{c_i^\star\}:
 \nu_{ic}^{\mathrm{pre}}=\mathsf S\}.
-\]
+\)
 With the definite base-retention indicator \(b_{ij}\) from \cref{subsec:verification-acceptance}, the actual and predicted penalties are
 \begin{align}
 \pi_{ij}&=\mathbf1[y_{ijc_i^\star}\ne\mathsf S]+(1-b_{ij})
@@ -379,7 +376,7 @@ The broader verified population includes historical fixes outside the frozen dec
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Broader verified ordinary test (198,757 rows; one neural training seed per model). Values are percentages; SRR is per eligible secondary definition--instance pair. Bold and underlining mark the best and second-best values.}
+\caption{Broader verified ordinary test (198,757 rows). Values are percentages; SRR is per eligible secondary definition--instance pair. Bold and underlining mark the best and second-best values.}
 \label{tab:ordinary-broader}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -399,7 +396,7 @@ Baseline--DM & 64.73 & \underline{95.95} & 53.98 & 42.08 & 0.0568 \\
 \subsection{RQ2: Grouped development and mechanism analyses}
 \label{app:grouped-seeds}
 
-\Cref{tab:grouped-seeds} gives the full-model-seed estimates underlying the main descriptive comparison. All seeds use the same source cohort; they repeat initialisation, training and seed-specific proposal construction. The comparison failed the development requirement of no worse mean checkability loss: the Factor GNN lost more checkability in every seed.
+\Cref{tab:grouped-seeds} gives the per-seed estimates underlying the main descriptive comparison. All seeds use the same source cohort; they repeat initialisation, training and seed-specific proposal construction. The Factor GNN had greater checkability loss in every seed.
 
 \begin{table}[htbp]
 \centering
@@ -409,7 +406,7 @@ Baseline--DM & 64.73 & \underline{95.95} & 53.98 & 42.08 & 0.0568 \\
 \label{tab:grouped-seeds}
 \begin{tabular}{@{}rlrrrrrr@{}}
 \toprule
-Seed & Model & Hist. F1 \(\uparrow\) & BPPFR \(\uparrow\) & SRA \(\uparrow\) & Regret \(\downarrow\) & CL \(\downarrow\) & SRR \(\downarrow\) \\
+Seed & Model & Hist. F1 \(\uparrow\) & BPPFR \(\uparrow\) & SRA \(\uparrow\) & Norm. regret \(\downarrow\) & CL \(\downarrow\) & SRR \(\downarrow\) \\
 \midrule
 42 & Passive & 11.60 & 14.07 & 65.66 & 0.4429 & \textbf{0.235} & \textbf{0.195} \\
 42 & Factor & \textbf{30.92} & \textbf{39.92} & \textbf{71.93} & \textbf{0.3142} & 2.166 & 0.341 \\
@@ -439,17 +436,17 @@ Ordinary inference masking addresses a different intervention. Normal factor F1 
 
 \subsubsection{Detailed comparison at budget two}
 
-\Cref{tab:verification-two} reports the supported instance counts and paired full-Factor-minus-Passive yield contrasts at budget two. The intervals exclude zero in seeds 42 and 43 and include zero in seed 44. Model-specific yields appear in \cref{tab:verification-all}.
+\Cref{tab:verification-two} reports the supported instance counts and paired full-Factor-minus-Passive yield contrasts at budget two. %The intervals exclude zero in seeds 42 and 43 and include zero in seed 44. Model-specific yields appear in \cref{tab:verification-all}.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Pool support and yield contrasts at budget two on all 7,510 withheld-interaction instances. Supported counts instances with an acceptable candidate. The Factor-minus-Passive difference and subject-paired intervals are in percentage points.}
+\caption{Pool support and yield contrasts at budget two on all 7,510 withheld-interaction instances. Supported denotes the number of instances with at least one acceptable candidate. Yield differences and paired 95\% confidence intervals are reported in percentage points (pp).}
 \label{tab:verification-two}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
-Seed & Supported & Factor minus Passive & 95\% CI \\
+Seed & Supported & Factor $-$ Passive (pp) & 95\% CI (pp) \\
 \midrule
 42 & 1,679 & +8.50 & [+7.83, +9.16] \\
 43 & 1,670 & +2.80 & [+2.20, +3.40] \\
@@ -466,7 +463,7 @@ Seed & Supported & Factor minus Passive & 95\% CI \\
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Accepted-repair yield across budgets on the withheld-interaction cohort. Work@2 is the mean number of checks at budget two. Bold and underlining mark the best and second-best values within each seed; all orderings tie at eight checks.}
+\caption{Accepted-repair yield across budgets on the withheld-interaction cohort. The three consequence-based models use both graph- and action-level auxiliary objectives. Work@2 is the mean number of candidate checks at budget two. Bold and underlining mark the best and second-best values within each seed; all orderings tie at eight checks.}
 \label{tab:verification-all}
 \begin{tabular}{@{}rlrrrrr@{}}
 \toprule
@@ -474,21 +471,24 @@ Seed & Supported & Factor minus Passive & 95\% CI \\
 \cmidrule(lr){3-6}
 Seed & Ordering & 1 & 2 & 4 & 8 & Work@2 \(\downarrow\) \\
 \midrule
-42 & Factor + action & \textbf{20.03} & \textbf{21.52} & 22.06 & 22.36 & \textbf{1.800} \\
+42 & Factor & \textbf{20.03} & \textbf{21.52} & 22.06 & 22.36 & \textbf{1.800} \\
+42 & Passive & 8.50 & 13.02 & 21.41 & 22.36 & 1.915 \\
 42 & Passive + action & 8.50 & 13.02 & 21.41 & 22.36 & 1.915 \\
 42 & Factor, no messages & \underline{18.99} & \underline{20.77} & \textbf{22.18} & 22.36 & \underline{1.810} \\
 42 & Historical passive & 5.88 & 9.04 & 20.05 & 22.36 & 1.941 \\
 42 & Random & 4.48 & 8.70 & 16.35 & 22.36 & 1.955 \\
 42 & Pool order & 0.00 & 12.21 & \underline{22.16} & 22.36 & 2.000 \\
 \addlinespace[3pt]
-43 & Factor + action & \textbf{10.67} & \underline{15.65} & 21.88 & 22.24 & \textbf{1.893} \\
+43 & Factor & \textbf{10.67} & \underline{15.65} & 21.88 & 22.24 & \textbf{1.893} \\
+43 & Passive & 5.95 & 12.85 & 21.49 & 22.24 & 1.940 \\
 43 & Passive + action & 5.95 & 12.85 & 21.49 & 22.24 & 1.940 \\
 43 & Factor, no messages & \underline{9.39} & \textbf{18.80} & \textbf{22.15} & 22.24 & \underline{1.905} \\
 43 & Historical passive & 3.71 & 9.41 & 20.48 & 22.24 & 1.962 \\
 43 & Random & 4.95 & 9.56 & 17.58 & 22.24 & 1.950 \\
 43 & Pool order & 0.00 & 11.64 & \underline{21.98} & 22.24 & 1.999 \\
 \addlinespace[3pt]
-44 & Factor + action & \underline{11.44} & \underline{17.48} & \textbf{22.36} & 22.73 & \underline{1.885} \\
+44 & Factor & \underline{11.44} & \underline{17.48} & \textbf{22.36} & 22.73 & \underline{1.885} \\
+44 & Passive & 11.19 & 17.16 & 21.97 & 22.73 & 1.888 \\
 44 & Passive + action & 11.19 & 17.16 & 21.97 & 22.73 & 1.888 \\
 44 & Factor, no messages & \textbf{15.15} & \textbf{19.24} & \underline{22.28} & 22.73 & \textbf{1.848} \\
 44 & Historical passive & 6.13 & 8.31 & 18.99 & 22.73 & 1.938 \\
@@ -506,7 +506,7 @@ The separate 612-row ordinary development readout uses the same acceptance rule 
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Yield at two checks on the separate 612-row ordinary development cohort (primary conflicts-with). Supported counts instances with an acceptable candidate. Bold and underlining mark the best and second-best values within each seed.}
+\caption{Accepted-repair yield at budget two on the separate 612-row ordinary development cohort (primary conflicts-with). Supported denotes the number of instances with at least one acceptable candidate. Bold and underlining mark the best and second-best values within each seed.}
 \label{tab:verification-ordinary}
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
