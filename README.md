@@ -16,7 +16,7 @@ outcomes and accept or reject proposed repairs.
 - [Documentation index](docs/README.md) for the research protocols, implementation
   guides, and archived execution records.
 
-The verified supplementary candidate is *v2.0.0-rc.1*. It is stored on
+The verified supplementary candidate is *v2.0.0-rc.3*. It is stored on
 `gpu-wu-a30` and records the exact source commit. The release guide lists its
 location and checksum manifest.
 

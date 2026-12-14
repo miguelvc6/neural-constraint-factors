@@ -16,8 +16,8 @@ from pathlib import Path, PurePosixPath
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY_URL = "https://github.com/miguelvc6/fidelity-safety-gap-validator-work"
-TITLE = "Learning Repair Consequences with Neural Constraint Factors and Symbolic Verification"
+REPOSITORY_URL = "https://github.com/miguelvc6/neural-constraint-factors"
+TITLE = "Learning Repair Consequences by Combining Neural Constraint Factors and Symbolic Verification"
 ORDINARY = "bounded_identity_v2_minocc100"
 GROUPED = "grouped_conflictwith_type_20260929_minocc100"
 STABILITY = ".runtime/stability-full-worktree"

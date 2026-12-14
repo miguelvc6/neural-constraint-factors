@@ -9,7 +9,7 @@ authors:
   - family-names: "Polleres"
     given-names: "Axel"
     orcid: "https://orcid.org/0000-0001-5670-1146"
-repository-code: "https://github.com/miguelvc6/fidelity-safety-gap-validator-work"
+repository-code: "https://github.com/miguelvc6/neural-constraint-factors"
 version: 0.1.0
 license: MIT
 preferred-citation:

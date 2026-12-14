@@ -7,19 +7,25 @@ exact source and preserved A30 evidence for the reported studies.
 
 ## Verified candidate
 
-The verified *v2.0.0-rc.1* bundle is at
-`/home/mvazquez/fidelity-safety-gap-validator-work/release/zenodo/v2.0.0-rc.1/`
-on `gpu-wu-a30`. Its manifest records source commit
-[`1b5e86d`](https://github.com/miguelvc6/fidelity-safety-gap-validator-work/commit/1b5e86d30085cef7e74b7632a646644731f9b1e2).
-The four archives contain 1,161 files. Verification checked each archive
-member and the standalone 30-page manuscript PDF against SHA-256 digests.
-The bundle is a local release candidate awaiting a deposit DOI.
+The current bundle is `release/zenodo/v2.0.0-rc.3/` in the canonical A30
+repository and uses the manuscript’s supplementary DOI
+`10.5281/zenodo.22013512`. Its manifest identifies the exact source commit,
+paper source tree, and frozen experiment commits. The standalone paper is the
+30-page PDF from that source tree.
+
+Upload the ten top-level files from the same directory.
 
 | File | Contents |
 | --- | --- |
-| `manuscript-with-appendix.pdf` | Compiled manuscript including Appendices A–D |
-| `ARTIFACT_MANIFEST.json` | Source and frozen worktree commits, archive paths, byte sizes, and per-file SHA-256 digests |
-| `SHA256SUMS` | SHA-256 digests of the release candidate files |
+| `v2.0.0-rc.3-source.tar.gz` | Manuscript, implementation and frozen experiment source |
+| `v2.0.0-rc.3-benchmark-inputs.tar.gz` | Benchmark and graph inputs |
+| `v2.0.0-rc.3-checkpoints.tar.gz` | Selected trained models and configurations |
+| `v2.0.0-rc.3-results.tar.gz` | Predictions, evaluations and audit records |
+| `manuscript-with-appendix.pdf` | Compiled paper including the appendices |
+| `README.md` | Bundle contents and verification instructions |
+| `LICENSE.txt`, `LICENSE_SCOPE.md` | License and coverage |
+| `ARTIFACT_MANIFEST.json` | Provenance, archive inventories and member SHA-256 digests |
+| `SHA256SUMS` | SHA-256 digests for the other nine files |
 
 ## Contents
 
@@ -64,15 +70,16 @@ each new build.
 
 ```bash
 python3 scripts/prepare_zenodo_release.py \
-  --release-version v2.0.0-rc.2 \
-  --manuscript-pdf /path/to/compiled/main.pdf
+  --release-version v2.0.0-rc.3 \
+  --doi 10.5281/zenodo.22013512 \
+  --manuscript-pdf paper_latex/main.pdf
 ```
 
 ### Verify the existing candidate
 
 ```bash
 python3 scripts/prepare_zenodo_release.py \
-  --release-version v2.0.0-rc.1 --verify-only
+  --release-version v2.0.0-rc.3 --verify-only
 ```
 
 The default output is `release/zenodo/<release-version>/`. The script
