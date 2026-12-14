@@ -10,15 +10,14 @@ outcomes and accept or reject proposed repairs.
 
 - [Manuscript source](paper_latex/main.tex), [appendix](paper_latex/appendix.tex),
   and [citation metadata](CITATION.cff).
-- [Supplementary bundle and verification instructions](docs-technical/11_zenodo_release.md)
-  for the compiled paper, source, benchmark inputs, model checkpoints, and
-  results.
+- [Supplementary release and verification instructions](docs-technical/11_zenodo_release.md)
+  for the Zenodo data and the GitHub experiment metadata.
 - [Documentation index](docs/README.md) for the research protocols, implementation
   guides, and archived execution records.
 
-The verified supplementary candidate is *v2.0.0-rc.3*. It is stored on
-`gpu-wu-a30` and records the exact source commit. The release guide lists its
-location and checksum manifest.
+The current Zenodo candidate is `v2.0.0-rc.4`. Upload the single
+`wikidata-repair-artifacts-v2.0.0-rc.4.zip` file. The tagged repository
+contains the paper, code, run metadata, and verification checksums.
 
 ## Reported studies
 
